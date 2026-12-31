@@ -85,7 +85,7 @@ msgid_plural "%1 days reading"
 msgstr[0] "%1 روز مطالعه"
 msgstr[1] "%1 روز مطالعه"
 
-#: views/booksheet.lua:328 views/grid/books.lua:305 views/grid/providers.lua:99
+#: views/booksheet.lua:327 views/grid/books.lua:305 views/grid/providers.lua:99
 msgid "%1 finished"
 msgid_plural "%1 finished"
 msgstr[0] "%1 پایان‌یافته"
@@ -276,7 +276,7 @@ msgstr "7 روز"
 msgid "A new version is available"
 msgstr "نسخهٔ جدیدی موجود است"
 
-#: dev/devtools.lua:1044
+#: dev/devtools.lua:1041
 msgid "A very entertaining short story within the Archive."
 msgstr ""
 
@@ -366,7 +366,7 @@ msgstr "همه"
 msgid "All books"
 msgstr ""
 
-#: views/booksheet.lua:326
+#: views/booksheet.lua:325
 msgid "All finished"
 msgstr "همه پایان‌یافته"
 
@@ -391,7 +391,7 @@ msgstr "هدف سالانه"
 msgid "Annual reading goal"
 msgstr "هدف مطالعهٔ سالانه"
 
-#: dev/devtools.lua:896
+#: dev/devtools.lua:893
 msgid "Annual recap (test data)"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgctxt "aire"
 msgid "August"
 msgstr "اوت"
 
-#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:912 views/grid/init.lua:62
+#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:909 views/grid/init.lua:62
 msgid "Author"
 msgstr "نویسنده"
 
@@ -460,7 +460,7 @@ msgstr "خودکار: کتاب‌های این ژانر"
 msgid "Automatic: books in this language"
 msgstr "خودکار: کتاب‌های این زبان"
 
-#: dev/devtools.lua:915
+#: dev/devtools.lua:912
 msgid "Average speed"
 msgstr ""
 
@@ -532,12 +532,12 @@ msgstr "زندگی‌نامه"
 msgid "Book"
 msgstr "کتاب"
 
-#: dev/devtools.lua:695 dev/devtools.lua:921
+#: dev/devtools.lua:695 dev/devtools.lua:918
 #, koreader
 msgid "Book information"
 msgstr ""
 
-#: dev/devtools.lua:1053 styles/reader/bookmap.lua:259
+#: dev/devtools.lua:1050 styles/reader/bookmap.lua:259
 #, koreader
 msgid "Book map"
 msgstr ""
@@ -556,7 +556,7 @@ msgstr ""
 msgid "Book start date"
 msgstr ""
 
-#: dev/devtools.lua:910
+#: dev/devtools.lua:907
 msgid "Book stats"
 msgstr ""
 
@@ -565,11 +565,11 @@ msgstr ""
 msgid "Book status"
 msgstr ""
 
-#: dev/devtools.lua:1046
+#: dev/devtools.lua:1043
 msgid "Book status (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1039
+#: dev/devtools.lua:1036
 msgid "Book status (with data)"
 msgstr ""
 
@@ -578,11 +578,11 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-#: dev/devtools.lua:1086
+#: dev/devtools.lua:1083
 msgid "Bookmarks (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1069
+#: dev/devtools.lua:1066
 msgid "Bookmarks (with data)"
 msgstr ""
 
@@ -590,7 +590,7 @@ msgstr ""
 msgid "Bookmarks and highlights"
 msgstr "نشانک‌ها و هایلایت‌ها"
 
-#: dev/devtools.lua:951
+#: dev/devtools.lua:948
 #, koreader
 msgid "Books"
 msgstr ""
@@ -643,15 +643,15 @@ msgstr "در حال مطالعه"
 msgid "Calendar"
 msgstr "تقویم"
 
-#: dev/devtools.lua:986
+#: dev/devtools.lua:983
 msgid "Calendar (empty)"
 msgstr ""
 
-#: dev/devtools.lua:897
+#: dev/devtools.lua:894
 msgid "Calendar (test data)"
 msgstr ""
 
-#: dev/devtools.lua:967
+#: dev/devtools.lua:964
 msgid "Calendar (with data)"
 msgstr ""
 
@@ -685,15 +685,15 @@ msgstr "فصل"
 msgid "Chapter %1 of %2"
 msgstr "فصل %1 از %2"
 
-#: dev/devtools.lua:1075
+#: dev/devtools.lua:1072
 msgid "Chapter 1"
 msgstr ""
 
-#: dev/devtools.lua:1077
+#: dev/devtools.lua:1074
 msgid "Chapter 7"
 msgstr ""
 
-#: dev/devtools.lua:1079
+#: dev/devtools.lua:1076
 msgid "Chapter 8"
 msgstr ""
 
@@ -745,7 +745,7 @@ msgstr "انتخاب فایل یا پوشه"
 msgid "Choose a folder"
 msgstr "انتخاب پوشه"
 
-#: dev/devtools.lua:901
+#: dev/devtools.lua:898
 msgid "Classics"
 msgstr ""
 
@@ -793,7 +793,7 @@ msgstr "ترتیب مجموعه"
 msgid "Collections"
 msgstr ""
 
-#: dev/devtools.lua:892
+#: dev/devtools.lua:889
 msgid "Collections (test data)"
 msgstr ""
 
@@ -918,7 +918,7 @@ msgstr "هدف روزانه"
 msgid "Daily reading goal"
 msgstr "هدف مطالعهٔ روزانه"
 
-#: dev/devtools.lua:908
+#: dev/devtools.lua:905
 msgid "Data page"
 msgstr ""
 
@@ -943,7 +943,7 @@ msgstr "روزها"
 msgid "Days %1–%2"
 msgstr "روزهای %1–%2"
 
-#: dev/devtools.lua:915
+#: dev/devtools.lua:912
 msgid "Days reading"
 msgstr ""
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "Dock"
 msgstr "نوار پایین"
 
-#: dev/devtools.lua:954
+#: dev/devtools.lua:951
 msgid "Documents"
 msgstr ""
 
@@ -1170,7 +1170,7 @@ msgstr "فایل"
 msgid "FILTER"
 msgstr "پالایش"
 
-#: dev/devtools.lua:901 dev/devtools.lua:952
+#: dev/devtools.lua:898 dev/devtools.lua:949
 #, koreader
 msgid "Fantasy"
 msgstr ""
@@ -1184,7 +1184,7 @@ msgstr "فانتزی"
 msgid "Favorite folders"
 msgstr "پوشه‌های برگزیده"
 
-#: dev/devtools.lua:901 views/grid/providers.lua:121 views/widgets/catalog.lua:252
+#: dev/devtools.lua:898 views/grid/providers.lua:121 views/widgets/catalog.lua:252
 #, koreader
 msgid "Favorites"
 msgstr ""
@@ -1242,7 +1242,7 @@ msgctxt "aire"
 msgid "Finished (books)"
 msgstr "پایان‌یافته"
 
-#: dev/devtools.lua:898
+#: dev/devtools.lua:895
 msgid "Finished (test data)"
 msgstr ""
 
@@ -1279,11 +1279,11 @@ msgstr "گوشهٔ تاخورده روی کتاب‌های شروع‌شده"
 msgid "Folder shortcuts"
 msgstr ""
 
-#: dev/devtools.lua:959
+#: dev/devtools.lua:956
 msgid "Folder shortcuts (empty)"
 msgstr ""
 
-#: dev/devtools.lua:946
+#: dev/devtools.lua:943
 msgid "Folder shortcuts (with data)"
 msgstr ""
 
@@ -1443,7 +1443,7 @@ msgctxt "aire"
 msgid "History"
 msgstr "تاریخ"
 
-#: dev/devtools.lua:893
+#: dev/devtools.lua:890
 msgid "History (test data)"
 msgstr ""
 
@@ -1469,7 +1469,7 @@ msgctxt "aire"
 msgid "Home"
 msgstr ""
 
-#: dev/devtools.lua:890
+#: dev/devtools.lua:887
 msgid "Home (test data)"
 msgstr ""
 
@@ -1495,11 +1495,11 @@ msgctxt "aire"
 msgid "Humor"
 msgstr "طنز"
 
-#: dev/devtools.lua:942 styles/filemanager/imageviewer.lua:43
+#: dev/devtools.lua:939 styles/filemanager/imageviewer.lua:43
 msgid "Image"
 msgstr "تصویر"
 
-#: dev/devtools.lua:925
+#: dev/devtools.lua:922
 msgid "Image / cover viewer"
 msgstr ""
 
@@ -1623,7 +1623,7 @@ msgstr "7 روز گذشته · %1"
 msgid "Last check: %1"
 msgstr "آخرین بررسی: %1"
 
-#: dev/devtools.lua:917 views/grid/init.lua:88
+#: dev/devtools.lua:914 views/grid/init.lua:88
 msgid "Last read"
 msgstr "آخرین مطالعه"
 
@@ -1655,7 +1655,7 @@ msgstr "چپ → راست"
 msgid "Library"
 msgstr "کتابخانه"
 
-#: dev/devtools.lua:891
+#: dev/devtools.lua:888
 msgid "Library (test data)"
 msgstr ""
 
@@ -1808,7 +1808,7 @@ msgstr "ترکیب سری‌ها"
 msgid "Monthly"
 msgstr "ماهانه"
 
-#: dev/devtools.lua:895
+#: dev/devtools.lua:892
 msgid "Monthly recap (test data)"
 msgstr ""
 
@@ -2012,7 +2012,7 @@ msgstr "هنوز فرادادهٔ ژانری نیست"
 msgid "No goal"
 msgstr "بدون هدف"
 
-#: styles/filemanager/sortwidget.lua:205 styles/ui/pagination.lua:112
+#: styles/filemanager/sortwidget.lua:203 styles/ui/pagination.lua:112
 #, koreader
 msgid "No items"
 msgstr ""
@@ -2089,7 +2089,7 @@ msgstr "دادهٔ مطالعه کافی نیست"
 msgid "Not rated"
 msgstr "بدون امتیاز"
 
-#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:330
+#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:329
 msgid "Not started"
 msgstr "شروع‌نشده"
 
@@ -2226,7 +2226,7 @@ msgctxt "aire"
 msgid "Page %1 / %2"
 msgstr "صفحهٔ %1 / %2"
 
-#: dev/devtools.lua:1056 styles/reader/pagebrowser.lua:279
+#: dev/devtools.lua:1053 styles/reader/pagebrowser.lua:279
 #, koreader
 msgid "Page browser"
 msgstr ""
@@ -2240,7 +2240,7 @@ msgstr "تناسب صفحه"
 msgid "Pages"
 msgstr ""
 
-#: dev/devtools.lua:914 styles/plugins/statspages.lua:86
+#: dev/devtools.lua:911 styles/plugins/statspages.lua:86
 #, koreader
 msgid "Pages read"
 msgstr ""
@@ -2311,7 +2311,7 @@ msgctxt "aire"
 msgid "Psychology"
 msgstr "روان‌شناسی"
 
-#: dev/devtools.lua:645 styles/ui/floating.lua:457
+#: dev/devtools.lua:645 styles/ui/floating.lua:456
 msgid "QR code"
 msgstr "کد QR"
 
@@ -2417,15 +2417,15 @@ msgstr "هدف‌های مطالعه"
 msgid "Reading progress"
 msgstr ""
 
-#: dev/devtools.lua:996
+#: dev/devtools.lua:993
 msgid "Reading progress (empty)"
 msgstr ""
 
-#: dev/devtools.lua:993
+#: dev/devtools.lua:990
 msgid "Reading progress (with data)"
 msgstr ""
 
-#: dev/devtools.lua:914
+#: dev/devtools.lua:911
 msgid "Reading time"
 msgstr ""
 
@@ -2613,7 +2613,7 @@ msgctxt "aire"
 msgid "Science"
 msgstr "علم"
 
-#: dev/devtools.lua:901 dev/devtools.lua:953
+#: dev/devtools.lua:898 dev/devtools.lua:950
 msgid "Science Fiction"
 msgstr ""
 
@@ -2636,11 +2636,11 @@ msgstr ""
 msgid "Search library"
 msgstr ""
 
-#: dev/devtools.lua:1112
+#: dev/devtools.lua:1109
 msgid "Search results (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1095
+#: dev/devtools.lua:1092
 msgid "Search results (with data)"
 msgstr ""
 
@@ -2774,7 +2774,7 @@ msgstr "مرتب‌سازی"
 msgid "Sort (2 columns)"
 msgstr ""
 
-#: dev/devtools.lua:899
+#: dev/devtools.lua:896
 msgid "Sort a list"
 msgstr ""
 
@@ -2782,7 +2782,7 @@ msgstr ""
 msgid "Sort by"
 msgstr "مرتب‌سازی بر اساس"
 
-#: dev/devtools.lua:905 views/grid/actions.lua:153
+#: dev/devtools.lua:902 views/grid/actions.lua:153
 msgid "Sort collections"
 msgstr "مرتب‌سازی مجموعه‌ها"
 
@@ -2816,7 +2816,7 @@ msgctxt "aire"
 msgid "Start ›"
 msgstr "آغاز ›"
 
-#: dev/devtools.lua:917
+#: dev/devtools.lua:914
 msgid "Started"
 msgstr ""
 
@@ -2828,7 +2828,7 @@ msgstr "کتاب‌های شروع‌شده"
 msgid "Stats"
 msgstr "آمار"
 
-#: dev/devtools.lua:894
+#: dev/devtools.lua:891
 msgid "Stats (test data)"
 msgstr ""
 
@@ -2861,11 +2861,11 @@ msgstr "خلاصه روی کارت"
 msgid "TBRTL"
 msgstr ""
 
-#: dev/devtools.lua:1062
+#: dev/devtools.lua:1059
 msgid "Table of contents (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1059
+#: dev/devtools.lua:1056
 msgid "Table of contents (with data)"
 msgstr ""
 
@@ -2874,7 +2874,7 @@ msgstr ""
 msgid "Tap corner"
 msgstr ""
 
-#: dev/devtools.lua:1051 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
+#: dev/devtools.lua:1048 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
 msgid "Tap to add or edit your review of this book…"
 msgstr "برای افزودن یا ویرایش بازبینی خود دربارهٔ این کتاب ضربه بزنید…"
 
@@ -2905,10 +2905,6 @@ msgstr "کتاب آزمایشی"
 
 #: dev/devtools.lua:640
 msgid "Test dictionary"
-msgstr ""
-
-#: dev/devtools.lua:860
-msgid "Test synopsis for the full-screen text viewer."
 msgstr ""
 
 #: dev/menu.lua:100
@@ -3030,7 +3026,7 @@ msgctxt "aire"
 msgid "Timeline"
 msgstr "خط زمانی"
 
-#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:912 views/grid/init.lua:61
+#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:909 views/grid/init.lua:61
 #, koreader
 msgid "Title"
 msgstr ""
@@ -3039,7 +3035,7 @@ msgstr ""
 msgid "Title, author or series"
 msgstr ""
 
-#: dev/devtools.lua:901
+#: dev/devtools.lua:898
 msgid "To read"
 msgstr ""
 
@@ -3129,15 +3125,15 @@ msgstr "عمودی"
 msgid "View mode"
 msgstr "حالت نمایش"
 
-#: dev/devtools.lua:1024
+#: dev/devtools.lua:1021
 msgid "Vocabulary builder (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1003
+#: dev/devtools.lua:1000
 msgid "Vocabulary builder (with data)"
 msgstr ""
 
-#: styles/ui/titlebar.lua:495
+#: styles/ui/titlebar.lua:494
 msgid "Vocabulary review"
 msgstr "مرور واژگان"
 
@@ -3147,11 +3143,11 @@ msgid_plural "Vocabulary review · %1 words"
 msgstr[0] "مرور واژگان · %1 واژه"
 msgstr[1] "مرور واژگان · %1 واژه"
 
-#: dev/devtools.lua:1020
+#: dev/devtools.lua:1017
 msgid "Vocabulary review · %d words"
 msgstr ""
 
-#: dev/devtools.lua:1035
+#: dev/devtools.lua:1032
 msgid "Vocabulary review · 0 words"
 msgstr ""
 

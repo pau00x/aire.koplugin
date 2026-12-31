@@ -125,7 +125,7 @@ return function(aire, config, dir, out, on_done)
             end
         end
         if not current then
-            for sr, f in pairs(best) do current, current_series = f, sr break end
+            current_series, current = next(best)
         end
         current = current or books[1]
         local others = {}

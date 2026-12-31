@@ -21,7 +21,8 @@ Thanks for your interest in Aire! Every kind of help is welcome: bug reports, id
    ```bash
    python scripts/lualint.py $(find . -name "*.lua" -not -path "./koreader/*")
    ```
-5. Check `crash.log` after every test. Aire's log lines start with `Aire` (`Aire/Grid`, `Aire/UI`, `Aire/BookInfo`…).
+5. Run [Luacheck](https://github.com/lunarmodules/luacheck), with rules based on KOReader's: `luacheck .` (it must report 0 warnings; CI runs it too).
+6. Check `crash.log` after every test. Aire's log lines start with `Aire` (`Aire/Grid`, `Aire/UI`, `Aire/BookInfo`…).
 
 The `dev/` folder holds the test tools. It adds **Advanced → Tests** to Aire's menu (`dev/menu.lua`): automatic tests that run on the device (`dev/test_runner.lua`, `dev/tests/`), sample data and swipe galleries (`dev/devtools.lua`). The README screenshots are taken on the computer with `python scripts/pc.py readme`. It ships only in the development download, so nothing outside `dev/` may depend on it.
 

@@ -147,8 +147,8 @@ if not NumberPickerWidget._aire_sheet_patched then
         self[1] = self.frame
     end
 
-    safeWrap(NumberPickerWidget, "init", function(_orig, self, ...)
-        _orig(self, ...)
+    safeWrap(NumberPickerWidget, "init", function(orig, self, ...)
+        orig(self, ...)
         if not picker_mode then return end
         local ok, err = pcall(restylePicker, self, picker_mode)
         if not ok then logger.warn("Aire/UI: estilo de números:", err) end

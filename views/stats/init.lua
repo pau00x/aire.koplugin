@@ -273,9 +273,9 @@ return function(Aire, ctx)
         }
         table.insert(body_vg, LeftContainer:new{ dimen = Geom:new{ w = inner_w, h = row:getSize().h }, row })
 
-        local card = card(body_vg, w, { padding = pad })
+        local book_card = card(body_vg, w, { padding = pad })
         local on_tap = opts.on_tap or function() filemanagerutil.openFile(self.ui, file) end
-        return tappable(card, on_tap)
+        return tappable(book_card, on_tap)
     end
 
     function Aire:buildStatsView()
@@ -617,8 +617,8 @@ return function(Aire, ctx)
             local last = math.min(#list, first + per_page - 1)
             for i = first, last do
                 if i > first then table.insert(content, VerticalSpan:new{ width = gap }) end
-                local ok_c, card = pcall(self.buildBookStatCard, self, w, list[i], { cover_h = 56 })
-                if ok_c then table.insert(content, card) end
+                local ok_c, book_card = pcall(self.buildBookStatCard, self, w, list[i], { cover_h = 56 })
+                if ok_c then table.insert(content, book_card) end
             end
             if pages > 1 then
                 -- (el paginador, siempre abajo, sobre el dock)

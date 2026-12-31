@@ -152,15 +152,15 @@ local function isAutoKey(key)
 end
 
 local function groupRank(books)
-    local reading, abandoned, complete = false, false, 0
+    local reading, abandoned, done = false, false, 0
     for _i, b in ipairs(books) do
         if b.status == "reading" then reading = true
         elseif b.status == "abandoned" then abandoned = true
-        elseif b.status == "complete" then complete = complete + 1 end
+        elseif b.status == "complete" then done = done + 1 end
     end
-    if reading or (complete > 0 and complete < #books) then return 0 end
+    if reading or (done > 0 and done < #books) then return 0 end
     if abandoned then return 1 end
-    if #books > 0 and complete == #books then return 3 end
+    if #books > 0 and done == #books then return 3 end
     return 2
 end
 

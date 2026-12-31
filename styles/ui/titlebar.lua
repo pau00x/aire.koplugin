@@ -360,7 +360,6 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
         local function flashCard(card)
             local d = card and card.dimen
             if not (d and d.w and d.w > 0) or not G_reader_settings:nilOrTrue("flash_ui") then return end
-            local UIManager = require("ui/uimanager")
             UIManager:widgetRepaint(card, d.x, d.y)
             local m = card.margin or 0
             invertRounded(Screen.bb, d.x + m, d.y + m, d.w - 2 * m, d.h - 2 * m, card.radius or 0)

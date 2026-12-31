@@ -244,8 +244,7 @@ if AS_SHEETS then
             -- Marco y posición de hoja comunes (ui/sheet.lua), dentro del
             -- MovableContainer que KOReader espera; la tabla ya deja un hueco
             -- bajo la última fila de botones
-            local _frame
-            _frame, self[1] = package.loaded.aire_sheet.frame(
+            self[1] = select(2, package.loaded.aire_sheet.frame(
                 VerticalGroup:new{ align = "left", text, body, VerticalSpan:new{ width = S_(16) }, bt },
                 self, {
                     padding_bottom = math.max(0, pad - Size.span.vertical_default),
@@ -253,7 +252,7 @@ if AS_SHEETS then
                         self.movable = MovableContainer:new{ f }
                         return self.movable
                     end,
-                })
+                }))
         end
 
         safeWrap(MultiConfirmBox, "init", function(_orig, self)

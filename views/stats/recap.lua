@@ -527,26 +527,26 @@ return function(Aire, ctx, Data, Charts, Parts)
                 content:resetLayout()
                 local budget = avail_bottom - content:getSize().h
                 local pages, used = { {} }, 0
-                for _i, card in ipairs(all) do
-                    local ch = card:getSize().h
+                for _i, item in ipairs(all) do
+                    local ch = item:getSize().h
                     if ch > gap then -- (los huecos entre tarjetas se ponen al montar la página)
                         if #pages[#pages] > 0 and used + gap + ch > budget then
                             table.insert(pages, {})
                             used = 0
                         end
                         used = used + (#pages[#pages] > 0 and gap or 0) + ch
-                        table.insert(pages[#pages], card)
+                        table.insert(pages[#pages], item)
                     end
                 end
                 npages = #pages
                 rpage = math.max(1, math.min(npages, tonumber(R.page) or 1))
                 for p_idx, cards in ipairs(pages) do
-                    for i, card in ipairs(cards) do
+                    for i, item in ipairs(cards) do
                         if p_idx ~= rpage then
-                            if card.free then card:free() end
+                            if item.free then item:free() end
                         else
                             if i > 1 then table.insert(content, VerticalSpan:new{ width = gap }) end
-                            table.insert(content, card)
+                            table.insert(content, item)
                         end
                     end
                 end

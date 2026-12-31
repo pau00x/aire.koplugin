@@ -520,9 +520,9 @@ return function(Aire, ctx)
     function Aire:buildGrid(w, h, entries, empty_text, swipe_extra_h)
         local L = state(self, self.view)
         local gap = S(10)
-        local COLS = self:gridColumns() -- opción del menú
-        local cell_w = math.floor((w - (COLS - 1) * gap) / COLS)
-        local rem_w = w - (COLS - 1) * gap - COLS * cell_w
+        local cols = self:gridColumns() -- opción del menú
+        local cell_w = math.floor((w - (cols - 1) * gap) / cols)
+        local rem_w = w - (cols - 1) * gap - cols * cell_w
         -- Filas que caben con la proporción ideal (COVER_RATIO); luego el alto de
         -- las celdas se estira o encoge para llenar todo el espacio, eligiendo el
         -- nº de filas cuya proporción quede más cerca de la ideal. Así no queda
@@ -534,7 +534,7 @@ return function(Aire, ctx)
         local h1, h2 = heightFor(r1), heightFor(r1 + 1)
         if h2 > 0 and math.abs(h2 - ideal_h) < math.abs(h1 - ideal_h) then rows = r1 + 1 end
         local cell_h = heightFor(rows)
-        local per_page = rows * COLS
+        local per_page = rows * cols
         L.pages = math.max(1, math.ceil(#entries / per_page))
         L.page = math.max(1, math.min(L.page or 1, L.pages))
 
@@ -627,11 +627,11 @@ return function(Aire, ctx)
         local first = (L.page - 1) * per_page + 1
         local cells = {}
         for r = 0, rows - 1 do
-            local idx = first + r * COLS
+            local idx = first + r * cols
             if idx > #entries then break end
             if r > 0 then table.insert(vg, VerticalSpan:new{ width = gap }) end
             local hg = HorizontalGroup:new{ align = "top" }
-            for c = 0, COLS - 1 do
+            for c = 0, cols - 1 do
                 local e = entries[idx + c]
                 if not e then break end
                 if c > 0 then table.insert(hg, HorizontalSpan:new{ width = gap }) end
@@ -653,7 +653,7 @@ return function(Aire, ctx)
         local next_cells = next_first <= #entries and function()
             local list = {}
             for i = next_first, math.min(#entries, next_first + per_page - 1) do
-                table.insert(list, makeCell(entries[i], (i - next_first) % COLS, fast_prefetch))
+                table.insert(list, makeCell(entries[i], (i - next_first) % cols, fast_prefetch))
             end
             return list
         end or nil

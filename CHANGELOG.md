@@ -8,6 +8,10 @@ All notable changes to Aire are listed here. The format follows [Keep a Changelo
 
 - **Page dots** no longer move down towards the dock on pages with a lot of text, such as the list of changes of an update.
 
+### Internal
+
+- The code is now checked with Luacheck, with rules based on KOReader's, also in CI.
+
 ## [1.0.0-alpha] - 2026-12-31
 
 First public alpha of 1.0. Changes since 0.6.0, the last preview version (0.1.0 to 0.6.0, November 2026, were published from an earlier repository).

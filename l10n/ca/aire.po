@@ -85,7 +85,7 @@ msgid_plural "%1 days reading"
 msgstr[0] "%1 dia llegint"
 msgstr[1] "%1 dies llegint"
 
-#: views/booksheet.lua:328 views/grid/books.lua:305 views/grid/providers.lua:99
+#: views/booksheet.lua:327 views/grid/books.lua:305 views/grid/providers.lua:99
 msgid "%1 finished"
 msgid_plural "%1 finished"
 msgstr[0] "%1 acabat"
@@ -276,7 +276,7 @@ msgstr "7 dies"
 msgid "A new version is available"
 msgstr "Hi ha una versió nova"
 
-#: dev/devtools.lua:1044
+#: dev/devtools.lua:1041
 msgid "A very entertaining short story within the Archive."
 msgstr ""
 
@@ -366,7 +366,7 @@ msgstr "Tots"
 msgid "All books"
 msgstr ""
 
-#: views/booksheet.lua:326
+#: views/booksheet.lua:325
 msgid "All finished"
 msgstr "Tots acabats"
 
@@ -391,7 +391,7 @@ msgstr "Objectiu anual"
 msgid "Annual reading goal"
 msgstr "Objectiu anual de lectura"
 
-#: dev/devtools.lua:896
+#: dev/devtools.lua:893
 msgid "Annual recap (test data)"
 msgstr ""
 
@@ -421,7 +421,7 @@ msgctxt "aire"
 msgid "August"
 msgstr "d'agost"
 
-#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:912 views/grid/init.lua:62
+#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:909 views/grid/init.lua:62
 msgid "Author"
 msgstr "Autor"
 
@@ -461,7 +461,7 @@ msgstr "Automàtica: llibres d'aquest gènere"
 msgid "Automatic: books in this language"
 msgstr "Automàtica: llibres en aquest idioma"
 
-#: dev/devtools.lua:915
+#: dev/devtools.lua:912
 msgid "Average speed"
 msgstr ""
 
@@ -533,12 +533,12 @@ msgstr "Biografia"
 msgid "Book"
 msgstr "Llibre"
 
-#: dev/devtools.lua:695 dev/devtools.lua:921
+#: dev/devtools.lua:695 dev/devtools.lua:918
 #, koreader
 msgid "Book information"
 msgstr ""
 
-#: dev/devtools.lua:1053 styles/reader/bookmap.lua:259
+#: dev/devtools.lua:1050 styles/reader/bookmap.lua:259
 #, koreader
 msgid "Book map"
 msgstr ""
@@ -557,7 +557,7 @@ msgstr ""
 msgid "Book start date"
 msgstr ""
 
-#: dev/devtools.lua:910
+#: dev/devtools.lua:907
 msgid "Book stats"
 msgstr ""
 
@@ -566,11 +566,11 @@ msgstr ""
 msgid "Book status"
 msgstr ""
 
-#: dev/devtools.lua:1046
+#: dev/devtools.lua:1043
 msgid "Book status (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1039
+#: dev/devtools.lua:1036
 msgid "Book status (with data)"
 msgstr ""
 
@@ -579,11 +579,11 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-#: dev/devtools.lua:1086
+#: dev/devtools.lua:1083
 msgid "Bookmarks (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1069
+#: dev/devtools.lua:1066
 msgid "Bookmarks (with data)"
 msgstr ""
 
@@ -591,7 +591,7 @@ msgstr ""
 msgid "Bookmarks and highlights"
 msgstr "Marcadors i subratllats"
 
-#: dev/devtools.lua:951
+#: dev/devtools.lua:948
 #, koreader
 msgid "Books"
 msgstr ""
@@ -644,15 +644,15 @@ msgstr "LLEGINT ARA"
 msgid "Calendar"
 msgstr "Calendari"
 
-#: dev/devtools.lua:986
+#: dev/devtools.lua:983
 msgid "Calendar (empty)"
 msgstr ""
 
-#: dev/devtools.lua:897
+#: dev/devtools.lua:894
 msgid "Calendar (test data)"
 msgstr ""
 
-#: dev/devtools.lua:967
+#: dev/devtools.lua:964
 msgid "Calendar (with data)"
 msgstr ""
 
@@ -686,15 +686,15 @@ msgstr "Capítol"
 msgid "Chapter %1 of %2"
 msgstr "Capítol %1 de %2"
 
-#: dev/devtools.lua:1075
+#: dev/devtools.lua:1072
 msgid "Chapter 1"
 msgstr ""
 
-#: dev/devtools.lua:1077
+#: dev/devtools.lua:1074
 msgid "Chapter 7"
 msgstr ""
 
-#: dev/devtools.lua:1079
+#: dev/devtools.lua:1076
 msgid "Chapter 8"
 msgstr ""
 
@@ -746,7 +746,7 @@ msgstr "Tria un fitxer o una carpeta"
 msgid "Choose a folder"
 msgstr "Tria una carpeta"
 
-#: dev/devtools.lua:901
+#: dev/devtools.lua:898
 msgid "Classics"
 msgstr ""
 
@@ -794,7 +794,7 @@ msgstr "Ordre de la col·lecció"
 msgid "Collections"
 msgstr ""
 
-#: dev/devtools.lua:892
+#: dev/devtools.lua:889
 msgid "Collections (test data)"
 msgstr ""
 
@@ -919,7 +919,7 @@ msgstr "Objectiu diari"
 msgid "Daily reading goal"
 msgstr "Objectiu diari de lectura"
 
-#: dev/devtools.lua:908
+#: dev/devtools.lua:905
 msgid "Data page"
 msgstr ""
 
@@ -944,7 +944,7 @@ msgstr "Dies"
 msgid "Days %1–%2"
 msgstr "Dies %1–%2"
 
-#: dev/devtools.lua:915
+#: dev/devtools.lua:912
 msgid "Days reading"
 msgstr ""
 
@@ -1037,7 +1037,7 @@ msgstr ""
 msgid "Dock"
 msgstr "Dock"
 
-#: dev/devtools.lua:954
+#: dev/devtools.lua:951
 msgid "Documents"
 msgstr ""
 
@@ -1171,7 +1171,7 @@ msgstr "FITXER"
 msgid "FILTER"
 msgstr "FILTRE"
 
-#: dev/devtools.lua:901 dev/devtools.lua:952
+#: dev/devtools.lua:898 dev/devtools.lua:949
 #, koreader
 msgid "Fantasy"
 msgstr ""
@@ -1185,7 +1185,7 @@ msgstr "Fantasia"
 msgid "Favorite folders"
 msgstr "Carpetes preferides"
 
-#: dev/devtools.lua:901 views/grid/providers.lua:121 views/widgets/catalog.lua:252
+#: dev/devtools.lua:898 views/grid/providers.lua:121 views/widgets/catalog.lua:252
 #, koreader
 msgid "Favorites"
 msgstr ""
@@ -1243,7 +1243,7 @@ msgctxt "aire"
 msgid "Finished (books)"
 msgstr "Acabats"
 
-#: dev/devtools.lua:898
+#: dev/devtools.lua:895
 msgid "Finished (test data)"
 msgstr ""
 
@@ -1281,11 +1281,11 @@ msgstr "Cantonada doblegada als llibres començats"
 msgid "Folder shortcuts"
 msgstr ""
 
-#: dev/devtools.lua:959
+#: dev/devtools.lua:956
 msgid "Folder shortcuts (empty)"
 msgstr ""
 
-#: dev/devtools.lua:946
+#: dev/devtools.lua:943
 msgid "Folder shortcuts (with data)"
 msgstr ""
 
@@ -1446,7 +1446,7 @@ msgctxt "aire"
 msgid "History"
 msgstr "Història"
 
-#: dev/devtools.lua:893
+#: dev/devtools.lua:890
 msgid "History (test data)"
 msgstr ""
 
@@ -1472,7 +1472,7 @@ msgctxt "aire"
 msgid "Home"
 msgstr ""
 
-#: dev/devtools.lua:890
+#: dev/devtools.lua:887
 msgid "Home (test data)"
 msgstr ""
 
@@ -1498,11 +1498,11 @@ msgctxt "aire"
 msgid "Humor"
 msgstr "Humor"
 
-#: dev/devtools.lua:942 styles/filemanager/imageviewer.lua:43
+#: dev/devtools.lua:939 styles/filemanager/imageviewer.lua:43
 msgid "Image"
 msgstr "Imatge"
 
-#: dev/devtools.lua:925
+#: dev/devtools.lua:922
 msgid "Image / cover viewer"
 msgstr ""
 
@@ -1626,7 +1626,7 @@ msgstr "Últims 7 dies · %1"
 msgid "Last check: %1"
 msgstr "Última comprovació: %1"
 
-#: dev/devtools.lua:917 views/grid/init.lua:88
+#: dev/devtools.lua:914 views/grid/init.lua:88
 msgid "Last read"
 msgstr "Última lectura"
 
@@ -1658,7 +1658,7 @@ msgstr "Esq. → dta."
 msgid "Library"
 msgstr "Biblioteca"
 
-#: dev/devtools.lua:891
+#: dev/devtools.lua:888
 msgid "Library (test data)"
 msgstr ""
 
@@ -1811,7 +1811,7 @@ msgstr "Barreja sèries"
 msgid "Monthly"
 msgstr "Mensual"
 
-#: dev/devtools.lua:895
+#: dev/devtools.lua:892
 msgid "Monthly recap (test data)"
 msgstr ""
 
@@ -2016,7 +2016,7 @@ msgstr "Encara no hi ha metadades de gènere"
 msgid "No goal"
 msgstr "Sense objectiu"
 
-#: styles/filemanager/sortwidget.lua:205 styles/ui/pagination.lua:112
+#: styles/filemanager/sortwidget.lua:203 styles/ui/pagination.lua:112
 #, koreader
 msgid "No items"
 msgstr ""
@@ -2093,7 +2093,7 @@ msgstr "Falten dades de lectura"
 msgid "Not rated"
 msgstr "Sense valorar"
 
-#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:330
+#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:329
 msgid "Not started"
 msgstr "Sense començar"
 
@@ -2232,7 +2232,7 @@ msgctxt "aire"
 msgid "Page %1 / %2"
 msgstr "Pàg. %1 / %2"
 
-#: dev/devtools.lua:1056 styles/reader/pagebrowser.lua:279
+#: dev/devtools.lua:1053 styles/reader/pagebrowser.lua:279
 #, koreader
 msgid "Page browser"
 msgstr ""
@@ -2246,7 +2246,7 @@ msgstr "Ajust de pàgina"
 msgid "Pages"
 msgstr ""
 
-#: dev/devtools.lua:914 styles/plugins/statspages.lua:86
+#: dev/devtools.lua:911 styles/plugins/statspages.lua:86
 #, koreader
 msgid "Pages read"
 msgstr ""
@@ -2318,7 +2318,7 @@ msgctxt "aire"
 msgid "Psychology"
 msgstr "Psicologia"
 
-#: dev/devtools.lua:645 styles/ui/floating.lua:457
+#: dev/devtools.lua:645 styles/ui/floating.lua:456
 msgid "QR code"
 msgstr "Codi QR"
 
@@ -2424,15 +2424,15 @@ msgstr "Objectius de lectura"
 msgid "Reading progress"
 msgstr ""
 
-#: dev/devtools.lua:996
+#: dev/devtools.lua:993
 msgid "Reading progress (empty)"
 msgstr ""
 
-#: dev/devtools.lua:993
+#: dev/devtools.lua:990
 msgid "Reading progress (with data)"
 msgstr ""
 
-#: dev/devtools.lua:914
+#: dev/devtools.lua:911
 msgid "Reading time"
 msgstr ""
 
@@ -2620,7 +2620,7 @@ msgctxt "aire"
 msgid "Science"
 msgstr "Ciència"
 
-#: dev/devtools.lua:901 dev/devtools.lua:953
+#: dev/devtools.lua:898 dev/devtools.lua:950
 msgid "Science Fiction"
 msgstr ""
 
@@ -2643,11 +2643,11 @@ msgstr ""
 msgid "Search library"
 msgstr ""
 
-#: dev/devtools.lua:1112
+#: dev/devtools.lua:1109
 msgid "Search results (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1095
+#: dev/devtools.lua:1092
 msgid "Search results (with data)"
 msgstr ""
 
@@ -2781,7 +2781,7 @@ msgstr "Ordena"
 msgid "Sort (2 columns)"
 msgstr ""
 
-#: dev/devtools.lua:899
+#: dev/devtools.lua:896
 msgid "Sort a list"
 msgstr ""
 
@@ -2790,7 +2790,7 @@ msgstr ""
 msgid "Sort by"
 msgstr ""
 
-#: dev/devtools.lua:905 views/grid/actions.lua:153
+#: dev/devtools.lua:902 views/grid/actions.lua:153
 msgid "Sort collections"
 msgstr "Ordena les col·leccions"
 
@@ -2824,7 +2824,7 @@ msgctxt "aire"
 msgid "Start ›"
 msgstr "Inici ›"
 
-#: dev/devtools.lua:917
+#: dev/devtools.lua:914
 msgid "Started"
 msgstr ""
 
@@ -2836,7 +2836,7 @@ msgstr "Llibres començats"
 msgid "Stats"
 msgstr "Estadístiques"
 
-#: dev/devtools.lua:894
+#: dev/devtools.lua:891
 msgid "Stats (test data)"
 msgstr ""
 
@@ -2869,11 +2869,11 @@ msgstr "Sinopsi a la targeta"
 msgid "TBRTL"
 msgstr ""
 
-#: dev/devtools.lua:1062
+#: dev/devtools.lua:1059
 msgid "Table of contents (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1059
+#: dev/devtools.lua:1056
 msgid "Table of contents (with data)"
 msgstr ""
 
@@ -2882,7 +2882,7 @@ msgstr ""
 msgid "Tap corner"
 msgstr ""
 
-#: dev/devtools.lua:1051 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
+#: dev/devtools.lua:1048 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
 msgid "Tap to add or edit your review of this book…"
 msgstr "Toqueu per afegir o editar la vostra ressenya d'aquest llibre…"
 
@@ -2913,10 +2913,6 @@ msgstr "Llibre de prova"
 
 #: dev/devtools.lua:640
 msgid "Test dictionary"
-msgstr ""
-
-#: dev/devtools.lua:860
-msgid "Test synopsis for the full-screen text viewer."
 msgstr ""
 
 #: dev/menu.lua:100
@@ -3038,7 +3034,7 @@ msgctxt "aire"
 msgid "Timeline"
 msgstr "Línia de temps"
 
-#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:912 views/grid/init.lua:61
+#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:909 views/grid/init.lua:61
 #, koreader
 msgid "Title"
 msgstr ""
@@ -3047,7 +3043,7 @@ msgstr ""
 msgid "Title, author or series"
 msgstr ""
 
-#: dev/devtools.lua:901
+#: dev/devtools.lua:898
 msgid "To read"
 msgstr ""
 
@@ -3137,15 +3133,15 @@ msgstr "Vertical"
 msgid "View mode"
 msgstr "Mode de visualització"
 
-#: dev/devtools.lua:1024
+#: dev/devtools.lua:1021
 msgid "Vocabulary builder (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1003
+#: dev/devtools.lua:1000
 msgid "Vocabulary builder (with data)"
 msgstr ""
 
-#: styles/ui/titlebar.lua:495
+#: styles/ui/titlebar.lua:494
 msgid "Vocabulary review"
 msgstr "Repàs de vocabulari"
 
@@ -3155,11 +3151,11 @@ msgid_plural "Vocabulary review · %1 words"
 msgstr[0] "Repàs de vocabulari · %1 paraula"
 msgstr[1] "Repàs de vocabulari · %1 paraules"
 
-#: dev/devtools.lua:1020
+#: dev/devtools.lua:1017
 msgid "Vocabulary review · %d words"
 msgstr ""
 
-#: dev/devtools.lua:1035
+#: dev/devtools.lua:1032
 msgid "Vocabulary review · 0 words"
 msgstr ""
 

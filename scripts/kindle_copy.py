@@ -32,7 +32,7 @@ NAME = "aire.koplugin"  # whatever the clone folder is called
 STRICT_L10N_LANGS = "es,ca"
 
 SKIP_DIRS = {"scripts", "docs", ".github", "__pycache__", ".git", ".vscode"}
-SKIP_ROOT_FILES = {".gitignore", ".luarc.json", "CONTRIBUTING.md"}
+SKIP_ROOT_FILES = {".gitattributes", ".gitignore", ".luacheckrc", ".luarc.json", "CONTRIBUTING.md"}
 DEV_KEEP_SUFFIXES = {".lua", ".epub"}
 
 

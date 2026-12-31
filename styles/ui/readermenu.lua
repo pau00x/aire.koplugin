@@ -207,7 +207,7 @@ do
                     self.bgcolor = WHITE
                     -- Opciones con mayúscula, como los demás botones de Aire, y
                     -- con la misma letra en todas: la que deja caber la más larga
-                    local texts, longest = {}, 0
+                    local texts = {}
                     self.font_size = self.font_size or 16
                     -- (Dirección del texto en los PDF: los nombres de KOReader no caben)
                     local short = {
@@ -221,6 +221,7 @@ do
                     self.toggle = texts
                     local cell = (self.width - 2 * (Size.padding.small + Size.border.thin))
                         / math.max(1, math.ceil(#texts / (self.row_count or 1))) - 2 * Size.border.thin - Size.padding.default
+                    local longest
                     repeat
                         longest = 0
                         for _i, t in ipairs(texts) do
