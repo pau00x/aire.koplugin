@@ -107,8 +107,8 @@ When translating, keep labels short (they appear under icons and on small button
 Aire follows [Semantic Versioning](https://semver.org/). The version lives only in `_meta.lua`; `main.lua` writes it to `crash.log`.
 
 1. Update `_meta.lua` and move `[Unreleased]` in `CHANGELOG.md` to the new version.
-2. Run `python scripts/kindle_copy.py --zip`. It checks the code and translations and builds both packages.
-3. Tag the commit (`v1.0.0`) and create the GitHub release with **both** zips.
+2. Run `python scripts/kindle_copy.py --zip`. It checks the code and translations and builds both packages and `version.txt`.
+3. Tag the commit (`v1.0.0`) and create the GitHub release with **both** zips and `version.txt`. Installed copies read that file to find the new version, its size and its changes (taken from `CHANGELOG.md`); without it they cannot update.
 4. Mark it as a pre-release **only** for versions such as `1.0.0-beta.1`: Aire only offers pre-releases to people who already have one installed or turn on beta versions.
 
 Do not rename the packages. Aire finds updates by file name, and versions up to 0.6.0 install the first `aire-*.zip` in a release, so the development package must not start with `aire-`.
