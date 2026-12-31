@@ -4,6 +4,8 @@ All notable changes to Aire are listed here. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+## [1.0.0-alpha.3] - 2026-12-31
+
 ### Fixed
 
 - **Updates**: checking no longer depends on the GitHub API, which only allows 60 requests per hour from each connection and could make the check fail.
