@@ -8,6 +8,6 @@ end
 return {
     fullname = _("Aire"),
     -- Aire version (single source: main.lua reads it from here and logs it)
-    version = "1.0.0-alpha.2",
+    version = "1.0.0-alpha.3",
     description = _("Home screen with the current book, widgets, library, collections, history and stats, and a bottom navigation bar."),
 }
