@@ -257,7 +257,6 @@ return function(Aire, ctx)
         end
         if self._clock_w then self._clock_w:setText(clockString()) end
         if self._date_w then self._date_w:setText(dateString()) end
-        local UIManager = require("ui/uimanager")
         local top = UIManager.getTopmostVisibleWidget and UIManager:getTopmostVisibleWidget()
         if not top or top == self.ui then
             UIManager:setDirty(self.ui, "ui", Geom:new{ x = 0, y = 0, w = Screen:getWidth(), h = self._header_h or S(64) })

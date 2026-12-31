@@ -234,13 +234,13 @@ return {
                                 time = require("ui/time").now(),
                             }))
                             item1.onHoldSelect = rawget(item1, "_aire_bm_card") and orig_hold or nil
-                            local opened = #UIManager._window_stack > st0
-                            if not opened then
+                            local held_open = #UIManager._window_stack > st0
+                            if not held_open then
                                 logger.warn("Aire/Test: mantener pulsado marcador: gesto", hold_ges, "dimen", d,
                                     "llega al item:", held)
                             end
-                            T.ok(opened, "Mantener pulsado un marcador abre los detalles")
-                            if opened then checkAndCloseTop("Bookmark_details_by_hold") end
+                            T.ok(held_open, "Mantener pulsado un marcador abre los detalles")
+                            if held_open then checkAndCloseTop("Bookmark_details_by_hold") end
                         end
                         if first then
                             rui.bookmark:showBookmarkDetails(first)

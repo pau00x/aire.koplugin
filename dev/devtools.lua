@@ -849,15 +849,12 @@ function M.showFullscreenGallery(aire)
 
     local file = (rui and rui.document and rui.document.file) or G_reader_settings:readSetting("lastfile")
     if file and require("libs/libkoreader-lfs").attributes(file, "mode") ~= "file" then file = nil end
-    local title, synopsis = _("Edgedancer"), nil
+    local title = _("Edgedancer")
     if file then
         local ok2, bim = pcall(require, "bookinfomanager")
         local info = ok2 and bim and bim:getBookInfo(file, false) or nil
         title = (info and info.title) or file:match("([^/]+)$") or title
-        synopsis = info and info.description
-        if synopsis then synopsis = require("util").htmlToPlainTextIfHtml(synopsis) end
     end
-    synopsis = synopsis or _("Test synopsis for the full-screen text viewer.")
 
     local stats_mod = (rui and rui.statistics) or (fm and fm.statistics)
     local vocab_mod = (rui and rui.vocabbuilder) or (fm and fm.vocabbuilder)

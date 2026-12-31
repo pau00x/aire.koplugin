@@ -46,7 +46,7 @@ return function(Aire, ctx)
     -- Módulos que usa el mixin, declarados aquí dentro: así no cuentan como
     -- upvalues de esta función (LuaJIT admite 60). require devuelve el
     -- mismo módulo que arriba.
-    local Blitbuffer = require("ffi/blitbuffer")
+    local Blitbuffer = require("ffi/blitbuffer") -- luacheck: ignore 431
     local CenterContainer = require("ui/widget/container/centercontainer")
     local Font = require("ui/font")
     local FrameContainer = require("ui/widget/container/framecontainer")
@@ -64,8 +64,8 @@ return function(Aire, ctx)
     local filemanagerutil = require("apps/filemanager/filemanagerutil")
     local logger = require("logger")
     local _ = require("gettext")
-    local BLACK = Blitbuffer.COLOR_BLACK
-    local GRAY_TEXT = Blitbuffer.COLOR_DARK_GRAY
+    local BLACK = Blitbuffer.COLOR_BLACK -- luacheck: ignore 431
+    local GRAY_TEXT = Blitbuffer.COLOR_DARK_GRAY -- luacheck: ignore 431
 
     local S, face, config, saveConfig, tappable = ctx.S, ctx.face, ctx.config, ctx.saveConfig, ctx.tappable
 

@@ -85,7 +85,7 @@ msgid_plural "%1 days reading"
 msgstr[0] "%1 lukupäivä"
 msgstr[1] "%1 lukupäivää"
 
-#: views/booksheet.lua:328 views/grid/books.lua:305 views/grid/providers.lua:99
+#: views/booksheet.lua:327 views/grid/books.lua:305 views/grid/providers.lua:99
 msgid "%1 finished"
 msgid_plural "%1 finished"
 msgstr[0] "%1 luettu"
@@ -275,7 +275,7 @@ msgstr "7 päivää"
 msgid "A new version is available"
 msgstr "Uusi versio on saatavilla"
 
-#: dev/devtools.lua:1044
+#: dev/devtools.lua:1041
 msgid "A very entertaining short story within the Archive."
 msgstr ""
 
@@ -365,7 +365,7 @@ msgstr "Kaikki"
 msgid "All books"
 msgstr ""
 
-#: views/booksheet.lua:326
+#: views/booksheet.lua:325
 msgid "All finished"
 msgstr "Kaikki luettu"
 
@@ -390,7 +390,7 @@ msgstr "Vuositavoite"
 msgid "Annual reading goal"
 msgstr "Vuotuinen lukutavoite"
 
-#: dev/devtools.lua:896
+#: dev/devtools.lua:893
 msgid "Annual recap (test data)"
 msgstr ""
 
@@ -420,7 +420,7 @@ msgctxt "aire"
 msgid "August"
 msgstr "elokuuta"
 
-#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:912 views/grid/init.lua:62
+#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:909 views/grid/init.lua:62
 msgid "Author"
 msgstr "Kirjailija"
 
@@ -460,7 +460,7 @@ msgstr "Automaattinen: tämän lajityypin kirjat"
 msgid "Automatic: books in this language"
 msgstr "Automaattinen: tämän kielen kirjat"
 
-#: dev/devtools.lua:915
+#: dev/devtools.lua:912
 msgid "Average speed"
 msgstr ""
 
@@ -532,12 +532,12 @@ msgstr "Elämäkerta"
 msgid "Book"
 msgstr "Kirja"
 
-#: dev/devtools.lua:695 dev/devtools.lua:921
+#: dev/devtools.lua:695 dev/devtools.lua:918
 #, koreader
 msgid "Book information"
 msgstr ""
 
-#: dev/devtools.lua:1053 styles/reader/bookmap.lua:259
+#: dev/devtools.lua:1050 styles/reader/bookmap.lua:259
 #, koreader
 msgid "Book map"
 msgstr ""
@@ -556,7 +556,7 @@ msgstr ""
 msgid "Book start date"
 msgstr ""
 
-#: dev/devtools.lua:910
+#: dev/devtools.lua:907
 msgid "Book stats"
 msgstr ""
 
@@ -565,11 +565,11 @@ msgstr ""
 msgid "Book status"
 msgstr ""
 
-#: dev/devtools.lua:1046
+#: dev/devtools.lua:1043
 msgid "Book status (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1039
+#: dev/devtools.lua:1036
 msgid "Book status (with data)"
 msgstr ""
 
@@ -578,11 +578,11 @@ msgstr ""
 msgid "Bookmarks"
 msgstr ""
 
-#: dev/devtools.lua:1086
+#: dev/devtools.lua:1083
 msgid "Bookmarks (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1069
+#: dev/devtools.lua:1066
 msgid "Bookmarks (with data)"
 msgstr ""
 
@@ -590,7 +590,7 @@ msgstr ""
 msgid "Bookmarks and highlights"
 msgstr "Kirjanmerkit ja korostukset"
 
-#: dev/devtools.lua:951
+#: dev/devtools.lua:948
 msgid "Books"
 msgstr ""
 
@@ -642,15 +642,15 @@ msgstr "LUETAAN NYT"
 msgid "Calendar"
 msgstr "Kalenteri"
 
-#: dev/devtools.lua:986
+#: dev/devtools.lua:983
 msgid "Calendar (empty)"
 msgstr ""
 
-#: dev/devtools.lua:897
+#: dev/devtools.lua:894
 msgid "Calendar (test data)"
 msgstr ""
 
-#: dev/devtools.lua:967
+#: dev/devtools.lua:964
 msgid "Calendar (with data)"
 msgstr ""
 
@@ -684,15 +684,15 @@ msgstr "Luku"
 msgid "Chapter %1 of %2"
 msgstr "Luku %1/%2"
 
-#: dev/devtools.lua:1075
+#: dev/devtools.lua:1072
 msgid "Chapter 1"
 msgstr ""
 
-#: dev/devtools.lua:1077
+#: dev/devtools.lua:1074
 msgid "Chapter 7"
 msgstr ""
 
-#: dev/devtools.lua:1079
+#: dev/devtools.lua:1076
 msgid "Chapter 8"
 msgstr ""
 
@@ -742,7 +742,7 @@ msgstr "Valitse tiedosto tai kansio"
 msgid "Choose a folder"
 msgstr "Valitse kansio"
 
-#: dev/devtools.lua:901
+#: dev/devtools.lua:898
 msgid "Classics"
 msgstr ""
 
@@ -790,7 +790,7 @@ msgstr "Kokoelman järjestys"
 msgid "Collections"
 msgstr ""
 
-#: dev/devtools.lua:892
+#: dev/devtools.lua:889
 msgid "Collections (test data)"
 msgstr ""
 
@@ -914,7 +914,7 @@ msgstr "Päivätavoite"
 msgid "Daily reading goal"
 msgstr "Päivittäinen lukutavoite"
 
-#: dev/devtools.lua:908
+#: dev/devtools.lua:905
 msgid "Data page"
 msgstr ""
 
@@ -939,7 +939,7 @@ msgstr "Päivät"
 msgid "Days %1–%2"
 msgstr "Päivät %1–%2"
 
-#: dev/devtools.lua:915
+#: dev/devtools.lua:912
 msgid "Days reading"
 msgstr ""
 
@@ -1032,7 +1032,7 @@ msgstr ""
 msgid "Dock"
 msgstr "Telakka"
 
-#: dev/devtools.lua:954
+#: dev/devtools.lua:951
 msgid "Documents"
 msgstr ""
 
@@ -1166,7 +1166,7 @@ msgstr "TIEDOSTO"
 msgid "FILTER"
 msgstr "SUODATA"
 
-#: dev/devtools.lua:901 dev/devtools.lua:952
+#: dev/devtools.lua:898 dev/devtools.lua:949
 #, koreader
 msgid "Fantasy"
 msgstr ""
@@ -1180,7 +1180,7 @@ msgstr "Fantasia"
 msgid "Favorite folders"
 msgstr "Suosikkikansiot"
 
-#: dev/devtools.lua:901 views/grid/providers.lua:121 views/widgets/catalog.lua:252
+#: dev/devtools.lua:898 views/grid/providers.lua:121 views/widgets/catalog.lua:252
 #, koreader
 msgid "Favorites"
 msgstr ""
@@ -1238,7 +1238,7 @@ msgctxt "aire"
 msgid "Finished (books)"
 msgstr "Luetut"
 
-#: dev/devtools.lua:898
+#: dev/devtools.lua:895
 msgid "Finished (test data)"
 msgstr ""
 
@@ -1275,11 +1275,11 @@ msgstr "Taitettu kulma aloitetuissa kirjoissa"
 msgid "Folder shortcuts"
 msgstr ""
 
-#: dev/devtools.lua:959
+#: dev/devtools.lua:956
 msgid "Folder shortcuts (empty)"
 msgstr ""
 
-#: dev/devtools.lua:946
+#: dev/devtools.lua:943
 msgid "Folder shortcuts (with data)"
 msgstr ""
 
@@ -1439,7 +1439,7 @@ msgctxt "aire"
 msgid "History"
 msgstr "Historia"
 
-#: dev/devtools.lua:893
+#: dev/devtools.lua:890
 msgid "History (test data)"
 msgstr ""
 
@@ -1465,7 +1465,7 @@ msgctxt "aire"
 msgid "Home"
 msgstr ""
 
-#: dev/devtools.lua:890
+#: dev/devtools.lua:887
 msgid "Home (test data)"
 msgstr ""
 
@@ -1491,11 +1491,11 @@ msgctxt "aire"
 msgid "Humor"
 msgstr "Huumori"
 
-#: dev/devtools.lua:942 styles/filemanager/imageviewer.lua:43
+#: dev/devtools.lua:939 styles/filemanager/imageviewer.lua:43
 msgid "Image"
 msgstr "Kuva"
 
-#: dev/devtools.lua:925
+#: dev/devtools.lua:922
 msgid "Image / cover viewer"
 msgstr ""
 
@@ -1619,7 +1619,7 @@ msgstr "Viimeiset 7 päivää · %1"
 msgid "Last check: %1"
 msgstr "Viimeisin tarkistus: %1"
 
-#: dev/devtools.lua:917 views/grid/init.lua:88
+#: dev/devtools.lua:914 views/grid/init.lua:88
 msgid "Last read"
 msgstr "Viimeksi luettu"
 
@@ -1650,7 +1650,7 @@ msgstr "Vasen → oikea"
 msgid "Library"
 msgstr "Kirjasto"
 
-#: dev/devtools.lua:891
+#: dev/devtools.lua:888
 msgid "Library (test data)"
 msgstr ""
 
@@ -1803,7 +1803,7 @@ msgstr "Sekoita sarjat"
 msgid "Monthly"
 msgstr "Kuukausi"
 
-#: dev/devtools.lua:895
+#: dev/devtools.lua:892
 msgid "Monthly recap (test data)"
 msgstr ""
 
@@ -2007,7 +2007,7 @@ msgstr "Ei lajityyppitietoja vielä"
 msgid "No goal"
 msgstr "Ei tavoitetta"
 
-#: styles/filemanager/sortwidget.lua:205 styles/ui/pagination.lua:112
+#: styles/filemanager/sortwidget.lua:203 styles/ui/pagination.lua:112
 #, koreader
 msgid "No items"
 msgstr ""
@@ -2083,7 +2083,7 @@ msgstr "Liian vähän lukutietoja"
 msgid "Not rated"
 msgstr "Ei arvioitu"
 
-#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:330
+#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:329
 msgid "Not started"
 msgstr "Ei aloitettu"
 
@@ -2220,7 +2220,7 @@ msgctxt "aire"
 msgid "Page %1 / %2"
 msgstr "Sivu %1 / %2"
 
-#: dev/devtools.lua:1056 styles/reader/pagebrowser.lua:279
+#: dev/devtools.lua:1053 styles/reader/pagebrowser.lua:279
 #, koreader
 msgid "Page browser"
 msgstr ""
@@ -2234,7 +2234,7 @@ msgstr "Sivun sovitus"
 msgid "Pages"
 msgstr ""
 
-#: dev/devtools.lua:914 styles/plugins/statspages.lua:86
+#: dev/devtools.lua:911 styles/plugins/statspages.lua:86
 #, koreader
 msgid "Pages read"
 msgstr ""
@@ -2306,7 +2306,7 @@ msgctxt "aire"
 msgid "Psychology"
 msgstr "Psykologia"
 
-#: dev/devtools.lua:645 styles/ui/floating.lua:457
+#: dev/devtools.lua:645 styles/ui/floating.lua:456
 msgid "QR code"
 msgstr "QR-koodi"
 
@@ -2412,15 +2412,15 @@ msgstr "Lukutavoitteet"
 msgid "Reading progress"
 msgstr ""
 
-#: dev/devtools.lua:996
+#: dev/devtools.lua:993
 msgid "Reading progress (empty)"
 msgstr ""
 
-#: dev/devtools.lua:993
+#: dev/devtools.lua:990
 msgid "Reading progress (with data)"
 msgstr ""
 
-#: dev/devtools.lua:914
+#: dev/devtools.lua:911
 msgid "Reading time"
 msgstr ""
 
@@ -2606,7 +2606,7 @@ msgctxt "aire"
 msgid "Science"
 msgstr "Tiede"
 
-#: dev/devtools.lua:901 dev/devtools.lua:953
+#: dev/devtools.lua:898 dev/devtools.lua:950
 msgid "Science Fiction"
 msgstr ""
 
@@ -2629,11 +2629,11 @@ msgstr ""
 msgid "Search library"
 msgstr ""
 
-#: dev/devtools.lua:1112
+#: dev/devtools.lua:1109
 msgid "Search results (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1095
+#: dev/devtools.lua:1092
 msgid "Search results (with data)"
 msgstr ""
 
@@ -2765,7 +2765,7 @@ msgstr "Lajittele"
 msgid "Sort (2 columns)"
 msgstr ""
 
-#: dev/devtools.lua:899
+#: dev/devtools.lua:896
 msgid "Sort a list"
 msgstr ""
 
@@ -2774,7 +2774,7 @@ msgstr ""
 msgid "Sort by"
 msgstr ""
 
-#: dev/devtools.lua:905 views/grid/actions.lua:153
+#: dev/devtools.lua:902 views/grid/actions.lua:153
 msgid "Sort collections"
 msgstr "Lajittele kokoelmat"
 
@@ -2808,7 +2808,7 @@ msgctxt "aire"
 msgid "Start ›"
 msgstr "Alku ›"
 
-#: dev/devtools.lua:917
+#: dev/devtools.lua:914
 msgid "Started"
 msgstr ""
 
@@ -2820,7 +2820,7 @@ msgstr "Aloitetut kirjat"
 msgid "Stats"
 msgstr "Tilastot"
 
-#: dev/devtools.lua:894
+#: dev/devtools.lua:891
 msgid "Stats (test data)"
 msgstr ""
 
@@ -2853,11 +2853,11 @@ msgstr "Tiivistelmä kortissa"
 msgid "TBRTL"
 msgstr ""
 
-#: dev/devtools.lua:1062
+#: dev/devtools.lua:1059
 msgid "Table of contents (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1059
+#: dev/devtools.lua:1056
 msgid "Table of contents (with data)"
 msgstr ""
 
@@ -2865,7 +2865,7 @@ msgstr ""
 msgid "Tap corner"
 msgstr "Napauta kulmaa"
 
-#: dev/devtools.lua:1051 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
+#: dev/devtools.lua:1048 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
 msgid "Tap to add or edit your review of this book…"
 msgstr "Lisää tai muokkaa arvosteluasi tästä kirjasta napauttamalla…"
 
@@ -2896,10 +2896,6 @@ msgstr "Testikirja"
 
 #: dev/devtools.lua:640
 msgid "Test dictionary"
-msgstr ""
-
-#: dev/devtools.lua:860
-msgid "Test synopsis for the full-screen text viewer."
 msgstr ""
 
 #: dev/menu.lua:100
@@ -3020,7 +3016,7 @@ msgctxt "aire"
 msgid "Timeline"
 msgstr "Aikajana"
 
-#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:912 views/grid/init.lua:61
+#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:909 views/grid/init.lua:61
 #, koreader
 msgid "Title"
 msgstr ""
@@ -3029,7 +3025,7 @@ msgstr ""
 msgid "Title, author or series"
 msgstr ""
 
-#: dev/devtools.lua:901
+#: dev/devtools.lua:898
 msgid "To read"
 msgstr ""
 
@@ -3118,15 +3114,15 @@ msgstr "Pystysuora"
 msgid "View mode"
 msgstr "Näkymä"
 
-#: dev/devtools.lua:1024
+#: dev/devtools.lua:1021
 msgid "Vocabulary builder (empty)"
 msgstr ""
 
-#: dev/devtools.lua:1003
+#: dev/devtools.lua:1000
 msgid "Vocabulary builder (with data)"
 msgstr ""
 
-#: styles/ui/titlebar.lua:495
+#: styles/ui/titlebar.lua:494
 msgid "Vocabulary review"
 msgstr "Sanaston kertaus"
 
@@ -3136,11 +3132,11 @@ msgid_plural "Vocabulary review · %1 words"
 msgstr[0] "Sanaston kertaus · %1 sana"
 msgstr[1] "Sanaston kertaus · %1 sanaa"
 
-#: dev/devtools.lua:1020
+#: dev/devtools.lua:1017
 msgid "Vocabulary review · %d words"
 msgstr ""
 
-#: dev/devtools.lua:1035
+#: dev/devtools.lua:1032
 msgid "Vocabulary review · 0 words"
 msgstr ""
 

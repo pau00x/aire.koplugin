@@ -49,7 +49,7 @@ if SortItemWidget and not SortItemWidget._aire_card then
         local w, h = self.width, self.height
         local inner_h = h - 2 * Size.border.thin
         local row = HorizontalGroup:new{ align = "center" }
-        local check_w = 0
+        local check_w
         if self.item.checked_func or self.item.checked ~= nil then
             check_w = self.checkmark_widget:getSize().w
             table.insert(row, CenterContainer:new{ dimen = Geom:new{ w = check_w + S(8), h = inner_h }, self.checkmark_widget })
@@ -197,8 +197,6 @@ safeWrap(SortWidget, "_populateItems", function(orig, self, ...)
     -- Lista vacía (p. ej. sin diccionarios): el mismo aviso que en las demás
     if #self.item_table == 0 and self.main_content then
         self.main_content:clear()
-        local CenterContainer = require("ui/widget/container/centercontainer")
-        local TextWidget = require("ui/widget/textwidget")
         local top = self.title_bar and self.title_bar:getHeight() or 0
         table.insert(self.main_content, CenterContainer:new{
             dimen = require("ui/geometry"):new{ w = self.dimen.w, h = math.max(S(120), self.dimen.h - 2 * top) },

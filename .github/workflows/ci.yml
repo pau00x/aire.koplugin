@@ -21,10 +21,12 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install LuaJIT
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends luajit
+      - name: Install LuaJIT and Luacheck
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends luajit lua-check
       - name: Lint
         run: git ls-files -z '*.lua' | xargs -0 python scripts/lualint.py
+      - name: Luacheck
+        run: luacheck --no-color .
       - name: Unit tests
         run: luajit dev/run_units.lua
       - name: Build both packages (also checks Spanish and Catalan)

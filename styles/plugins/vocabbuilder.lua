@@ -234,8 +234,8 @@ local function patchWidgetClass(VBW)
 
     local orig_pop = VBW._populateItems
     patchItemClass(getUpValue(orig_pop, "VocabItemWidget"))
-    safeWrap(VBW, "_populateItems", function(_orig, self, ...)
-        local r = _orig(self, ...)
+    safeWrap(VBW, "_populateItems", function(orig, self, ...)
+        local r = orig(self, ...)
         -- Sin el medio margen que KOReader pone antes de la primera fila
         local mc = self.main_content
         local first = mc and mc[1]
@@ -283,8 +283,8 @@ local function patchPlugin(VocabBuilder)
             .. type(orig_show) .. "); se aplicará al abrirlo")
     end
 
-    safeWrap(VocabBuilder, "onShowVocabBuilder", function(_orig, self, ...)
-        local res = _orig(self, ...)
+    safeWrap(VocabBuilder, "onShowVocabBuilder", function(orig, self, ...)
+        local res = orig(self, ...)
         local w = self.widget
         if w and not VBW then
             -- Plan B: parchear la clase al abrirlo la primera vez y rehacer la lista
@@ -297,7 +297,7 @@ local function patchPlugin(VocabBuilder)
                     -- solo la lista dejaba el resto con las medidas de KOReader
                     -- (márgenes mal la primera vez, bien a partir de la segunda).
                     -- Es antes de que se pinte nada, así que no se ve el cambio.
-                    -- Se reabre por self:onShowVocabBuilder (no _orig) para pasar
+                    -- Se reabre por self:onShowVocabBuilder (no orig) para pasar
                     -- también por lo que envuelve a esta función por fuera (la
                     -- cabecera de Aire, styles/ui/titlebar.lua, que solo ajusta
                     -- la primera barra de título que se crea).

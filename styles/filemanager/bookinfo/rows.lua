@@ -38,7 +38,7 @@ do
         -- Intervalo de tiempo…); sin acción, cabeceras de sección (Resumen de gestos…)
         -- Letra de las filas clave / valor de las listas (ui/screen.lua, LIST)
         local LIST = package.loaded.aire_screen.LIST
-        safeWrap(KeyValueItem, "init", function(_orig, self)
+        safeWrap(KeyValueItem, "init", function(orig, self)
             local blank = isBlank(self.value)
             local is_header = blank and not self.callback
             local is_nav = blank and self.callback ~= nil
@@ -58,7 +58,7 @@ do
             -- y los tiempos, fechas y números como en el resto de Aire
             local key, value = self.key, self.value
             self.key, self.value = package.loaded.aire_ui.prettyPair(key, value)
-            _orig(self)
+            orig(self)
             self.key, self.value = key, value
             -- Estructura: FrameContainer > HorizontalGroup > LeftContainer > TextWidget
             local hg = self[1] and self[1][1]

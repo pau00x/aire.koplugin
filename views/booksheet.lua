@@ -320,14 +320,14 @@ local function showSeriesSheet(file_chooser, file_manager, group_item, opts)
 
     local next_book = active_book or first_unopened
     local meta_parts = { #books == 0 and _("Empty") or T(N_("%1 book", "%1 books", #books), #books) }
-    if #books == 0 then
-        -- nada más que contar
-    elseif done_count == #books then
-        table.insert(meta_parts, _("All finished"))
-    elseif done_count > 0 then
-        table.insert(meta_parts, T(N_("%1 finished", "%1 finished", done_count), done_count))
-    elseif started_count == 0 then
-        table.insert(meta_parts, _("Not started"))
+    if #books > 0 then
+        if done_count == #books then
+            table.insert(meta_parts, _("All finished"))
+        elseif done_count > 0 then
+            table.insert(meta_parts, T(N_("%1 finished", "%1 finished", done_count), done_count))
+        elseif started_count == 0 then
+            table.insert(meta_parts, _("Not started"))
+        end
     end
     if active_book and active_book._sheet_pf then
         local idx_prefix = active_book._sheet_idx and ("#" .. active_book._sheet_idx .. " ") or ""

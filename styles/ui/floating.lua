@@ -452,7 +452,6 @@ if B.uiOpt("sheets") then
                 if not (frame and frame[1]) then return end
                 -- El código, centrado en la hoja
                 local inner = AireScreen.sheetInnerWidth()
-                local VerticalGroup = require("ui/widget/verticalgroup")
                 frame[1] = VerticalGroup:new{ align = "left",
                     package.loaded.aire_sheet.title(require("gettext")("QR code"), inner),
                     require("ui/widget/verticalspan"):new{ width = S_(12) },
