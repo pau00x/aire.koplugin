@@ -219,7 +219,9 @@ function P.packPages(widgets, h, gap)
             j = j + 1
             need = need + (widgets[j]._aire_gap or gap) + widgets[j]:getSize().h
         end
-        if not cur or (used + need > h and #cur > 0) then
+        -- (con el hueco que lleva delante: si no, la página sale más alta que h
+        -- y baja los puntos)
+        if not cur or (#cur > 0 and used + (w._aire_gap or gap) + need > h) then
             cur = VerticalGroup:new{ align = "left" }
             table.insert(pages, cur)
             used = 0

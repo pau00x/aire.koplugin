@@ -110,6 +110,22 @@ return {
         end,
     },
     {
+        name = "pack_pages_count_gaps",
+        needs_ui = true,
+        desc = "Ninguna página sale más alta de lo que cabe",
+        run = function(T)
+            local VerticalSpan = require("ui/widget/verticalspan")
+            local function box(h, gap) local s = VerticalSpan:new{ width = h }; s._aire_gap = gap; return s end
+            local pack = package.loaded.aire_pages.packPages
+            T.eq(#pack({ box(50), box(50) }, 100, 0), 1, "Sin hueco caben justos")
+            T.eq(#pack({ box(50), box(45) }, 100, 10), 2, "El hueco común cuenta")
+            T.eq(#pack({ box(50), box(45, 10) }, 100, 0), 2, "El hueco propio cuenta")
+            for _i, page in ipairs(pack({ box(30), box(30), box(30), box(30) }, 100, 8)) do
+                T.ok(page:getSize().h <= 100, "Página dentro del alto")
+            end
+        end,
+    },
+    {
         name = "updater_semver_prerelease",
         desc = "Saber qué versión de Aire es más nueva",
         run = function(T)
