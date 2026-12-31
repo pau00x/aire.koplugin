@@ -1,20 +1,20 @@
 --[[
     aire.koplugin/core/updater.lua
-    Actualizaciones de Aire desde las releases de GitHub (sin interfaz: las
-    hojas y el menú están en views/update_sheet.lua).
+    Aire updates from GitHub releases (no UI: the sheets
+    and menu are in views/update_sheet.lua).
 
-      fetchLatest(include_beta)   -> info | nil, err     (consulta la API)
-      isNewer(a, b)               -> true si la versión a es mayor que b
-      download(info, on_progress) -> ruta del zip | nil, err
+      fetchLatest(include_beta)   -> info | nil, err     (queries the API)
+      isNewer(a, b)               -> true if version a is greater than b
+      download(info, on_progress) -> zip path | nil, err
       install(zip_path, info)     -> true | nil, err
 
-    Instalación: se descomprime en <plugins>/aire.koplugin.new, se comprueba
-    (_meta.lua y main.lua, y la versión esperada), la carpeta actual pasa a
-    aire.koplugin.old y la nueva a aire.koplugin. Si algo falla, la instalada
-    queda como estaba. .old se borra en el siguiente arranque que llega bien
-    hasta el explorador (cleanup, desde views/update_sheet.lua). KOReader solo carga carpetas *.koplugin, así que .new y
-    .old no se cargan nunca. Los ajustes de Aire están en settings.reader.lua y
-    las miniaturas en cache/: nada vive dentro de la carpeta del plugin.
+    Installation: unzips to <plugins>/aire.koplugin.new, verifies
+    (_meta.lua and main.lua, and expected version), moves current folder to
+    aire.koplugin.old and the new one to aire.koplugin. If anything fails, the installed
+    copy stays intact. .old is deleted on the next startup that reaches
+    the file browser cleanly (cleanup, from views/update_sheet.lua). KOReader only loads *.koplugin folders, so .new and
+    .old are never loaded. Aire settings live in settings.reader.lua and
+    thumbnails in cache/: nothing lives inside the plugin folder.
 --]]
 
 local DataStorage = require("datastorage")
@@ -27,11 +27,11 @@ M.REPO = "pau00x/aire.koplugin"
 M.API_URL = "https://api.github.com/repos/" .. M.REPO .. "/releases?per_page=10"
 local TAG = "Aire/Update:"
 
--- Carpeta del plugin (la de este archivo, sin /core)
+-- Plugin folder (this file's folder, without /core)
 local PLUGIN_DIR = (debug.getinfo(1, "S").source or ""):match("^@(.*)/core/[^/]*$") or "plugins/aire.koplugin"
 M.PLUGIN_DIR = PLUGIN_DIR
 
--- Versión de _meta.lua leída como texto (con dofile se volverían a cargar las traducciones)
+-- Version from _meta.lua read as text (dofile would reload translations)
 local function readVersion(dir)
     local fh = io.open(dir .. "/_meta.lua", "r")
     if not fh then return nil end
@@ -44,19 +44,19 @@ function M.installedVersion()
     return readVersion(PLUGIN_DIR) or "0"
 end
 
--- ¿Es la versión de desarrollo? (trae la carpeta dev/; la normal no)
+-- Is this the dev build? (includes dev/ folder; regular build does not)
 function M.hasDevFolder()
     return lfs.attributes(PLUGIN_DIR .. "/dev", "mode") == "directory"
 end
 
--- Cada release trae dos paquetes del mismo plugin: el normal y el de desarrollo
--- (con dev/). El segundo no empieza por "aire-" a propósito: las versiones ya
--- publicadas instalan el primer "aire-*.zip" que encuentran.
+-- Each release ships two packages of the same plugin: regular and dev
+-- (with dev/). The second intentionally does not start with "aire-": already
+-- published versions install the first "aire-*.zip" they find.
 local ASSET_NORMAL = "^aire%-.+%.zip$"
 local ASSET_DEV = "^aire_dev%-.+%.zip$"
 
--- El paquete de la misma variante que la copia instalada. Si se busca el de
--- desarrollo y la release no lo trae, el normal.
+-- Package matching the installed variant. If looking for dev
+-- and the release does not include it, fall back to regular.
 function M.pickAsset(assets, want_dev)
     local normal, dev
     for _i, a in ipairs(type(assets) == "table" and assets or {}) do
@@ -70,7 +70,7 @@ function M.pickAsset(assets, want_dev)
 end
 
 ---------------------------------------------------------------------------
--- Versiones: "v0.2.0", "0.2.0", "0.2.0-beta.1" (lo que va tras "-" es menor)
+-- Versions: "v0.2.0", "0.2.0", "0.2.0-beta.1" (anything after "-" is lower)
 ---------------------------------------------------------------------------
 local function parseVersion(v)
     v = tostring(v or ""):gsub("^[vV]", "")
@@ -106,14 +106,14 @@ function M.isNewer(a, b)
         local x, y = na[i] or 0, nb[i] or 0
         if x ~= y then return x > y end
     end
-    -- Mismos números: la versión final es mayor que su beta
+    -- Same numbers: final release is greater than its beta
     if pa == "" and pb ~= "" then return true end
     if pa ~= "" and pb == "" then return false end
     return comparePre(pa, pb)
 end
 
--- ¿Ofrecer también las versiones previas? Lo que haya elegido el usuario; si no
--- ha elegido, solo a quien ya tiene instalada una (alfa o beta).
+-- Also offer prereleases? Whatever the user chose; if unset,
+-- only to users who already have one installed (alpha or beta).
 function M.wantsPrerelease(setting, version)
     if setting ~= nil then return setting == true end
     local _nums, pre = parseVersion(version)
@@ -129,7 +129,7 @@ local function request(url, sink, timeout, maxtime, accept)
     local socketutil = require("socketutil")
     maxtime = maxtime or 60
     socketutil:set_timeout(timeout or 15, maxtime)
-    -- set_timeout solo limita la espera entre trozos: el total se mira aquí
+    -- set_timeout only limits wait between chunks: total time is checked here
     local start_ts = os.time()
     local function timed_sink(chunk, err)
         if chunk and os.time() - start_ts > maxtime then return nil, socketutil.SINK_TIMEOUT_CODE end
@@ -148,7 +148,7 @@ local function request(url, sink, timeout, maxtime, accept)
     return true, headers
 end
 
--- Última release publicada (con zip aire-*.zip). include_beta: también las pre-releases.
+-- Latest published release (with aire-*.zip). include_beta: also prereleases.
 -- info = { version, tag, date, prerelease, notes, url, size, asset }
 function M.fetchLatest(include_beta)
     local chunks = {}
@@ -184,20 +184,20 @@ function M.fetchLatest(include_beta)
 end
 
 ---------------------------------------------------------------------------
--- Novedades: el texto de la release está en Markdown (GitHub)
+-- Release notes: release text is in Markdown (GitHub)
 ---------------------------------------------------------------------------
--- Quita las marcas de una línea: [texto](url) -> texto, **x**, __x__, `x`
+-- Strips markup from a line: [text](url) -> text, **x**, __x__, `x`
 local function mdInline(s)
     s = s:gsub("!%[([^%]]*)%]%b()", "%1"):gsub("%[([^%]]+)%]%b()", "%1")
     s = s:gsub("%*%*(.-)%*%*", "%1"):gsub("__(.-)__", "%1"):gsub("`([^`]*)`", "%1")
     return (s:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- Bloques para mostrarlas: { kind = "heading" | "item" | "text", text, lead, sub }
+-- Blocks for displaying them: { kind = "heading" | "item" | "text", text, lead, sub }
 --   "### Added"                  -> heading "Added"
 --   "- **Home**: top bar…"       -> item, lead = "Home", text = "top bar…"
---   "  - detalle"                -> item con sub = true
---   otras líneas                 -> text (las seguidas se juntan en un párrafo)
+--   "  - detail"                 -> item with sub = true
+--   other lines                  -> text (consecutive lines join into a paragraph)
 function M.parseNotes(notes)
     local blocks, para = {}, nil
     local function flush()
@@ -231,7 +231,7 @@ function M.parseNotes(notes)
     return blocks
 end
 
--- Las primeras n novedades (líneas "- …"), ya sin marcas
+-- First n items ("- …" lines), already stripped of markup
 function M.notesSummary(notes, n)
     local out = {}
     for _i, b in ipairs(M.parseNotes(notes)) do
@@ -245,7 +245,7 @@ function M.notesSummary(notes, n)
     return out
 end
 
--- Descarga el zip en cache/. on_progress(bytes, total) en cada trozo.
+-- Downloads the zip into cache/. on_progress(bytes, total) on each chunk.
 function M.download(info, on_progress)
     local dir = DataStorage:getDataDir() .. "/cache"
     if lfs.attributes(dir, "mode") ~= "directory" then lfs.mkdir(dir) end
@@ -292,7 +292,7 @@ function M.download(info, on_progress)
 end
 
 ---------------------------------------------------------------------------
--- Instalación
+-- Installation
 ---------------------------------------------------------------------------
 local function purge(dir)
     if lfs.attributes(dir, "mode") == "directory" then
@@ -308,7 +308,7 @@ local function extract(zip_path, dest)
     local n = 0
     local err
     for entry in reader:iterate() do
-        -- Solo lo que hay dentro de aire.koplugin/ y sin rutas raras
+        -- Only what is inside aire.koplugin/ and no weird paths
         local rel = entry.path:match("^aire%.koplugin/(.+)$")
         if rel and not rel:find("%.%.") and not rel:find("^/") then
             rel = rel:gsub("/$", "")
@@ -339,7 +339,7 @@ function M.install(zip_path, info)
         purge(new_dir)
         return nil, err
     end
-    -- Comprobar que está completa y que es la versión esperada
+    -- Verify it is complete and matches the expected version
     for _i, f in ipairs({ "_meta.lua", "main.lua" }) do
         if lfs.attributes(new_dir .. "/" .. f, "mode") ~= "file" then
             purge(new_dir)
@@ -351,7 +351,7 @@ function M.install(zip_path, info)
         purge(new_dir)
         return nil, "unexpected version " .. tostring(new_version)
     end
-    -- Cambiar las carpetas (si falla el segundo paso, se deshace el primero)
+    -- Swap folders (if the second step fails, undo the first)
     purge(old_dir)
     local ok1, e1 = os.rename(PLUGIN_DIR, old_dir)
     if not ok1 then
@@ -369,8 +369,8 @@ function M.install(zip_path, info)
     return true
 end
 
--- Restos de una actualización: la versión anterior (.old, copia de rescate) y
--- una instalación a medias (.new). Se borran al arrancar bien la versión nueva.
+-- Leftovers from an update: previous version (.old, backup copy) and
+-- a half-done install (.new). Deleted once the new version starts cleanly.
 function M.cleanup()
     local parent = PLUGIN_DIR:match("^(.*)/[^/]+$") or "plugins"
     for _i, dir in ipairs({ parent .. "/aire.koplugin.old", parent .. "/aire.koplugin.new" }) do

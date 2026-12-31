@@ -1,6 +1,6 @@
 --[[
     aire.koplugin/dev/tests/ui_styles.lua
-    Tests de estilos generales (diálogos, hojas, pickers, luz, explorador clásico, ImageViewer).
+    Tests for general styles (dialogs, sheets, pickers, light, classic file browser, ImageViewer).
 --]]
 
 local Device = require("device")
@@ -220,7 +220,7 @@ return {
                 },
                 {
                     name = "disable_aire",
-                    no_shot = true, -- (sin rehacer el explorador, a medio pintar)
+                    no_shot = true, -- (without rebuilding the file browser mid-paint)
                     fn = function()
                         T.config.enabled = false
                         aire:apply()

@@ -1,16 +1,16 @@
 --[[
     aire.koplugin/styles/filemanager/collections.lua
-    Lista de colecciones de KOReader (FileManagerCollection:onShowCollList),
-    la que se abre con "Colecciones…" en la ficha de un libro (elegir en qué
-    colecciones está) y desde el menú de KOReader. Se carga una vez desde main.lua.
+    KOReader collections list (FileManagerCollection:onShowCollList),
+    opened via "Collections…" in a book sheet (pick which collections
+    it belongs to) and from KOReader's menu. Loaded once from main.lua.
 
-      - Cada colección en una tarjeta redondeada, como Índice o Marcadores.
-      - Al elegir: casilla redonda de Aire a la derecha; las marcadas, en gris.
-        Arriba, las tres rayas (en KOReader un ✓) abren el menú de siempre
-        (nueva colección, seleccionar todo / nada, aplicar selección).
-      - Lista normal: nº de libros (y marcas de KOReader) en gris a la derecha.
-      - Al tocar una colección, la tarjeta se pone gris un momento (KOReader
-        invertía todo el rectángulo en negro, con las esquinas cuadradas).
+      - Each collection in a rounded card, like Table of contents or Bookmarks.
+      - When picking: Aire round checkbox on the right; checked ones in gray.
+        At the top, three bars (a ✓ in KOReader) open the usual menu
+        (new collection, select all / none, apply selection).
+      - Regular list: book count (and KOReader marks) in gray on the right.
+      - Tapping a collection turns the card gray briefly (KOReader
+        inverted the whole rectangle to black, with square corners).
 --]]
 
 local FileManagerCollection = require("apps/filemanager/filemanagercollection")
@@ -31,8 +31,8 @@ local function styleCollItem(item, item_w, item_h, pad_h, selected)
     local entry = item.entry
     if not entry or item._aire_coll_done then return end
     item._aire_coll_done = true
-    -- Tarjeta común (ui/list.lua): nombre en negrita (abre una lista) y, a
-    -- la derecha, la casilla al elegir o el recuento; las elegidas, en gris
+    -- Shared card (ui/list.lua): bold name (opens a list) and, on
+    -- the right, the checkbox when picking or the count; selected ones in gray
     local Lst = package.loaded.aire_list
     local card_w, card_h, gap_b = Lst.geometry(item_w, item_h, pad_h)
     local is_sel = selected ~= nil and selected[entry.name] ~= nil
@@ -53,8 +53,8 @@ local function styleCollItem(item, item_w, item_h, pad_h, selected)
 end
 
 safeWrap(FileManagerCollection, "onShowCollList", function(orig_show, self, ...)
-    -- Tres rayas en vez del ✓ (se cambia al crear la lista: la barra de título
-    -- de Aire ya está montada cuando KOReader la enseña)
+    -- Three bars instead of ✓ (changed when creating the list: Aire's title
+    -- bar is already built when KOReader shows it)
     local own_new = rawget(Menu, "new")
     local base_new = Menu.new
     rawset(Menu, "new", function(cls, o)
@@ -79,7 +79,7 @@ safeWrap(FileManagerCollection, "onShowCollList", function(orig_show, self, ...)
         safeWrap(menu, "updateItems", function(orig_update, self, select_number, ...)
             orig_update(self, select_number, ...)
             if not self.item_group then return end
-            -- Filas con el margen común (ui/list.lua)
+            -- Rows with shared margin (ui/list.lua)
             package.loaded.aire_list.eachItem(self, function(child, avail_w, ih, pad_h)
                 styleCollItem(child, avail_w, ih, pad_h, manager.selected_collections)
             end, S(56))

@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/views/dock.lua
-    Dock (barra de navegación inferior): botones, pestañas según la vista,
-    tocar / mantener, selector de modo y el dock de las pantallas completas.
-    Se carga desde main.lua como "mixin" (añade métodos a Aire).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Dock (bottom navigation bar): buttons, tabs per view,
+    tap / hold, mode picker, and full-screen dock.
+    Loaded from main.lua as a mixin (adds methods to Aire).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx)
-    -- Módulos y valores compartidos declarados aquí dentro: así no cuentan
-    -- como upvalues de esta función (LuaJIT admite 60).
+    -- Shared modules and values declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60).
     local Blitbuffer = require("ffi/blitbuffer")
     local Device = require("device")
     local FileManager = require("apps/filemanager/filemanager")
@@ -29,11 +29,11 @@ return function(Aire, ctx)
     local WHITE = ctx.WHITE
     local SIDE_PAD = ctx.SIDE_PAD
 
-    -- "Inicio": lo que diga KOReader, salvo donde no cabe ("Domovský priečinok")
+    -- "Home": whatever KOReader says, except where it does not fit ("Domovský priečinok")
     local C_ = _.pgettext
     local HOME = package.loaded.aire_ui.orKOReader(C_("aire", "Home"), "Home")
 
-    -- Barra de navegación inferior
+    -- Bottom navigation bar
     local NAV_ORDER = { "library", "collections", "home", "history", "stats" }
     local NAV_META = {
         library     = { icon = "aire.library",     label = _("Library") },
@@ -43,7 +43,7 @@ return function(Aire, ctx)
         stats       = { icon = "aire.stats",       label = _("Stats") },
     }
 
-    -- Dock del modo Explorador: Subir · Carpetas · Inicio · Buscar · Más
+    -- Explorer mode dock: Up · Folders · Home · Search · More
     local EXPLORER_DOCK = {
         { id = "fm_up",      icon = "aire.chevron.down", rotation_angle = 180, label = _("Go up") },
         { id = "fm_folders", icon = "aire.folder",       label = _("Folders") },
@@ -53,7 +53,7 @@ return function(Aire, ctx)
     }
 
     ---------------------------------------------------------------------------
-    -- Botón de la barra de navegación (icono + etiqueta; activo = píldora negra)
+    -- Navigation bar button (icon + label; active = black pill)
     ---------------------------------------------------------------------------
     local NavItem = InputContainer:extend{
         item = nil,          -- { id, icon, label, placeholder }
@@ -62,7 +62,7 @@ return function(Aire, ctx)
         active = false,
         callback = nil,      -- callback(id)
         hold_callback = nil, -- hold_callback(id)
-        no_label = false,    -- opción del menú "Etiquetas bajo los iconos"
+        no_label = false,    -- "Labels under icons" menu option
     }
 
     function NavItem:init()
@@ -107,13 +107,13 @@ return function(Aire, ctx)
         local lx = x + math.floor((self.width - lsz.w) / 2)
 
         if self.item.placeholder then
-            -- Hueco libre: recuadro gris punteado-suave del tamaño del icono
+            -- Empty slot: soft-dotted gray box the size of the icon
             bb:paintBorder(ix, iy, isz, isz, Size.border.thin, Blitbuffer.COLOR_LIGHT_GRAY, S(6))
         elseif self.active then
             local inset = S(3)
             local pw, ph = self.width - 2 * inset, self.height - 2 * inset
             bb:paintRoundedRect(x + inset, y + inset, pw, ph, BLACK, S(10))
-            -- Icono blanco sobre negro: pintarlo sobre blanco e invertir solo su recuadro
+            -- White icon on black: paint on white and invert only its box
             bb:paintRect(ix, iy, isz, isz, WHITE)
             self.icon:paintTo(bb, ix, iy)
             bb:invertRect(ix, iy, isz, isz)
@@ -138,9 +138,9 @@ return function(Aire, ctx)
         if self.label then self.label:free() end
     end
 
-    -- Dock según la vista:
-    --   Inicio y pestaña Librería -> pestañas (Librería, Colecciones, Inicio, Historial, Estadísticas)
-    --   Modo Explorador           -> Home (carpeta de inicio), Buscar, 2 huecos libres, +
+    -- Dock per view:
+    --   Home and Library tab -> tabs (Library, Collections, Home, History, Stats)
+    --   Explorer mode        -> Home (home folder), Search, 2 empty slots, +
     function Aire:dockItems()
         if self:isOwnView() then
             local items = {}
@@ -148,7 +148,7 @@ return function(Aire, ctx)
                 local meta = NAV_META[id]
                 table.insert(items, { id = id, icon = meta.icon, label = meta.label })
             end
-            -- Terminados, Calendario, Recap, Hábitos y Empezados se abren desde Estadísticas: marcar esa pestaña
+            -- Finished, Calendar, Recap, Habits, and Started open from Stats: highlight that tab
             local active = self.view
             if active == "finished" or active == "calendar" or active == "recap"
                 or active == "habits" or active == "in_progress" then
@@ -156,7 +156,7 @@ return function(Aire, ctx)
             end
             return items, active
         end
-        -- Home marcado cuando el explorador está en la carpeta de inicio
+        -- Home highlighted when file browser is in the home folder
         return EXPLORER_DOCK, (self:isAtHomeFolder() and "fm_home" or nil)
     end
 
@@ -207,10 +207,10 @@ return function(Aire, ctx)
         }
     end
 
-    -- Dock de las pantallas completas (ui/screen.lua decide cuándo sale y
-    -- dónde va): las pestañas de Inicio, sin ninguna marcada; al tocar una se
-    -- cierra la pantalla. Solo con la Pantalla de inicio activada (si no,
-    -- llevaría a pestañas que no existen).
+    -- Full-screen dock (ui/screen.lua decides when it appears and
+    -- where it goes): Home tabs, none highlighted; tapping one
+    -- closes the screen. Only with Home screen enabled (otherwise it
+    -- would lead to tabs that do not exist).
     package.loaded.aire_screen.setDockSource{
         active = function()
             local inst = Aire._active_instance
@@ -221,13 +221,13 @@ return function(Aire, ctx)
             if not inst then return nil end
             return inst:buildNavBar(Screen:getWidth() - 2 * S(SIDE_PAD), {
                 home_items = true,
-                -- La pestaña de la que cuelga la pantalla (estadísticas…); las
-                -- demás, sin ninguna marcada
+                -- Tab the screen hangs from (stats…); others
+                -- left unhighlighted
                 active = owner_widget and (owner_widget._aire_dock_tab or DOCK_TAB_OF[owner_widget.name]),
                 on_tap = function(tapped)
                     if owner_widget then
                         local UIManager = require("ui/uimanager")
-                        -- También las páginas de debajo (un día, abierto desde el calendario)
+                        -- Also pages underneath (a day, opened from the calendar)
                         for i = #UIManager._window_stack, 1, -1 do
                             local w = UIManager._window_stack[i].widget
                             if w == inst.ui then break end
@@ -241,9 +241,9 @@ return function(Aire, ctx)
     }
 
     ---------------------------------------------------------------------------
-    -- Acciones
+    -- Actions
     ---------------------------------------------------------------------------
-    -- Hoja para elegir (ui/sheet.lua): el modo actual, relleno
+    -- Picker sheet (ui/sheet.lua): current mode filled
     function Aire:showModeSelector()
         package.loaded.aire_sheet.showChoices{
             title = _("Main view"),
@@ -265,9 +265,9 @@ return function(Aire, ctx)
         elseif id == "fm_up" then
             if fm.file_chooser and fm.file_chooser.onFolderUp then fm.file_chooser:onFolderUp() end
         elseif id == "fm_home" then
-            FileManager.onHome(fm) -- la casa de siempre: carpeta de inicio
+            FileManager.onHome(fm) -- usual home: home folder
         elseif id == "fm_folders" then
-            fm:onShowFolderMenu() -- el menú que antes abría mantener pulsada la casa
+            fm:onShowFolderMenu() -- menu previously opened by holding home
         elseif id == "fm_search" then
             if fm.filesearcher then fm.filesearcher:onShowFileSearch() end
         elseif id == "fm_plus" then
@@ -278,8 +278,8 @@ return function(Aire, ctx)
         end
     end
 
-    -- Mantener pulsado Inicio (modo Librería) o Home (modo Explorador): cambiar
-    -- de modo directamente, sin menú
+    -- Hold Home (Library mode or Explorer mode): switch
+    -- mode directly, without a menu
     function Aire:onNavHold(id)
         if id == "home" then
             self:showExplorer()

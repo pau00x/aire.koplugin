@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/views/stats/goals.lua
-    Objetivos de lectura, diario y anual (hoja que se abre desde Estadísticas y Ajustes).
-    Lo carga views/stats/init.lua.
+    Reading goals, daily and annual (sheet opened from Stats and Settings).
+    Loaded by views/stats/init.lua.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")

@@ -1,15 +1,15 @@
 --[[
     aire.koplugin/views/update_sheet.lua
-    Actualizaciones de Aire: hojas (versión nueva, descargando, instalada),
-    comprobación semanal y entrada "Actualizar Aire" del menú superior.
-    La red y la instalación están en core/updater.lua.
-    Se carga desde main.lua como "mixin"; deja en ctx.update lo que usan
-    menu.lua (entrada del menú) y views/power.lua (línea de Aire y tarjeta).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Aire updates: sheets (new version, downloading, installed),
+    weekly check, and "Update Aire" entry in the top menu.
+    Network and installation live in core/updater.lua.
+    Loaded from main.lua as a mixin; exposes on ctx.update what
+    menu.lua (menu entry) and views/power.lua (Aire line and card) use.
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx)
-    -- Módulos declarados aquí dentro: así no cuentan como upvalues (LuaJIT admite 60)
+    -- Modules declared inside here: so they do not count as upvalues (LuaJIT allows 60)
     local Device = require("device")
     local HorizontalGroup = require("ui/widget/horizontalgroup")
     local HorizontalSpan = require("ui/widget/horizontalspan")
@@ -31,7 +31,7 @@ return function(Aire, ctx)
 
     local WEEK = 7 * 24 * 3600
 
-    -- core/updater.lua, cargado una vez (la primera vez que hace falta)
+    -- core/updater.lua, loaded once (first time it is needed)
     local Upd_cache
     local function getUpd()
         if Upd_cache then return Upd_cache end
@@ -44,10 +44,10 @@ return function(Aire, ctx)
     end
     local function getP() return package.loaded.aire_pages end
 
-    -- Versión instalada al arrancar (la que está corriendo, aunque ya se haya
-    -- instalado otra en disco y falte reiniciar)
+    -- Installed version at startup (running one, even if another
+    -- was already installed on disk awaiting restart)
     local running_version
-    local fake_version -- pruebas (Avanzado → Pruebas): simular una versión antigua
+    local fake_version -- tests (Advanced → Tests): simulate an older version
     local function installedVersion()
         if fake_version then return fake_version end
         if not running_version then
@@ -56,14 +56,14 @@ return function(Aire, ctx)
         end
         return running_version
     end
-    local installed_pending -- versión instalada en esta sesión (falta reiniciar)
+    local installed_pending -- version installed in this session (restart pending)
 
     local function wantsBeta()
         local Upd = getUpd()
         return Upd ~= nil and Upd.wantsPrerelease(config.update_beta, installedVersion())
     end
 
-    -- Versión nueva ya conocida (de la última comprobación), si sigue siendo nueva
+    -- Already known new version (from last check), if still newer
     local function available()
         local l = config.update_latest
         if type(l) ~= "table" or type(l.version) ~= "string" then return nil end
@@ -71,16 +71,16 @@ return function(Aire, ctx)
         local Upd = getUpd()
         if not (Upd and Upd.isNewer(l.version, installedVersion())) then return nil end
         if l.prerelease and not wantsBeta() then return nil end
-        -- Guardada con la versión de desarrollo y ahora está la normal: volver a comprobar
+        -- Saved under dev build and now running regular build: check again
         if l.dev and not Upd.hasDevFolder() then return nil end
         return l
     end
 
     ---------------------------------------------------------------------------
-    -- Hoja inferior común (como la de los marcadores)
+    -- Shared bottom sheet (like bookmarks)
     ---------------------------------------------------------------------------
-    -- Hoja común (ui/sheet.lua): marco, tocar fuera / Atrás (si dismissable)
-    -- y refresco al abrir y cerrar
+    -- Shared sheet (ui/sheet.lua): frame, tap outside / Back (if dismissable),
+    -- and refresh on open and close
     local UpdateSheet = package.loaded.aire_sheet.Sheet
 
     local function sheetGeometry()
@@ -96,8 +96,8 @@ return function(Aire, ctx)
         return UpdateSheet:new(opts)
     end
 
-    -- Fila de píldoras del mismo ancho; la última puede ser la principal (negra)
-    -- Botones y título comunes de las hojas (ui/sheet.lua, SHEET)
+    -- Row of equal-width pills; last one can be primary (black)
+    -- Shared sheet buttons and title (ui/sheet.lua, SHEET)
     local function pillRow(buttons, in_w)
         return package.loaded.aire_sheet.buttons(buttons, in_w)
     end
@@ -126,7 +126,7 @@ return function(Aire, ctx)
         end
     end
 
-    local runUpdate -- se define abajo
+    local runUpdate -- defined below
 
     ---------------------------------------------------------------------------
     -- 4 · Instalada: ofrecer reinicio
@@ -159,8 +159,8 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------------
-    -- 3 · Descargando e instalando (la descarga bloquea KOReader unos segundos:
-    -- la barra se repinta a mano desde la propia descarga)
+    -- 3 · Downloading and installing (download blocks KOReader for a few seconds:
+    -- bar is repainted manually from inside the download)
     ---------------------------------------------------------------------------
     local function showProgress(info)
         local P = getP()
@@ -238,9 +238,9 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------------
-    -- Todas las novedades: pantalla de Aire (ui/pages.lua) con el texto de
-    -- la release ya sin Markdown: títulos de sección en gris, cada novedad con
-    -- su nombre en negrita, páginas con puntos. Al cerrarla, on_close.
+    -- Full release notes: Aire screen (ui/pages.lua) with release
+    -- text stripped of Markdown: gray section headings, each item with
+    -- bold lead, dot-paginated. Calls on_close when closed.
     ---------------------------------------------------------------------------
     local function showNotes(info, on_close)
         local P = getP()
@@ -297,7 +297,7 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------------
-    -- 2 · Hay una versión nueva
+    -- 2 · A new version is available
     ---------------------------------------------------------------------------
     local function showNewVersion(info)
         local P = getP()
@@ -317,7 +317,7 @@ return function(Aire, ctx)
             P.text(table.concat(meta, " · ") .. "\n" .. T(_("You have version %1"), installedVersion()),
                 in_w, { size = 12, color = P.GRAY_DARK }),
         }
-        -- Novedades: las 3 primeras líneas "- …" del texto de la release; tocar = todas
+        -- Highlights: first 3 "- …" lines of release notes; tap = all
         local items = Upd.notesSummary(info.notes, 3)
         if #items > 0 then
             local card_in = P.cardInner(in_w)
@@ -329,13 +329,13 @@ return function(Aire, ctx)
             table.insert(notes, TextWidget:new{ text = _("See all changes") .. " ›", face = face(false, 12),
                 fgcolor = P.GRAY_DARK, max_width = card_in, padding = 0 })
             table.insert(content, VerticalSpan:new{ width = S(10) })
-            -- La hoja se cierra para no tapar las novedades y vuelve al cerrarlas
+            -- Sheet closes so it does not cover release notes and reopens when they close
             table.insert(content, P.tappable(P.card(notes, in_w), function()
                 UIManager:close(sheet)
                 showNotes(info, function() showNewVersion(info) end)
             end))
         end
-        -- Versión de desarrollo y la release solo trae la normal: se perdería dev/
+        -- Dev build and release only ships regular build: dev/ would be lost
         if Upd.hasDevFolder() and not info.dev then
             table.insert(content, VerticalSpan:new{ width = S(10) })
             table.insert(content, P.text(_("This copy has the dev/ folder (tests). The new version does not include it, so it will be removed."),
@@ -359,7 +359,7 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------------
-    -- Comprobar (manual: con avisos; automática: en silencio salvo versión nueva)
+    -- Check (manual: with notices; automatic: silent unless new version)
     ---------------------------------------------------------------------------
     local function refreshTopBar()
         local fm = require("apps/filemanager/filemanager").instance
@@ -383,7 +383,7 @@ return function(Aire, ctx)
             return
         end
         if Upd.isNewer(info.version, installedVersion()) and installed_pending ~= info.version then
-            -- Se guarda sin el texto entero si es muy largo (va en settings.reader.lua)
+            -- Saved without full text if too long (lives in settings.reader.lua)
             if #info.notes > 4000 then
                 local cut = 4000
                 while cut > 0 do
@@ -423,8 +423,8 @@ return function(Aire, ctx)
         NetworkMgr:runWhenOnline(function() doCheck(manual) end)
     end
 
-    -- Comprobación semanal: al conectarse el Wi-Fi (KOReader lo avisa también al
-    -- arrancar si ya estaba conectado). Nunca enciende el Wi-Fi ni corre en el lector.
+    -- Weekly check: when Wi-Fi connects (KOReader also fires it on
+    -- startup if already connected). Never turns on Wi-Fi or runs in reader.
     local prev_onNetworkConnected = Aire.onNetworkConnected
     function Aire:onNetworkConnected(...)
         if prev_onNetworkConnected then prev_onNetworkConnected(self, ...) end
@@ -441,14 +441,14 @@ return function(Aire, ctx)
         UIManager:scheduleIn(5, self._update_check)
     end
 
-    -- Al cerrar el explorador (main.lua)
+    -- When closing file browser (main.lua)
     function Aire:cancelUpdateCheck()
         if self._update_check then UIManager:unschedule(self._update_check) end
         self._update_check = nil
     end
 
-    -- Al arrancar bien (explorador listo, 10 s después): borrar la versión
-    -- anterior (.old) y restos de una instalación a medias (.new). Una vez por sesión.
+    -- On clean startup (file browser ready, 10 s later): delete previous
+    -- version (.old) and half-done install leftovers (.new). Once per session.
     local cleaned = false
     function Aire:cleanupUpdateLeftovers()
         if cleaned then return end
@@ -463,7 +463,7 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------------
-    -- Menú superior: "Actualizar Aire" (junto a "Actualizar KOReader")
+    -- Top menu: "Update Aire" (next to "Update KOReader")
     ---------------------------------------------------------------------------
     local function menuItem()
         return {
@@ -517,13 +517,13 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------------
-    -- Hoja de energía → "Actualizar": elegir KOReader o Aire
+    -- Power sheet → "Update": choose KOReader or Aire
     ---------------------------------------------------------------------------
     local function showChooser(on_koreader)
         local in_w = select(4, sheetGeometry())
         local sheet
         local l = available()
-        -- Título y filas de las hojas (ui/sheet.lua)
+        -- Shared sheet title and rows (ui/sheet.lua)
         local Sh = package.loaded.aire_sheet
         sheet = newSheet(VerticalGroup:new{
             align = "left",
@@ -548,17 +548,17 @@ return function(Aire, ctx)
         showNewVersion = showNewVersion,
         runUpdate = runUpdate,
         menuItem = menuItem,
-        -- Pruebas: con una versión antigua simulada, la publicada cuenta como nueva
+        -- Tests: with a simulated older version, the published one counts as newer
         fakeVersion = function() return fake_version end,
         setFakeVersion = function(v) fake_version = v; refreshTopBar() end,
-        -- Tarjeta de la hoja de energía: directamente a instalar, salvo si hay
-        -- dev/ (entonces la hoja con el aviso)
+        -- Power sheet card: straight to install, unless dev/
+        -- is present (then sheet with the warning)
         start = function(info)
             local Upd = getUpd()
             if Upd and Upd.hasDevFolder() and not info.dev then showNewVersion(info) else runUpdate(info) end
         end,
     }
 
-    -- Para devtools.lua (galería de hojas) y pruebas
+    -- For devtools.lua (sheet gallery) and tests
     function Aire:showUpdateSheet(info) showNewVersion(info) end
 end

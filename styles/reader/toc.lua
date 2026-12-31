@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/styles/reader/toc.lua
-    Rediseño moderno (Opción C + tarjetas) de ReaderToc ("Índice"):
-      - Tarjeta fija arriba con "CAPÍTULO ACTUAL · PÁG. X", título y progreso
-      - Cada entrada del índice como tarjeta redondeada con sangría por nivel,
-        botón de expandir/colapsar y píldora de página a la derecha
-      - Capítulo actual resaltado en gris claro con píldora negra
+    Modern redesign (Option C + cards) of ReaderToc ("Table of contents"):
+      - Fixed top card with "CURRENT CHAPTER · P. X", title, and progress
+      - Each TOC entry as a rounded card indented by level,
+        expand/collapse button, and page pill on the right
+      - Current chapter highlighted in light gray with black pill
 --]]
 
 local Device = require("device")
@@ -19,7 +19,7 @@ local VerticalSpan = require("ui/widget/verticalspan")
 local logger = require("logger")
 local _ = require("gettext")
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/Toc"
 local AireUI = package.loaded.aire_ui
@@ -45,7 +45,7 @@ local function buildHeroCard(toc, avail_w, pad_h)
         or string.format(_("%d %% of book"), pct)
 
     local card_w = avail_w - 2 * pad_h
-    local pad = S(package.loaded.aire_screen.LIST.CARD_PAD) -- (tamaños de las tarjetas de lista)
+    local pad = S(package.loaded.aire_screen.LIST.CARD_PAD) -- (list card sizes)
     local in_w = card_w - 2 * pad - 2 * Size.border.thin
 
     local card = FrameContainer:new{
@@ -53,7 +53,7 @@ local function buildHeroCard(toc, avail_w, pad_h)
         bordersize = Size.border.thin,
         color = GRAY_BORDER,
         background = GRAY_CARD,
-        radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (tarjeta de lista: ui/screen.lua)
+        radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (list card: ui/screen.lua)
         padding = pad,
         VerticalGroup:new{
             align = "left",
@@ -97,15 +97,15 @@ local function styleTocMenuItem(item, item_w, item_h, pad_h, cur_ch_title)
     local entry = item.entry
     if not entry or item._aire_toc_card_done then return end
     item._aire_toc_card_done = true
-    -- Tarjeta común (ui/list.lua) con sangría por nivel (propia del índice):
-    -- el capítulo actual en negrita y gris claro, con su página destacada
+    -- Shared card (ui/list.lua) with level indent (local to TOC):
+    -- current chapter in bold and light gray, with its page highlighted
     local Lst = package.loaded.aire_list
     local depth = math.max(0, (tonumber(entry.depth) or 1) - 1)
     local indent = math.min(S(48), depth * S(16))
     local card_w, card_h, gap_b = Lst.geometry(item_w, item_h, pad_h, { indent = indent })
     local is_cur = entry.bold == true or (cur_ch_title and cur_ch_title ~= "" and entry.text == cur_ch_title)
     local page_str = entry.mandatory and tostring(entry.mandatory) or ""
-    -- En KOReader entry.state es un botón: "control.collapse" = desplegado
+    -- In KOReader entry.state is a button: "control.collapse" = expanded
     local state_str = ""
     local st = entry.state
     if st == "expanded" or (type(st) == "table" and st.icon == "control.collapse") then
@@ -132,9 +132,9 @@ safeWrap(ReaderToc, "onShowToc", function(orig_onShowToc, self)
         tm.is_borderless = true
         tm._toc_owner = self
 
-        -- Mantener pulsado un capítulo: KOReader enseña el título completo en un
-        -- aviso centrado con su letra. Aquí, solo el título completo, alineado
-        -- a la izquierda con la letra de Aire.
+        -- Hold a chapter: KOReader shows the full title in a
+        -- centered notice with its font. Here, just the full title, left-aligned
+        -- with Aire's font.
         if Device:isTouchDevice() then
             tm.onMenuHold = function(_menu, item)
                 if not item then return true end
@@ -151,7 +151,7 @@ safeWrap(ReaderToc, "onShowToc", function(orig_onShowToc, self)
             end
         end
 
-        -- Subtítulo: título · autor (cuando no hay búsqueda activa)
+        -- Subtitle: title · author (when no search is active)
         if tm.title_bar and tm.title_bar.setSubTitle and (not self.search_string or self.search_string == "") then
             local sub = package.loaded.aire_ui.bookSubtitle(self.ui)
             if sub ~= "" then
@@ -160,8 +160,8 @@ safeWrap(ReaderToc, "onShowToc", function(orig_onShowToc, self)
             end
         end
 
-        -- Ajustar _recalculateDimen para reservar el alto real de la tarjeta superior
-        -- sin invadir el espacio del paginado inferior (DotPager)
+        -- Adjust _recalculateDimen to reserve actual top card height
+        -- without encroaching on bottom pagination (DotPager)
         local sw = tm.dimen and tm.dimen.w or Screen:getWidth()
         local probe_w = (tm.inner_dimen and tm.inner_dimen.w) or sw
         local probe_pad = math.max(0, S(SIDE) - math.floor((sw - probe_w) / 2))
@@ -169,11 +169,11 @@ safeWrap(ReaderToc, "onShowToc", function(orig_onShowToc, self)
         local base_perpage = tm.items_per_page or G_reader_settings:readSetting("items_per_page") or tm.items_per_page_default or 14
         tm.items_per_page = math.max(4, base_perpage - 2)
 
-        -- Reservar el alto de la tarjeta superior. Solo cuando Menu ha
-        -- recalculado de verdad (si no, available_height ya está descontado y
-        -- se encogería en cada llamada). Con "máx. líneas por elemento"
-        -- (items_max_lines) las páginas se reparten con available_height, así
-        -- que se vuelven a calcular con el alto ya descontado.
+        -- Reserve top card height. Only when Menu actually
+        -- recalculated (otherwise available_height is already subtracted and
+        -- would shrink on every call). With "max lines per item"
+        -- (items_max_lines) pages are split using available_height, so
+        -- recalculate them with the height already subtracted.
         safeWrap(tm, "_recalculateDimen", function(orig_recalc, self, ...)
             orig_recalc(self, ...)
             if not (self.available_height and self.perpage and self.perpage > 0 and self.item_dimen) then return end
@@ -190,8 +190,8 @@ safeWrap(ReaderToc, "onShowToc", function(orig_onShowToc, self)
         end, TAG)
         tm._aire_avail_adjusted = nil
         tm:_recalculateDimen(false)
-        -- Con menos elementos por página, la página que eligió KOReader para
-        -- el capítulo actual ya no vale: recalcularla
+        -- With fewer items per page, the page KOReader picked for
+        -- the current chapter is no longer valid: recalculate it
         local cur_idx = self.collapsed_toc and self.collapsed_toc.current
         if cur_idx and cur_idx > 0 and tm.getPageNumber then
             tm.page = tm:getPageNumber(cur_idx)
@@ -203,7 +203,7 @@ safeWrap(ReaderToc, "onShowToc", function(orig_onShowToc, self)
             local owner = self._toc_owner
             local cp = owner and (owner.pageno or (owner.ui and owner.ui.getCurrentPage and owner.ui:getCurrentPage()))
             local cur_ch = owner and owner.getTocTitleByPage and cp and owner:getTocTitleByPage(cp)
-            -- Filas con el margen común (ui/list.lua); arriba, la tarjeta fija
+            -- Rows with shared margin (ui/list.lua); fixed card at top
             local avail_w, pad_h = package.loaded.aire_list.eachItem(self, function(child, aw, ih, ph)
                 styleTocMenuItem(child, aw, ih, ph, cur_ch)
             end, S(52))

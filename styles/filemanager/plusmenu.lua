@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/filemanager/plusmenu.lua
-    Botón "+" del explorador: los botones de KOReader en dos columnas y por
-    grupos (archivos · carpetas · lo demás), con nombres cortos. Lo que KOReader
-    o un plugin añadan y no esté aquí se conserva, en el primer grupo.
-    Con archivos seleccionados se deja como está.
+    File browser "+" button: KOReader's buttons in two columns and by
+    group (files · folders · rest), with short names. Anything KOReader
+    or a plugin adds that is not listed here is kept in the first group.
+    With selected files it is left as is.
 --]]
 
 local FileManager = require("apps/filemanager/filemanager")
@@ -12,7 +12,7 @@ local C_ = _.pgettext
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/PlusMenu"
 
--- Texto de KOReader -> grupo y nombre corto
+-- KOReader text -> group and short name
 local KNOWN = {
     [_("Select files")]                 = { 1 },
     [_("New folder")]                   = { 1, C_("aire", "Create folder") },
@@ -40,7 +40,7 @@ if type(FileManager.getPlusDialogButtons) == "function" then
                 if k then
                     found[b.text] = b
                 else
-                    -- (tras el separador de KOReader: Analizar la información…)
+                    -- (after KOReader's separator: Extract book info…)
                     table.insert(after_sep and last or groups[1], b)
                 end
             end

@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/views/widgets/parts.lua
-    Piezas de los widgets de Inicio (views/widgets/init.lua): formatos (tiempo,
-    tamaño), utilidades (eventos, archivos, luz), icono blanco, hoja de
-    opciones (OptionSheet), hueco vacío (WidgetSlot) y celda (WidgetCell).
+    Home widget pieces (views/widgets/init.lua): formats (time,
+    size), utilities (events, files, frontlight), white icon, option
+    sheet (OptionSheet), empty slot (WidgetSlot), and cell (WidgetCell).
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -27,12 +27,12 @@ local WHITE = Blitbuffer.COLOR_WHITE
 ---------------------------------------------------------------------------
 local fmtDuration = package.loaded.aire_ui.duration
 
--- "6,5 GB" (bytes; los decimales, según el idioma: styles/ui/base.lua)
+-- "6.5 GB" (bytes; decimals per locale: styles/ui/base.lua)
 local function fmtSize(bytes)
     return bytes and require("util").getFriendlySize(bytes) or "—"
 end
 
--- Mandar el mismo evento que mandan los gestos de KOReader
+-- Send the same event KOReader gestures send
 local function fire(name, arg)
     UIManager:sendEvent(Event:new(name, arg))
 end
@@ -41,7 +41,7 @@ local function fileExists(p) return p and lfs.attributes(p, "mode") == "file" en
 
 local function powerd() return Device:getPowerDevice() end
 
--- Icono en blanco (para fondos negros): se pinta sobre blanco y se invierte
+-- White icon (for black backgrounds): paint on white and invert
 local WhiteIcon = Widget:extend{ icon = nil, size = nil }
 function WhiteIcon:init()
     self.iw = IconWidget:new{ icon = self.icon, width = self.size, height = self.size, alpha = true }
@@ -60,21 +60,21 @@ local function themedIcon(theme, icon, size)
 end
 
 ---------------------------------------------------------------------------
--- Hoja inferior genérica con opciones (casillas, opciones de radio y botones)
+-- Generic bottom sheet with options (checkboxes, radio options, and buttons)
 --   rows_fn() -> { { text, checked = bool|nil, radio = bool, enabled = bool,
 --                    callback = fn(sheet), separator = bool }, ... }
 --   buttons   -> { { text, callback = fn(sheet), primary = bool }, ... }
 ---------------------------------------------------------------------------
--- Hoja común (ui/sheet.lua): marco, cierre y refresco; aquí solo el contenido
+-- Shared sheet (ui/sheet.lua): frame, close, and refresh; content only here
 local OptionSheet = package.loaded.aire_sheet.Sheet:extend{
     title = nil, rows_fn = nil, buttons = nil, S = nil, face = nil, tappable = nil, on_close = nil,
-    full_refresh = true, -- lo de debajo (Inicio y el dock) puede haber cambiado
+    full_refresh = true, -- underneath (Home and dock) may have changed
 }
 
 function OptionSheet:init()
     package.loaded.aire_sheet.Sheet.init(self)
     self.close_callback = self.on_close
-    -- Los botones van en el pie fijo: si hay muchas filas, se desplazan solo ellas
+    -- Buttons go in the fixed footer: if there are many rows, only they scroll
     self:setContent(function(inner_w) return self:buildContent(inner_w) end, self:buildButtons())
 end
 
@@ -89,7 +89,7 @@ function OptionSheet:buildButtons()
 end
 
 function OptionSheet:buildContent(inner_w)
-    -- Piezas comunes de las hojas (ui/sheet.lua): título, filas y botones
+    -- Shared sheet pieces (ui/sheet.lua): title, rows, and buttons
     local Sh = package.loaded.aire_sheet
     local S = self.S
     local content = VerticalGroup:new{ align = "left" }
@@ -105,7 +105,7 @@ function OptionSheet:buildContent(inner_w)
     return content
 end
 
--- Volver a dibujar con las opciones actualizadas
+-- Redraw with updated options
 function OptionSheet:rebuild()
     if self._closed then return end
     self._closed = true
@@ -119,7 +119,7 @@ end
 
 
 ---------------------------------------------------------------------------
--- Hueco vacío (solo en edición): contorno gris claro y "+"
+-- Empty slot (edit mode only): light gray outline and "+"
 ---------------------------------------------------------------------------
 local WidgetSlot = InputContainer:extend{ width = nil, height = nil, on_tap = nil }
 
@@ -148,7 +148,7 @@ end
 function WidgetSlot:free() if self.icon then self.icon:free() end end
 
 ---------------------------------------------------------------------------
--- Celda con un widget: toque y pulsación larga
+-- Cell with a widget: tap and long press
 ---------------------------------------------------------------------------
 local WidgetCell = InputContainer:extend{ width = nil, height = nil, on_tap = nil, on_hold = nil }
 
@@ -165,7 +165,7 @@ function WidgetCell:getSize() return Geom:new{ w = self.width, h = self.height }
 function WidgetCell:onAireTap() if self.on_tap then self.on_tap() end return true end
 function WidgetCell:onAireHold() if self.on_hold then self.on_hold() end return true end
 
--- Al cerrar el diálogo de luz, avisar para actualizar el widget de Luz
+-- When frontlight dialog closes, notify to update Frontlight widget
 do
     local ok, FLW = pcall(require, "ui/widget/frontlightwidget")
     if ok and type(FLW) == "table" and not FLW._aire_close_hooked then

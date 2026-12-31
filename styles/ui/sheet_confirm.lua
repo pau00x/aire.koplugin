@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/ui/sheet_confirm.lua
-    Ventanas de KOReader rehechas como hoja: elegir letra (FontChooser) y
-    confirmaciones (MultiConfirmBox, ConfirmBox).
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua
-    y lo que exportan las piezas anteriores).
+    KOReader windows rebuilt as sheets: font picker (FontChooser) and
+    confirmations (MultiConfirmBox, ConfirmBox).
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua
+    and what previous pieces export).
 --]]
 
 local B = ...
@@ -29,19 +29,19 @@ local GestureRange = require("ui/gesturerange")
 local UIManager = require("ui/uimanager")
 local BottomContainer = require("ui/widget/container/bottomcontainer")
 local WHITE, BLACK = Blitbuffer.COLOR_WHITE, Blitbuffer.COLOR_BLACK
-local AS_SHEETS = uiOpt("sheets") -- hojas abajo, a todo el ancho, como las de la Pantalla de inicio
+local AS_SHEETS = uiOpt("sheets") -- sheets at bottom, full width, like Home screen sheets
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 local S_ = function(n) return Screen:scaleBySize(n) end
 local AireScreen = package.loaded.aire_screen
 local SHEET_PAD = AireScreen.SHEET.PAD
 
--- Ancho exterior de cualquier hoja y ancho útil dentro de ella
+-- Outer width of any sheet and usable width inside it
 local sheetInnerWidth = AireScreen.sheetInnerWidth
 local withSheetStyle = B.withSheetStyle
 
 --===========================================================================
--- Confirmación de 3 botones (MultiConfirmBox) como hoja (antes en la sección 13)
+-- 3-button confirmation (MultiConfirmBox) as sheet (previously in section 13)
 --===========================================================================
 if AS_SHEETS then
     local ok_fc, FontChooser = pcall(require, "ui/widget/fontchooser")
@@ -114,7 +114,7 @@ if AS_SHEETS then
             end)
             self:mergeLayoutInVertical(radio_button_table)
             local buttons = { {
-                -- (sin "Cerrar": se cierra tocando fuera o con Atrás, como las demás)
+                -- (no "Close": closed by tapping outside or Back, like the rest)
                 {
                     text = _("Set font"),
                     is_enter_default = true,
@@ -216,11 +216,11 @@ if AS_SHEETS then
                     buttons = button_row,
                 }
             end)
-            -- Texto muy largo: se desplaza solo el texto y los botones siguen a
-            -- la vista (ui/sheet.lua: alto máximo de una hoja)
+            -- Very long text: only text scrolls and buttons stay in
+            -- view (ui/sheet.lua: max sheet height)
             local text = buildText(inner)
-            -- Casillas que añade quien abre la ventana (ConfirmBox:addWidget:
-            -- "Borrar también los ajustes"…), entre el texto y los botones
+            -- Checkboxes added by the caller (ConfirmBox:addWidget:
+            -- "Also delete settings"…), between text and buttons
             self.text_widget_width = inner
             self.text_group = VerticalGroup:new{ align = "left" }
             for _i, widget in ipairs(self._added_widgets or {}) do
@@ -241,9 +241,9 @@ if AS_SHEETS then
                 }
                 self.cropping_widget = text
             end
-            -- Marco y posición de hoja comunes (ui/sheet.lua), dentro del
-            -- MovableContainer que KOReader espera; la tabla ya deja un hueco
-            -- bajo la última fila de botones
+            -- Shared sheet frame and position (ui/sheet.lua), inside the
+            -- MovableContainer KOReader expects; the table already leaves a gap
+            -- below the last button row
             self[1] = select(2, package.loaded.aire_sheet.frame(
                 VerticalGroup:new{ align = "left", text, body, VerticalSpan:new{ width = S_(16) }, bt },
                 self, {
@@ -279,9 +279,9 @@ if AS_SHEETS then
             if ok_cb and type(ConfirmBox) == "table" and not ConfirmBox._aire_sheet_like_mcb then
                 ConfirmBox._aire_sheet_like_mcb = true
                 safeWrap(ConfirmBox, "init", function(_orig, self)
-                    -- Mismos botones que ConfirmBox:init de KOReader: other_buttons
-                    -- son FILAS (arriba si other_buttons_first), cada botón extra
-                    -- cierra salvo keep_dialog_open, y no_ok_button quita OK
+                    -- Same buttons as KOReader's ConfirmBox:init: other_buttons
+                    -- are ROWS (at top if other_buttons_first), each extra button
+                    -- closes unless keep_dialog_open, and no_ok_button omits OK
                     local buttons = { {
                         { text = self.cancel_text, id = "close", callback = function()
                             if self.cancel_callback then self.cancel_callback() end

@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/dev/tests/reader_flows.lua
-    Flujo real de lector usando un EPUB temporal en /tmp/aire_test_books/.
-    No toca los libros reales del usuario ni sus .sdr ni statistics.sqlite3.
+    Real reader flow using a temporary EPUB in /tmp/aire_test_books/.
+    Does not touch the user's real books, their .sdr, or statistics.sqlite3.
 --]]
 
 local UIManager = require("ui/uimanager")
@@ -191,8 +191,8 @@ return {
                         local ann = rui.annotation
                         T.ok(ann ~= nil and rui.bookmark and rui.bookmark.onShowBookmark, "Bookmark disponible")
                         T.patch(ann, "annotations", {
-                            -- Contenido del libro de prueba (como lo escribiría el lector): en
-                            -- español, con los capítulos de dev/fixtures/aire_test.epub
+                            -- Test book content (as the reader would write it): in
+                            -- Spanish, with the chapters from dev/fixtures/aire_test.epub
                             { page = 1, pageno = 1, drawer = "lighten", chapter = "Capítulo 1: El despertar", datetime = "2026-11-17 10:00:00",
                               text = "La luz del alba entraba por la ventana cuando abrió los ojos por primera vez en días.",
                               note = "Nota personal larga para comprobar cómo se ajusta el texto dentro de la tarjeta y si se corta bien con puntos suspensivos al pasar de dos líneas." },
@@ -205,15 +205,15 @@ return {
                         T.shot("Bookmarks_with_data")
                         local bm_menu = rui.bookmark.bookmark_menu and rui.bookmark.bookmark_menu[1]
                         T.ok(bm_menu ~= nil, "Lista de marcadores abierta")
-                        -- Mini menú de las tres rayas (ButtonDialog en modo lista)
+                        -- Three-line mini menu (ButtonDialog in list mode)
                         if bm_menu.onLeftButtonTap then
                             bm_menu:onLeftButtonTap()
                             checkAndCloseTop("Bookmarks_menu")
                         end
-                        -- Mantener pulsado un marcador: detalles
+                        -- Hold a bookmark: details
                         local first = bm_menu.item_table and bm_menu.item_table[1]
-                        -- Igual que con el dedo: gesto "hold" sobre la primera tarjeta,
-                        -- por el camino normal de KOReader (UIManager -> MenuItem)
+                        -- Same as with a finger: "hold" gesture on the first card,
+                        -- through KOReader's normal path (UIManager -> MenuItem)
                         local item1
                         for _k, child in ipairs(bm_menu.item_group or {}) do
                             if child.entry and child.dimen then item1 = child break end
@@ -245,10 +245,10 @@ return {
                         if first then
                             rui.bookmark:showBookmarkDetails(first)
                             checkAndCloseTop("Bookmark_details")
-                            -- Nota: caja de ~6 líneas con el teclado
+                            -- Note: ~6-line box with the keyboard
                             rui.bookmark:setBookmarkNote(first)
                             T.shot("Bookmark_note")
-                            -- Encima va el teclado: cerrar el teclado y la ventana de la nota
+                            -- Keyboard goes on top: close the keyboard and the note window
                             for _k = 1, 2 do
                                 local st = UIManager._window_stack
                                 local top = st[#st] and st[#st].widget
@@ -296,7 +296,7 @@ return {
                     fn = function()
                         local KeyValuePage = require("ui/widget/keyvaluepage")
                         local _t = require("gettext")
-                        -- Mismo título y forma de filas que ReaderStatistics:getCurrentStat()
+                        -- Same title and row shape as ReaderStatistics:getCurrentStat()
                         local page = KeyValuePage:new{
                             title = _t("Current statistics"),
                             kv_pairs = {
@@ -359,7 +359,7 @@ return {
                     end,
                 },
                 {
-                    -- Varios resultados: puntos, sin flechas y el alto de cada definición
+                    -- Multiple results: dots, no arrows, and height of each definition
                     name = "dictionary_multi",
                     wait = 0.1,
                     fn = function()
@@ -425,7 +425,7 @@ return {
                         rui.config:onShowConfigMenu()
                         local dlg = rui.config.config_dialog
                         local n = dlg and dlg.config_options and #dlg.config_options or 1
-                        -- Una captura por pestaña (Orientación, Márgenes, Diseño, Texto, Contraste, Más)
+                        -- One screenshot per tab (Orientation, Margins, Layout, Text, Contrast, More)
                         for i = 1, n do
                             dlg:onShowConfigPanel(i)
                             UIManager:forceRePaint()

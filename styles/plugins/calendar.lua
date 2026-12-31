@@ -1,13 +1,13 @@
 --[[
     aire.koplugin/styles/plugins/calendar.lua
-    Rediseño moderno de CalendarView ("Calendario") coherente con el calendario de Estadísticas:
-      - Título "Calendario" y subtítulo "duración · N págs. · N días leyendo"
-      - Fila de mes con flechas ‹  Mes Año  › entre el subtítulo y los días de la semana
-      - Sin botones inferiores
-      - Con el dock en el explorador
-    Es la vista "Libros" del calendario; la vista "Días" es views/stats/calendar.lua.
-    Desde Estadísticas se abre Días y desde el menú, Libros; fuera de la lectura se
-    cambia de una a otra en la cabecera. Las medidas de las casillas son las mismas (calendarCells, en ui/screen.lua).
+    Modern redesign of CalendarView ("Calendar") matching the Stats calendar:
+      - Title "Calendar" and subtitle "duration · N pp. · N days reading"
+      - Month row with arrows ‹  Month Year  › between subtitle and weekdays
+      - No bottom buttons
+      - With the dock in the file browser
+    This is the "Books" view of the calendar; the "Days" view is views/stats/calendar.lua.
+    From Stats it opens Days and from the menu, Books; outside the reader you
+    switch between them in the header. Cell metrics are the same (calendarCells, in ui/screen.lua).
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -24,7 +24,7 @@ local C_ = _.pgettext
 local N_ = _.ngettext
 local T = require("ffi/util").template
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/Calendar"
 local AireUI = package.loaded.aire_ui
@@ -32,13 +32,13 @@ local S, face, BLACK, WHITE, GRAY_DARK, GRAY_LIGHT = AireUI.S, AireUI.face, Aire
 
 local GRAY = Blitbuffer.COLOR_GRAY
 
--- Días con lectura, tiempo y páginas de un mes ("2026-12"). getReadBookByDay de
--- KOReader no trae los tiempos (salía "0 min · 0 págs.")
+-- Reading days, time, and pages for a month ("2026-12"). KOReader's getReadBookByDay
+-- does not include times (showed "0 min · 0 pp.")
 local function monthTotals(month)
     local days, secs, pages = 0, 0, 0
     local db = require("datastorage"):getSettingsDir() .. "/statistics.sqlite3"
     if require("libs/libkoreader-lfs").attributes(db, "mode") ~= "file" then return days, secs, pages end
-    -- (por fechas y no por el nombre del mes: así usa el índice de start_time)
+    -- (by timestamps rather than month name: uses the start_time index)
     local y, m = tonumber(month:sub(1, 4)), tonumber(month:sub(6, 7))
     local t0 = os.time{ year = y, month = m, day = 1, hour = 0 }
     local t1 = os.time{ year = y, month = m + 1, day = 1, hour = 0 }
@@ -72,7 +72,7 @@ local function patchCalendar(ReaderStatistics)
             if self.show_parent and self.show_parent._aire_histo_h then
                 self.histo_height = self.show_parent._aire_histo_h
             end
-            -- Un día: la página de Aire (styles/plugins/statspages.lua)
+            -- One day: Aire's page (styles/plugins/statspages.lua)
             local cv = self.show_parent
             if self.callback and cv and CalendarView._aire_show_day then
                 local koreader_day = self.callback
@@ -80,7 +80,7 @@ local function patchCalendar(ReaderStatistics)
                     local y, m = cv.cur_month:match("(%d+)-(%d+)")
                     local ok_day, err = pcall(CalendarView._aire_show_day, cv.reader_statistics,
                         { year = tonumber(y), month = tonumber(m), day = self.daynum },
-                        -- Al volver: el mes del último día visto, por si se borró algo
+                        -- On return: month of the last viewed day, in case something was deleted
                         function(month) cv:goToMonth(month) end)
                     if ok_day then return end
                     logger.warn("Aire/Calendar: página del día:", err)
@@ -88,7 +88,7 @@ local function patchCalendar(ReaderStatistics)
                 end
             end
             orig_day_init(self)
-            -- El número, con la letra de la vista Días, algo menor (hoy, en negrita)
+            -- Day number, with Days view font, slightly smaller (today in bold)
             if self.daynum_w then
                 local CV = self.show_parent
                 local today = CV and CV.cur_month == os.date("%Y-%m") and self.daynum == tonumber(os.date("%d"))
@@ -113,7 +113,7 @@ local function patchCalendar(ReaderStatistics)
         end, TAG)
     end
 
-    -- Al volver desde Libros, si se llegó desde Días, se sale del calendario
+    -- Returning from Books, if arrived from Days, exits the calendar
     safeWrap(CalendarView, "onClose", function(orig_close, self, ...)
         local days = self._aire_over_days and package.loaded.aire_screen.calendarSource()
         local res = orig_close(self, ...)
@@ -125,7 +125,7 @@ local function patchCalendar(ReaderStatistics)
         local AireScreen = package.loaded.aire_screen
         local days = AireScreen.calendarSource()
         self.cur_month = self.cur_month or AireScreen.books_month
-        -- (solo si se cambió de vista; desde el menú se vuelve al menú)
+        -- (only if view was switched; from the menu it returns to the menu)
         self._aire_over_days = days and AireScreen.books_month and days.is_current()
         local function toDays()
             days.choose("books", function()
@@ -136,15 +136,15 @@ local function patchCalendar(ReaderStatistics)
                 days.open(self.cur_month, from_menu and not days.is_current())
             end)
         end
-        -- KOReader rellena los días (consultas a la base de datos) dentro de
-        -- init; se aplaza al _populateItems del final, cuando ya está la fila
-        -- del mes, para hacerlo una sola vez. La pantalla solo guarda una
-        -- referencia a main_content, que se llena después.
+        -- KOReader fills the days (database queries) inside
+        -- init; deferred to _populateItems at the end, once the month row
+        -- is in place, to do it only once. Screen only keeps a
+        -- reference to main_content, which is filled later.
         local had_own_populate = rawget(self, "_populateItems")
         self._populateItems = function() end
-        -- Cabecera de Aire (ui/screen.lua): "Calendario" y un subtítulo
-        -- provisional que se cambia al rellenar el mes
-        -- (KOReader toma sus márgenes laterales de Size.padding.large)
+        -- Aire header (ui/screen.lua): "Calendar" and a placeholder
+        -- subtitle replaced when populating the month
+        -- (KOReader takes its side margins from Size.padding.large)
         local old_large = Size.padding.large
         Size.padding.large = S(SIDE)
         local ok_init, err = pcall(AireScreen.withTitleBar, {
@@ -157,7 +157,7 @@ local function patchCalendar(ReaderStatistics)
         self._populateItems = had_own_populate
         if not ok_init then error(err) end
 
-        -- Fila de mes con flechas ‹ Mes Año › (igual que stats.lua)
+        -- Month row with arrows ‹ Month Year › (same as stats.lua)
         local sw = self.dimen and self.dimen.w or Screen:getWidth()
         local w = sw - 2 * S(SIDE)
         local nav = AireScreen.periodNav(w, "", {
@@ -174,12 +174,12 @@ local function patchCalendar(ReaderStatistics)
         }
         self._aire_nav = nav
 
-        -- Insertar month_bar entre title_bar y day_names dentro del VerticalGroup principal
+        -- Insert month_bar between title_bar and day_names inside the main VerticalGroup
         local og = self[1] and self[1][1]
         local vg = og and og[1]
         if type(vg) == "table" then
             table.insert(vg, 2, month_bar)
-            -- Letras, huecos y ancho de las casillas de la vista Días
+            -- Fonts, gaps, and cell width from the Days view
             local gap, cell = AireScreen.calendarCells(w, 1)
             self.outer_padding, self.inner_padding, self.day_width = S(SIDE), gap, cell
             self.content_width = 7 * cell + 6 * gap
@@ -207,8 +207,8 @@ local function patchCalendar(ReaderStatistics)
 
     safeWrap(CalendarView, "_populateItems", function(orig_populate, self)
         local active_days, total_secs, total_pages = monthTotals(self.cur_month)
-        -- Alto de las casillas del mes, el mismo que en la vista Días, y dentro el
-        -- número, las barras de libros y las horas
+        -- Month cell height, same as Days view, containing the
+        -- number, book bars, and hours
         if self._aire_top_h then
             local AireScreen = package.loaded.aire_screen
             local y, m = tonumber(self.cur_month:sub(1, 4)), tonumber(self.cur_month:sub(6, 7))
@@ -221,16 +221,16 @@ local function patchCalendar(ReaderStatistics)
             self.week_height = cell_h
             local inner = cell_h - 2 * self.day_border
             local extra = self.show_hourly_histogram and 1.6 or 1.1
-            -- Las barras no bajan de un alto que se lea: si no caben todas las de
-            -- los ajustes, se ven menos y el resto se cuenta en "+ 1"
+            -- Bars never shrink below readable height: if not all from
+            -- settings fit, fewer are shown and the rest counted in "+ 1"
             self._aire_spans = self._aire_spans or self.nb_book_spans or 3
             self.nb_book_spans = math.max(1, math.min(self._aire_spans, math.floor(inner / S(11) - extra)))
             self.span_height = math.min(S(14), math.floor(inner / (self.nb_book_spans + extra)))
             self._aire_histo_h = math.max(S(6), inner - self.span_height * (self.nb_book_spans + 1) - gap)
             self.span_font_size = require("ui/widget/textboxwidget"):getFontSizeToFitHeight(self.span_height, 1, 0.3)
         end
-        -- Menos margen entre barras (KOReader usa Size.margin.tiny): así el título
-        -- del libro conserva el tamaño con las casillas más bajas
+        -- Less margin between bars (KOReader uses Size.margin.tiny): so the book
+        -- title keeps its size in shorter cells
         local old_tiny = Size.margin.tiny
         if self._aire_top_h then Size.margin.tiny = Size.border.thin end
         local ok_fill, err_fill = pcall(orig_populate, self)
@@ -269,8 +269,8 @@ local function patchCalendar(ReaderStatistics)
     logger.dbg("Aire/Calendar: aplicado desde el plugin")
 end
 
--- Protegido: los parches de plugins se ejecutan dentro de FileManager:init y
--- un error sin pcall impediría arrancar KOReader
+-- Protected: plugin patches run inside FileManager:init and
+-- an uncaught error without pcall would prevent KOReader from starting
 userpatch.registerPatchPluginFunc("statistics", function(plugin)
     local ok, err = pcall(patchCalendar, plugin)
     if not ok then logger.warn("Aire/Calendar: no se pudo aplicar:", err) end

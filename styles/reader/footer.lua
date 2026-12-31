@@ -1,17 +1,17 @@
 --[[
     aire.koplugin/styles/reader/footer.lua
-    Barra de estado inferior del lector (ReaderFooter). Se carga una vez desde main.lua.
+    Reader bottom status bar (ReaderFooter). Loaded once from main.lua.
 
-      - En «Mostrar todos a la vez» con la barra de progreso en línea (alongside),
-        aplica la distribución en 1 línea de Aire (Propuesta 2):
-          Izquierda: contexto del capítulo (en gris) · páginas restantes (en negro)
-          Centro:    barra cápsula flexible de Aire como separador natural
-          Derecha:   progreso del libro (en gris) + hora e iconos de sistema (en negro)
-      - En los modos «Iconos» y «Elementos compactos», sustituye inline batería
-        (píldora fina con relleno gris claro y número dentro), luz, Wi-Fi (con
-        intensidad de señal) y memoria por los iconos vectoriales de Aire.
-      - Si la barra de progreso está oculta o arriba/abajo, mantiene los iconos
-        inline de Aire y suaviza los separadores «|» en gris claro.
+      - In "Show all at once" with the progress bar alongside,
+        applies Aire's 1-line layout (Proposal 2):
+          Left:   chapter context (gray) · remaining pages (black)
+          Center: flexible Aire capsule bar as a natural separator
+          Right:  book progress (gray) + time and system icons (black)
+      - In "Icons" and "Compact items" modes, replaces inline battery
+        (thin pill with light gray fill and number inside), frontlight, Wi-Fi (with
+        signal strength), and memory with Aire's vector icons.
+      - If the progress bar is hidden or above/below, keeps Aire's inline
+        icons and softens "|" separators to light gray.
 --]]
 
 local BD = require("ui/bidi")
@@ -59,7 +59,7 @@ local function isSplitMode(footer)
 end
 
 --===========================================================================
--- 1) Generadores con marcadores inline (\1...\2) en modos con iconos
+-- 1) Generators with inline markers (\1...\2) in icon modes
 --===========================================================================
 local orig_battery = map.battery
 map.battery = function(footer, ...)
@@ -146,7 +146,7 @@ if type(map.pages_left) == "function" then
 end
 
 --===========================================================================
--- 2) Widget de texto con iconos vectoriales inline, grises y separadores
+-- 2) Text widget with inline vector icons, grays, and separators
 --===========================================================================
 local AireFooterText = WidgetContainer:extend{
     text = "",
@@ -300,7 +300,7 @@ function AireFooterText:_rebuild()
         pos = e + 1
     end
 
-    -- Si supera max_width, acortar el bloque de texto más ancho (normalmente el capítulo)
+    -- If wider than max_width, shorten the widest text block (usually the chapter)
     if self.max_width and self.max_width > 0 then
         local total_w = row:getSize().w
         if total_w > self.max_width and #text_widgets > 0 then
@@ -363,7 +363,7 @@ function AireFooterText:free()
 end
 
 --===========================================================================
--- 3) Propuesta 2: Izquierda (capítulo) — Barra central — Derecha (sistema)
+-- 3) Proposal 2: Left (chapter) — Center bar — Right (system)
 --===========================================================================
 local LEFT_KEYS = {
     book_chapter = true,
@@ -534,12 +534,12 @@ local function applySplitLayout(footer)
     local avail = math.max(S(80), sw - margins_w)
     local gap = S(10)
 
-    -- 1) Derecha (progreso + hora + batería): ancho completo sin truncar salvo extremo
+    -- 1) Right (progress + time + battery): full width without truncating unless extreme
     footer.footer_text:setContent(right_str, math.floor(avail * 0.65))
     local right_w = right_str ~= "" and footer.footer_text:getSize().w or 0
     local right_gap = right_w > 0 and gap or 0
 
-    -- 2) Izquierda (capítulo · páginas restantes): cede espacio si hace falta para la barra
+    -- 2) Left (chapter · remaining pages): yields space if needed for the bar
     local min_bar = math.max(S(32), math.floor(avail * (footer.settings.progress_bar_min_width_pct or 20) / 100))
     local left_gap = left_str ~= "" and gap or 0
     local max_left = math.max(S(36), avail - right_w - right_gap - left_gap - min_bar)
@@ -547,7 +547,7 @@ local function applySplitLayout(footer)
     local left_w = left_str ~= "" and footer._aire_left_text:getSize().w or 0
     if left_w == 0 then left_gap = 0 end
 
-    -- 3) Barra central: ocupa exactamente el hueco libre restante
+    -- 3) Center bar: fills the exact remaining gap
     local bar_w = math.max(S(24), math.floor(avail - left_w - left_gap - right_gap - right_w))
     footer._aire_left_box.dimen.w = left_w
     footer._aire_left_box.dimen.h = footer.height or footer.text_container.dimen.h
@@ -621,8 +621,8 @@ safeWrap(ReaderFooter, "_updateFooterText", function(orig, self, force_repaint, 
     end
 end, TAG)
 
--- PDF recién abierto: con el plugin de estadísticas activado, KOReader le deja a
--- él el primer refresco del pie y el número de página no salía hasta pasar una
+-- Newly opened PDF: with the stats plugin enabled, KOReader leaves
+-- the first footer refresh to it and the page number did not appear until turning a page
 safeWrap(ReaderFooter, "onReaderReady", function(orig, self, ...)
     local res = orig(self, ...)
     if self.ui and self.ui.paging then

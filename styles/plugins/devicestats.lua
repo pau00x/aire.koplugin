@@ -1,15 +1,15 @@
 --[[
     aire.koplugin/styles/plugins/devicestats.lua
-    Estadísticas de batería (batterystat.koplugin) y del sistema
-    (systemstat.koplugin) con las tarjetas de datos comunes (ui/pages.lua:
-    dataCard). Los mismos datos y acciones que KOReader; se carga desde main.lua.
+    Battery stats (batterystat.koplugin) and system stats
+    (systemstat.koplugin) using shared data cards (ui/pages.lua:
+    dataCard). Same data and actions as KOReader; loaded from main.lua.
 
-      Batería: cuatro tarjetas, dos por fila, y abajo "Pulsar para reiniciar".
-      Sistema: una tarjeta por apartado, una debajo de otra.
+      Battery: four cards, two per row, and "Tap to reset" below.
+      System: one card per section, stacked vertically.
 
-    KOReader monta su lista como siempre y, al crear la ventana (KeyValuePage),
-    recibe la de Aire: su plugin la guarda y la cierra igual. Si algo falla, sale
-    la de KOReader.
+    KOReader builds its list as usual and, when creating the window (KeyValuePage),
+    gets Aire's: its plugin stores and closes it the same way. If anything fails,
+    KOReader's is shown.
 --]]
 
 local KeyValuePage = require("ui/widget/keyvaluepage")
@@ -20,11 +20,11 @@ local C_ = _.pgettext
 local AireUI = package.loaded.aire_ui
 local TAG = "Aire/DeviceStats"
 
--- Lista de KOReader -> apartados: { title, rows = { { clave, valor } } }, y
--- aparte las filas que hacen algo al tocarlas
+-- KOReader list -> sections: { title, rows = { { key, value } } }, and
+-- separately rows that do something on tap
 local function sections(kv_pairs)
     local out, actions = {}, {}
-    -- En español y catalán KOReader traduce igual "Up time" y "Time spent awake"
+    -- In Spanish and Catalan KOReader translates "Up time" and "Time spent awake" identically
     local awake, own_awake = _("Time spent awake"), AireUI.orKOReader(C_("aire", "Time spent awake"), "Time spent awake")
     for _i, e in ipairs(kv_pairs or {}) do
         if type(e) == "table" and e[1] then
@@ -33,8 +33,8 @@ local function sections(kv_pairs)
             elseif e[2] == "" or e[2] == nil then
                 table.insert(out, { title = (AireUI.prettyPair(e[1], "")), rows = {} })
             else
-                -- (el primer apartado del sistema no lleva título en KOReader; en
-                -- los idiomas sin traducirlo, se queda sin él)
+                -- (the first system section has no title in KOReader; in
+                -- languages without a translation, it stays untitled)
                 if #out == 0 then
                     local title = C_("aire", "Time")
                     if title == "Time" and _("Counters") ~= "Counters" then title = nil end
@@ -49,8 +49,8 @@ local function sections(kv_pairs)
     return out, actions
 end
 
--- "Tiempo restante estimado" no cabe en media pantalla con su valor. En los
--- idiomas sin el texto corto se queda el de KOReader.
+-- "Tiempo restante estimado" does not fit in half a screen with its value. In
+-- languages without the short text, KOReader's is kept.
 local function shortKeys()
     local function short(long, own, id)
         local key = _(long)
@@ -93,7 +93,7 @@ end
 
 local function patch(plugin_name, singleton, per_row)
     userpatch.registerPatchPluginFunc(plugin_name, function(plugin)
-        -- (los métodos on… no sirven: KOReader los envuelve al cargar el plugin)
+        -- (on… methods do not work: KOReader wraps them when loading the plugin)
         local stat = AireUI.getUpValue(plugin.addToMainMenu, singleton)
         if type(stat) ~= "table" or not stat.showStatistics then
             logger.warn(TAG .. ": no se encuentra", singleton)

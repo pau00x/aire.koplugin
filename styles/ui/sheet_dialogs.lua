@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/styles/ui/sheet_dialogs.lua
-    Ventanas de KOReader como hoja inferior: menús de opciones (ButtonDialog) y otras.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua
-    y lo que exportan las piezas anteriores).
+    KOReader windows as bottom sheets: option menus (ButtonDialog) and others.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua
+    and what previous pieces export).
 --]]
 
 local B = ...
@@ -26,24 +26,24 @@ local VerticalSpan = require("ui/widget/verticalspan")
 local logger = require("logger")
 local _ = require("gettext")
 local Screen = Device.screen
-local AS_SHEETS = uiOpt("sheets") -- hojas abajo, a todo el ancho, como las de la Pantalla de inicio
+local AS_SHEETS = uiOpt("sheets") -- sheets at bottom, full width, like Home screen sheets
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 local S_ = function(n) return Screen:scaleBySize(n) end
 local AireScreen = package.loaded.aire_screen
 local SHEET_PAD = AireScreen.SHEET.PAD
 
--- Ancho exterior de cualquier hoja y ancho útil dentro de ella
+-- Outer width of any sheet and usable width inside it
 local sheetWidth, sheetInnerWidth = AireScreen.sheetWidth, AireScreen.sheetInnerWidth
 local withSheetStyle, withSheetButtons = B.withSheetStyle, B.withSheetButtons
 
 --===========================================================================
--- 11) MENÚS DE OPCIONES (BUTTONDIALOG) COMO HOJA INFERIOR
--- El ButtonDialog se monta igual que siempre (botones, desactivados, mantener
--- pulsado, varias páginas, teclado…), pero con el ancho de hoja, el título y
--- los botones con el estilo de hoja, y colocado abajo con borde fino y
--- esquinas como la hoja del plugin. Los que van pegados a un botón (anchor)
--- se dejan como están.
+-- 11) OPTION MENUS (BUTTONDIALOG) AS BOTTOM SHEET
+-- ButtonDialog is built as usual (buttons, disabled, hold,
+-- multiple pages, keyboard…), but at sheet width, with sheet-styled
+-- title and buttons, placed at bottom with thin border and
+-- corners like the plugin's sheet. Anchored ones (anchor)
+-- are left as is.
 --===========================================================================
 if AS_SHEETS and not ButtonDialog._aire_sheet_patched then
     ButtonDialog._aire_sheet_patched = true
@@ -53,15 +53,15 @@ if AS_SHEETS and not ButtonDialog._aire_sheet_patched then
         local pad = S_(SHEET_PAD)
         if not as_sheet and not uiOpt("anchored_style") then return orig_init(self, ...) end
         if not as_sheet then
-            -- Anclados (junto al texto seleccionado o a un botón): siguen
-            -- flotando donde los pone KOReader, pero con el estilo de las hojas
-            -- (título, botones redondeados, borde fino y esquinas). Elegido por
-            -- el usuario: "dejarlos flotando pero modernizados".
+            -- Anchored (next to selected text or a button): keep
+            -- floating where KOReader places them, but with sheet style
+            -- (title, rounded buttons, thin border, and corners). Chosen by
+            -- the user: "keep them floating but modernized".
             self.use_info_style = false
             self.title_align = "left"
             self.title_face = Font:getFace("tfont", 15)
             if rawget(self, "width") == nil and rawget(self, "width_factor") == nil then
-                self.width = dockWidth() -- (con shrink_unneeded_width se encogen al contenido)
+                self.width = dockWidth() -- (with shrink_unneeded_width they shrink to content)
             end
             withSheetStyle(orig_init, self, ...)
             local ok_a, err_a = pcall(function()
@@ -82,23 +82,23 @@ if AS_SHEETS and not ButtonDialog._aire_sheet_patched then
             if not ok_a then logger.warn("Aire/UI: estilo en menú anclado:", err_a) end
             return
         end
-        -- Ancho que hay que pedir para que, con el relleno y el borde de la hoja,
-        -- mida exactamente sheetWidth()
+        -- Width to request so that, with sheet padding and border,
+        -- it measures exactly sheetWidth()
         self.width = sheetWidth() + 2 * Size.border.window + 2 * Size.padding.button
             - 2 * pad - 2 * Size.border.thin
         self.width_factor = nil
         self.shrink_unneeded_width = false
-        -- Título como la hoja: negrita, a la izquierda, sin márgenes propios
+        -- Title like a sheet: bold, left-aligned, no own margins
         self.use_info_style = false
         self.title_align = "left"
         self.title_face = Font:getFace("tfont", 15)
         self.title_padding = 0
         self.title_margin = 0
-        -- "Enlace externo:\n\nhttps://…": título y, debajo, el resto sin negrita
+        -- "External link:\n\nhttps://…": title and, below, the rest unbolded
         if type(self.title) == "string" and not self._aire_title_body then
             self.title, self._aire_title_body = package.loaded.aire_sheet.splitTitle(self.title)
         end
-        -- Si no se puede cerrar tocando fuera, se deja su "Cerrar"
+        -- If it cannot be closed by tapping outside, keep its "Close"
         local keep_close = self.dismissable == false
         if keep_close then rawset(ButtonTable, "_aire_keep_close", true) end
         local ok_s, err_s = pcall(withSheetStyle, orig_init, self, ...)
@@ -114,10 +114,10 @@ if AS_SHEETS and not ButtonDialog._aire_sheet_patched then
                 frame.padding_left = pad
                 frame.padding_right = pad
                 frame.padding_top = pad
-                -- la tabla ya deja un pequeño hueco bajo la última fila
+                -- the table already leaves a small gap below the last row
                 frame.padding_bottom = math.max(0, pad - Size.span.vertical_default)
                 local vg = frame[1]
-                -- Sin la línea bajo el título: un hueco
+                -- No line under title: a gap
                 if vg and isA(vg[2], LineWidget) then
                     vg[2] = VerticalSpan:new{ width = S_(10) }
                     if self._aire_title_body then
@@ -139,19 +139,19 @@ if AS_SHEETS and not ButtonDialog._aire_sheet_patched then
 end
 
 --===========================================================================
--- 12) OTRAS VENTANAS COMO HOJA INFERIOR
--- Todas montan su contenido dentro de un contenedor del tamaño de la pantalla
--- que lo centra (self[1]). Después de montarlo, y cada vez que lo rehacen (al
--- mover un deslizador, cambiar un número…), ese contenedor se cambia por uno
--- que lo coloca abajo, y su marco pasa a borde fino con esquinas de 14.
--- Ancho: las que aceptan un ancho lo reciben; las que lo calculan a partir de
--- la pantalla se vuelven a montar una vez con el cálculo corregido.
+-- 12) OTHER WINDOWS AS BOTTOM SHEET
+-- All build their content inside a screen-sized container
+-- that centers it (self[1]). After building, and each time they rebuild (when
+-- moving a slider, changing a number…), that container is swapped for one
+-- placing it at bottom, and its frame gets a thin border with radius 14.
+-- Width: those accepting a width receive it; those computing it from
+-- screen size are rebuilt once with the corrected calculation.
 --===========================================================================
 if AS_SHEETS then
     local BottomContainer = require("ui/widget/container/bottomcontainer")
     local MovableContainer = require("ui/widget/container/movablecontainer")
 
-    -- Primer marco visible (con borde o fondo) bajando por los contenedores
+    -- First visible frame (with border or background) descending through containers
     local function findFrame(w, depth)
         if type(w) ~= "table" or depth > 4 then return nil end
         if isA(w, FrameContainer) and ((w.bordersize or 0) > 0 or (w.radius or 0) > 0) then return w end
@@ -164,16 +164,16 @@ if AS_SHEETS then
         return type(root) == "table" and findFrame(root[1], 1) or nil
     end
 
-    -- Ancho del contenido del marco (sin borde ni relleno)
+    -- Content width of the frame (excluding border and padding)
     local function contentWidth(dlg)
         local f = frameOf(dlg)
         local ok, size = pcall(function() return f and f[1] and f[1]:getSize() end)
         return ok and size and size.w or nil
     end
 
-    -- Ancho que debería tener el contenido. Las ventanas de KOReader dejan sus
-    -- botones y su título a Size.padding.default de su borde; con este ancho
-    -- quedan a SHEET_PAD del borde de la hoja, igual que en las demás hojas.
+    -- Width the content should have. KOReader windows place their
+    -- buttons and title at Size.padding.default from their border; with this width
+    -- they sit at SHEET_PAD from the sheet border, like in other sheets.
     local function targetContentWidth()
         return sheetWidth() - 2 * Size.border.thin - 2 * (S_(SHEET_PAD) - Size.padding.default)
     end
@@ -184,8 +184,8 @@ if AS_SHEETS then
         local child = root[1]
         if type(child) ~= "table" then return end
         local frame = findFrame(child, 1)
-        -- Marcos invisibles que solo añaden relleno alrededor del de verdad
-        -- (p. ej. Fecha y hora): fuera, el relleno ya lo pone la hoja
+        -- Invisible frames that only add padding around the real one
+        -- (e.g. Date and time): remove, the sheet already provides padding
         while frame and child ~= frame and isA(child, FrameContainer)
             and (child.bordersize or 0) == 0 and (child.radius or 0) == 0 do
             child = child[1]
@@ -194,9 +194,9 @@ if AS_SHEETS then
             frame.bordersize = Size.border.thin
             frame.radius = S_(SHEET_RADIUS)
             if add_pad then
-                -- Recortar el aire excesivo (4 * Size.padding.large) que meten
-                -- SpinWidget, DoubleSpinWidget, RadioButtonWidget y DateTimeWidget
-                -- alrededor de su contenido para igualar el hueco bajo el título
+                -- Trim the excess space (4 * Size.padding.large) added by
+                -- SpinWidget, DoubleSpinWidget, RadioButtonWidget, and DateTimeWidget
+                -- around their content to match the gap under the title
                 local CenterContainer = require("ui/widget/container/centercontainer")
                 if isA(frame[1], VerticalGroup) then
                     local trimmed = false
@@ -212,9 +212,9 @@ if AS_SHEETS then
                     end
                     if trimmed and frame[1].resetLayout then frame[1]:resetLayout() end
                 end
-                -- El marco mide exactamente lo que cualquier hoja y el
-                -- contenido va centrado dentro (lo que sobre o falte se
-                -- reparte a los lados); arriba y abajo, el relleno de hoja
+                -- Frame measures exactly like any sheet and content is
+                -- centered inside (extra or missing space is
+                -- split on the sides); top and bottom get sheet padding
                 local pad = S_(SHEET_PAD)
                 local pad_b = math.max(0, pad - Size.span.vertical_default)
                 local outer = sheetWidth()
@@ -225,7 +225,7 @@ if AS_SHEETS then
                 frame.padding_left = math.floor(free / 2)
                 frame.padding_right = free - math.floor(free / 2)
                 frame.padding_top, frame.padding_bottom = pad, pad_b
-                -- Nunca más alta que la pantalla: si no cabe, menos relleno
+                -- Never taller than the screen: if it does not fit, less padding
                 local max_h = Screen:getHeight() - S_(SHEET_MARGIN) - AireScreen.sheetBottom()
                 local h = frame:getSize().h
                 if h > max_h then
@@ -243,7 +243,7 @@ if AS_SHEETS then
         dlg[1] = sheet
     end
 
-    -- Ejecutar fn creyendo que la pantalla mide w de ancho
+    -- Run fn pretending the screen is w wide
     local function withScreenWidth(w, fn, ...)
         local had = rawget(Screen, "getWidth")
         Screen.getWidth = function() return w end
@@ -254,12 +254,12 @@ if AS_SHEETS then
         return unpack(res)
     end
 
-    -- { módulo, métodos que (re)montan self[1], ancho }
-    --   ancho = "param": acepta self.width (se fuerza y se corrige si hace falta)
-    --   ancho = número : lo calcula como número × ancho de pantalla
-    --   ancho = "once" : acepta self.width, sin volver a montar
+    -- { module, methods that (re)build self[1], width }
+    --   width = "param": accepts self.width (forced and fixed if needed)
+    --   width = number : computed as number × screen width
+    --   width = "once" : accepts self.width, without rebuilding
     local TARGETS = {
-        { "ui/widget/frontlightwidget",     { "init", "layout", "update" }, false }, -- ancho propio: se salía
+        { "ui/widget/frontlightwidget",     { "init", "layout", "update" }, false }, -- own width: it overflowed
         { "ui/widget/naturallightwidget",   { "init", "update" },           false },
         { "ui/widget/spinwidget",           { "init", "update" },           "param" },
         { "ui/widget/doublespinwidget",     { "init", "update" },           "param" },
@@ -267,11 +267,11 @@ if AS_SHEETS then
         { "ui/widget/radiobuttonwidget",    { "init", "update" },           "param" },
         { "ui/widget/openwithdialog",       { "init" },                     "once" },
         { "ui/widget/keyboardlayoutdialog", { "init" },                     "param" },
-        -- (Vista rápida del documento: la monta entera styles/reader/skim.lua)
-        { "ui/widget/textviewer",           { "init" },                     "once" }, -- ancho: el útil de la hoja
-        -- (Lista de redes wifi: la monta entera styles/ui/network.lua)
+        -- (Document skim: built completely by styles/reader/skim.lua)
+        { "ui/widget/textviewer",           { "init" },                     "once" }, -- width: usable sheet width
+        -- (Wi-Fi network list: built completely by styles/ui/network.lua)
     }
-    -- ConfirmBox con widgets añadidos usa toSheet; el normal se construye como MultiConfirmBox
+    -- ConfirmBox with added widgets uses toSheet; regular one is built as MultiConfirmBox
     if CONFIRM_BOX_AS_SHEET then
         table.insert(TARGETS, { "ui/widget/confirmbox", { "init" }, 2 / 3 })
     end
@@ -285,15 +285,15 @@ if AS_SHEETS then
         end
     end
 
-    -- Corrección de ancho que funcionó, por ventana|ancho objetivo|ancho de pantalla
+    -- Width correction that worked, by window|target width|screen width
     local sheet_width_corr = {}
 
     local function sheetInit(dlg, orig, mode, mod, ...)
-        -- Se pide el ancho de contenido de las hojas; si la ventana sale con
-        -- otro, se vuelve a montar una vez corrigiendo la diferencia. Lo que
-        -- quede de diferencia lo absorbe toSheet (marco de ancho fijo).
+        -- Request sheet content width; if the window comes out with
+        -- another, rebuild once correcting the difference. Any
+        -- remaining difference is absorbed by toSheet (fixed-width frame).
         local target = targetContentWidth()
-        -- Visor de texto: casi toda la altura; dejar sitio al relleno de hoja
+        -- Text viewer: almost full height; leave room for sheet padding
         if mod == "ui/widget/textviewer" then
             if type(dlg.text) == "string" and (dlg.title == _("Description") or dlg.title == "Descripción") then
                 dlg.text = package.loaded.aire_ui.plainHtml(dlg.text, true)
@@ -303,8 +303,8 @@ if AS_SHEETS then
                     - 2 * Size.border.thin - S_(40)
             end
         end
-        -- Letras propias de algunas ventanas (etiquetas de márgenes, guiones
-        -- de la fecha): como las hojas
+        -- Custom fonts of some windows (margin labels, date
+        -- hyphens): match sheets
         if rawget(dlg, "title_face") == nil then
             if mod == "ui/widget/doublespinwidget" then dlg.title_face = Font:getFace("cfont", 15)
             elseif mod == "ui/widget/datetimewidget" then dlg.title_face = Font:getFace("tfont", 24) end
@@ -317,7 +317,7 @@ if AS_SHEETS then
         local sw, sh = Screen:getWidth(), Screen:getHeight()
         local args, nargs = { ... }, select("#", ...)
         local base_width = dlg.width
-        -- Montar con una corrección de ancho (0 = tal cual)
+        -- Build with a width correction (0 = as is)
         local function build(corr)
             if corr == 0 then
                 dlg.width = base_width
@@ -332,10 +332,10 @@ if AS_SHEETS then
             end
         end
         local can_correct = mode == "param" or type(mode) == "number"
-        if mod == "ui/widget/skimtowidget" and sw >= sh then can_correct = false end -- apaisado: ya va a lo ancho
-        -- La corrección que hizo falta la última vez (misma ventana, ancho y
-        -- orientación) se aplica ya en el primer montaje: así solo se monta
-        -- una vez en lugar de dos
+        if mod == "ui/widget/skimtowidget" and sw >= sh then can_correct = false end -- landscape: already wide
+        -- The correction needed last time (same window, width, and
+        -- orientation) is applied on the first build: so it only builds
+        -- once instead of twice
         local key = mod .. "|" .. target .. "|" .. sw
         local corr = can_correct and sheet_width_corr[key] or 0
         local res
@@ -368,8 +368,8 @@ if AS_SHEETS then
         return unpack(res)
     end
 
-    -- Separadores de KOReader (gris oscuro y gruesos, p. ej. "Abrir con…"):
-    -- como los de Aire, finos y gris claro
+    -- KOReader separators (dark gray and thick, e.g. "Open with…"):
+    -- like Aire's, thin and light gray
     local function thinSeparators(w, depth)
         depth = depth or 0
         if type(w) ~= "table" or depth > 8 then return end
@@ -382,9 +382,9 @@ if AS_SHEETS then
         if w.vgroup and depth == 0 then thinSeparators(w.vgroup, 1) end
     end
 
-    -- Visor de texto: letra del contenido de las hojas (BODY_FONT) por defecto.
-    -- Si el usuario elige otra en el visor, KOReader la guarda en
-    -- textviewer_text_types y se usa esa. (El código, en monoespaciada, igual.)
+    -- Text viewer: sheet body font (BODY_FONT) by default.
+    -- If the user picks another in the viewer, KOReader saves it in
+    -- textviewer_text_types and that is used. (Code stays monospace.)
     do
         local ok_tv, TV = pcall(require, "ui/widget/textviewer")
         if ok_tv and type(TV) == "table" and type(TV.text_types) == "table" then
@@ -394,12 +394,12 @@ if AS_SHEETS then
         end
     end
 
-    -- Ventanas con barra de título propia de KOReader: la cabecera común de
-    -- las hojas (ui/sheet.lua: título a la izquierda, sin línea ni X)
+    -- Windows with KOReader's own title bar: shared sheet
+    -- header (ui/sheet.lua: left-aligned title, no line or X)
     local SHEET_TITLE = { ["ui/widget/textviewer"] = true }
 
-    -- Distribución del teclado: título a la izquierda, como mucho 9 idiomas a la
-    -- vista (los demás, desplazando) y abierta por el que está puesto
+    -- Keyboard layout: left-aligned title, at most 9 languages in
+    -- view (others by scrolling), opened at the active one
     do
         local ok_kl, KLD = pcall(require, "ui/widget/keyboardlayoutdialog")
         if ok_kl and type(KLD) == "table" and not KLD._aire_compact then
@@ -428,8 +428,8 @@ if AS_SHEETS then
         end
     end
 
-    -- Recorte manual de un PDF: "Cancelar" y "Aplicar" con el estilo y los
-    -- márgenes de los demás botones
+    -- Manual PDF crop: "Cancel" and "Apply" with the style and
+    -- margins of other buttons
     do
         local ok_rc, ReaderCropping = pcall(require, "apps/reader/modules/readercropping")
         if ok_rc and type(ReaderCropping) == "table" and not ReaderCropping._aire_buttons then
@@ -454,24 +454,24 @@ if AS_SHEETS then
                 if type(orig) == "function" and name == "init" and SHEET_TITLE[t[1]] then
                     local plain = orig
                     orig = function(d, ...)
-                        -- Visor de texto (sinopsis…): la hoja ya pone el relleno a
-                        -- los lados, así que título, texto y botones van sin margen
-                        -- propio; arriba y abajo del texto, los huecos comunes
+                        -- Text viewer (synopsis…): the sheet already adds side
+                        -- padding, so title, text, and buttons have no own
+                        -- margin; shared gaps above and below text
                         local SH = package.loaded.aire_screen.SHEET
-                        -- Ancho útil exacto de la hoja (el de las demás ventanas
-                        -- cuenta con un margen propio de KOReader que aquí no hay)
+                        -- Exact usable width of the sheet (other windows
+                        -- include a KOReader margin that is absent here)
                         d.width = package.loaded.aire_screen.sheetInnerWidth()
                         if rawget(d, "text_padding") == nil then d.text_padding = 0 end
                         if rawget(d, "text_margin") == nil then d.text_margin = 0 end
                         if rawget(d, "button_padding") == nil then d.button_padding = 0 end
                         local r = { package.loaded.aire_sheet.withSheetTitleBarAt(0, plain, d, ...) }
-                        -- Alto justo: si el texto cabe con sitio de sobra, se vuelve
-                        -- a montar más baja (KOReader le da siempre casi toda la
-                        -- pantalla); si no cabe, se queda alta y se desplaza
+                        -- Tight height: if text fits with room to spare, rebuild
+                        -- shorter (KOReader always gives it almost the whole
+                        -- screen); if not, stay tall and scroll
                         local stw = d.scroll_widget
                         local tbw = stw and stw.text_widget
                         if d.is_txt and tbw and tbw.getAllLineCount and tbw.getLineHeight and stw.getSize then
-                            -- (getTextHeight da el alto visible, no el del texto entero)
+                            -- (getTextHeight returns visible height, not full text height)
                             local ok_h, need = pcall(function() return tbw:getAllLineCount() * tbw:getLineHeight() end)
                             local have = stw:getSize().h
                             if ok_h and type(need) == "number" and need > 0 and need < have then
@@ -512,9 +512,9 @@ if AS_SHEETS then
     end
     logger.dbg("Aire/UI: ventanas como hoja:", adapted)
 
-    -- Filas añadidas después de abrir (temporizador de lectura, brillo
-    -- automático…): la hoja ya se ha medido y sin volver a medirla la fila nueva
-    -- se queda sin sitio y KOReader se cierra al pintarla
+    -- Rows added after opening (reading timer, auto
+    -- brightness…): sheet was already measured and without re-measuring the new row
+    -- has no space and KOReader crashes when painting it
     for mod, group in pairs({
         ["ui/widget/datetimewidget"] = function(d) return d.date_frame and d.date_frame[1] end,
         ["ui/widget/spinwidget"] = function(d) return d.vgroup end,

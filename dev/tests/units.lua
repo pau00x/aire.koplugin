@@ -68,12 +68,12 @@ return {
         desc = "Iniciales de días y meses, también en chino o vietnamita",
         run = function(T)
             local month = package.loaded.aire_ui.monthLetter
-            if not (G_reader_settings:readSetting("language") or ""):match("^zh") then -- (en chino, siempre el número)
+            if not (G_reader_settings:readSetting("language") or ""):match("^zh") then -- (in Chinese, always the number)
                 T.eq(month(10, "Octubre"), "O"); T.eq(month(10, "октябрь"), "О", "Mayúscula fuera del ASCII")
             end
             T.eq(month(10, "10月"), "10", "Meses numerados: el número")
             T.eq(month(10, "Tháng 10"), "10", "Meses numerados: el número")
-            -- Los siete días no pueden salir todos con la misma letra
+            -- The seven days cannot all come out with the same letter
             local seen, n = {}, 0
             for i = 1, 7 do
                 local l = package.loaded.aire_ui.dayLetter(i)
@@ -194,7 +194,7 @@ return {
         desc = "Tiempos y fechas de KOReader escritos como en Aire",
         run = function(T)
             local datetime = require("datetime")
-            -- (sin las marcas de dirección que llevan los tiempos en árabe o hebreo)
+            -- (without the direction marks that times carry in Arabic or Hebrew)
             local function plain(s) return (s:gsub("\226\129[\166-\169]", "")) end
             T.eq(plain(UI.duration(3986)), "1 h 06 min", "Horas y minutos")
             T.eq(plain(UI.duration(65, true)), "1 min 05 s", "Con segundos")

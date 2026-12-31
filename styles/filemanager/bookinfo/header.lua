@@ -1,12 +1,12 @@
 --[[
     aire.koplugin/styles/filemanager/bookinfo/header.lua
-    Información del libro: cabecera con portada, tarjetas y sinopsis.
-    Lo carga styles/filemanager/bookinfo/init.lua.
+    Book information: header with cover, cards, and synopsis.
+    Loaded by styles/filemanager/bookinfo/init.lua.
 --]]
 
 -- stylua: ignore start
-local DESCRIPTION_LINES   = 3      -- líneas de sinopsis en la cabecera
-local COVER_MAX_HEIGHT    = 160    -- alto máximo de la portada (se escala)
+local DESCRIPTION_LINES   = 3      -- synopsis lines in the header
+local COVER_MAX_HEIGHT    = 160    -- max cover height (scaled)
 -- stylua: ignore end
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -27,19 +27,19 @@ local Size = require("ui/size")
 local logger = require("logger")
 local _ = require("gettext")
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local AireUI = package.loaded.aire_ui
 local P = package.loaded.aire_pages
 local safeWrap = AireUI.safeWrap
 local TAG = "Aire/BookInfo"
 
 --===========================================================================
--- CABECERA CON PORTADA (dentro de la KeyValuePage)
--- Para no romper la paginación, la cabecera ocupa el sitio de k filas vacías
--- que se añaden al principio de la lista; en la página 1 se sustituyen por ella.
+-- HEADER WITH COVER (inside KeyValuePage)
+-- Not to break pagination, the header takes the place of k empty rows
+-- prepended to the list; on page 1 they are replaced by it.
 --===========================================================================
--- La portada se lee una vez de la caché de CoverBrowser y se guarda hasta
--- cerrar la página (false = ya se buscó y no hay).
+-- The cover is read once from CoverBrowser's cache and kept until
+-- the page closes (false = already looked up and none).
 local function getCoverBB(kvp, file)
     if kvp._bi_cover_bb ~= nil then return kvp._bi_cover_bb or nil end
     kvp._bi_cover_bb = false
@@ -60,8 +60,8 @@ local function buildHeaderWidget(kvp, h)
     local small_gap = Size.span.vertical_default
     local TextWidget = require("ui/widget/textwidget")
 
-    -- Columna de la derecha: título, autor, serie, idioma, géneros y
-    -- DESCRIPTION_LINES líneas de sinopsis. La portada se escala a su altura.
+    -- Right column: title, author, series, language, genres, and
+    -- DESCRIPTION_LINES lines of synopsis. The cover scales to its height.
     local function buildCol(text_w)
         local col = VerticalGroup:new{ align = "left" }
         table.insert(col, P.tappable(TextBoxWidget:new{
@@ -79,7 +79,7 @@ local function buildHeaderWidget(kvp, h)
                 width = text_w,
             }, nil, h.authors_hold))
         end
-        -- Serie e idioma: texto gris (mantener pulsado: editar, como antes)
+        -- Series and language: gray text (hold: edit, as before)
         for _i, it in ipairs({ { h.series, h.series_hold }, { h.language, h.language_hold } }) do
             if it[1] then
                 table.insert(col, VerticalSpan:new{ width = small_gap })
@@ -105,7 +105,7 @@ local function buildHeaderWidget(kvp, h)
         return col
     end
 
-    -- Portada: alta como la columna (con un mínimo y sin pasar del 40 % del ancho)
+    -- Cover: as tall as the column (with a minimum and at most 40 % of width)
     local cover, col
     local bb = getCoverBB(kvp, h.file)
     if bb then
@@ -116,7 +116,7 @@ local function buildHeaderWidget(kvp, h)
             local sc = math.min(math.max(target_h, min_h) / bh, max_w / bw)
             return math.floor(bw * sc), sc
         end
-        -- 1ª pasada con el alto de siempre; 2ª con el alto real de la columna
+        -- 1st pass with usual height; 2nd with actual column height
         local cw = coverWidthFor(Screen:scaleBySize(COVER_MAX_HEIGHT))
         col = buildCol(width - cw - gap)
         local cw2 = coverWidthFor(col:getSize().h)
@@ -126,7 +126,7 @@ local function buildHeaderWidget(kvp, h)
             cw = cw2
         end
         local _w, scale = coverWidthFor(col:getSize().h)
-        -- (sin pasar del hueco que se dejó a la columna)
+        -- (not exceeding the space left for the column)
         scale = math.min(scale, cw / bw)
         local rounded = require("apps/filemanager/filemanager")._aire_rounded_covers == true
         cover = FrameContainer:new{
@@ -137,7 +137,7 @@ local function buildHeaderWidget(kvp, h)
             margin = 0,
             ImageWidget:new{
                 image = bb,
-                image_disposable = false, -- el original se libera al cerrar la página
+                image_disposable = false, -- original is freed when the page closes
                 scale_factor = scale,
             },
         }
@@ -158,7 +158,7 @@ local function buildHeaderWidget(kvp, h)
         top,
     }
 
-    -- 4 Mini-tarjetas métricas (Progreso, Tiempo, Notas, Última)
+    -- 4 metric mini-cards (Progress, Time, Notes, Last)
     if h.m_prog_val then
         local LeftContainer = require("ui/widget/container/leftcontainer")
         local c_gap = Screen:scaleBySize(8)
@@ -231,7 +231,7 @@ local function buildHeaderWidget(kvp, h)
         table.insert(vg, row)
     end
 
-    -- Valoración y reseña (mismo estilo que Estado del libro): van debajo de la sinopsis
+    -- Rating and review (same style as Book status): go below the synopsis
     local summary_group
     if h.show_summary then
         local IconWidget = require("ui/widget/iconwidget")
@@ -304,7 +304,7 @@ local function buildHeaderWidget(kvp, h)
         }
     end
 
-    -- Tarjeta ARCHIVO (Opción A) — se construye antes para descontar su alto de fixed_h
+    -- FILE card (Option A) — built first to subtract its height from fixed_h
     local file_card
     if h.file_line1 or h.file_line2 then
         local f_pad = Screen:scaleBySize(10)
@@ -351,7 +351,7 @@ local function buildHeaderWidget(kvp, h)
     end
     local file_card_h = file_card and (gap + file_card:getSize().h) or 0
 
-    -- Espacio inferior: un poco de aire y la línea gris que separa secciones
+    -- Bottom space: a bit of breathing room and the gray line separating sections
     local bottom_h = Size.padding.large + Size.line.medium
 
     if summary_group then
@@ -405,8 +405,8 @@ safeWrap(KeyValuePage, "init", function(orig_KVP_init, self, ...)
     local h = rawget(self, "_bi_header")
     if not h then return end
     local ok, err = pcall(function()
-        -- Quitar el span_height aleatorio de KeyValuePage para que la separación
-        -- bajo el subtítulo sea exactamente el S(12) del TitleBar (como en el resto)
+        -- Remove KeyValuePage's random span_height so spacing
+        -- under the subtitle is exactly TitleBar's S(12) (like everywhere else)
         local vg_root = self[1] and self[1][1] and self[1][1][1]
         if vg_root and vg_root[2] and vg_root[2].width and not vg_root[2][1] then
             vg_root[2].width = 0
@@ -417,8 +417,8 @@ safeWrap(KeyValuePage, "init", function(orig_KVP_init, self, ...)
             widget:free()
             error("cabecera demasiado alta: " .. k .. " filas")
         end
-        -- Se reutiliza en el _populateItems de justo debajo (antes se tiraba y se
-        -- volvía a construir, escalando la portada dos veces al abrir)
+        -- Reused in _populateItems right below (previously it was discarded and
+        -- rebuilt, scaling the cover twice on open)
         self._bi_header_widget = widget
         for i = 1, k do
             table.insert(self.kv_pairs, i, { "", "", _bi_placeholder = true })
@@ -428,7 +428,7 @@ safeWrap(KeyValuePage, "init", function(orig_KVP_init, self, ...)
         self:_populateItems()
     end)
     if not ok then
-        -- Sin cabecera: volver a poner las filas de título, autor, etc. arriba
+        -- No header: put title, author, etc. rows back on top
         logger.warn("Aire/BookInfo: cabecera con portada:", err)
         if self._bi_header_widget then
             self._bi_header_widget:free()
@@ -468,8 +468,8 @@ safeWrap(KeyValuePage, "_populateItems", function(orig_KVP_populateItems_header,
             end
         end
         if not first_pos then return end
-        -- La primera vez, la cabecera ya medida en init; después (al volver a
-        -- la página 1) una nueva: KOReader libera lo que había en la página
+        -- First time, the header already measured in init; later (returning to
+        -- page 1) a new one: KOReader frees what was on the page
         local widget = self._bi_header_widget
         self._bi_header_widget = nil
         if not widget then widget = buildHeaderWidget(self, self._bi_header) end
@@ -486,7 +486,7 @@ safeWrap(KeyValuePage, "_populateItems", function(orig_KVP_populateItems_header,
 end, TAG)
 
 safeWrap(KeyValuePage, "onCloseWidget", function(orig_KVP_onCloseWidget, self, ...)
-    if self._bi_header_widget then -- (medida pero sin llegar a usarse)
+    if self._bi_header_widget then -- (measured but never used)
         self._bi_header_widget:free()
         self._bi_header_widget = nil
     end

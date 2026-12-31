@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/filemanager/shortcuts.lua
-    Rediseño moderno de FileManagerShortcuts ("Atajos de carpetas"):
-      - Cabecera unificada con subtítulo de conteo ("N atajos") y botón + a la derecha
-      - Cada atajo en tarjeta blanca redondeada con icono de carpeta, nombre en negrita
-        y ruta debajo en gris
+    Modern redesign of FileManagerShortcuts ("Folder shortcuts"):
+      - Unified header with count subtitle ("N shortcuts") and + button on the right
+      - Each shortcut in a rounded white card with folder icon, bold name,
+        and path below in gray
 --]]
 
 local FileManagerShortcuts = require("apps/filemanager/filemanagershortcuts")
@@ -26,8 +26,8 @@ local function styleShortcutItem(item, item_w, item_h, pad_h)
     local entry = item.entry
     if not entry or item._aire_sc_card_done then return end
     item._aire_sc_card_done = true
-    -- Tarjeta común (ui/list.lua): carpeta, nombre en negrita (abre una
-    -- lista) y la ruta debajo
+    -- Shared card (ui/list.lua): folder, bold name (opens a
+    -- list), and path below
     local Lst = package.loaded.aire_list
     local card_w, card_h, gap_b = Lst.geometry(item_w, item_h, pad_h)
     local card = Lst.card({
@@ -39,11 +39,11 @@ local function styleShortcutItem(item, item_w, item_h, pad_h)
     Lst.place(item, card, item_w, pad_h, { gap = gap_b, item_h = item_h })
 end
 
-local ITEMS_PER_PAGE = 8 -- (con más, las tarjetas no caben y se tocan entre sí)
+local ITEMS_PER_PAGE = 8 -- (with more, cards do not fit and touch each other)
 
--- Menú del ≡: el de KOReader (opciones de la lista) con "Añadir a los atajos
--- de carpetas" arriba, como hoja inferior (KOReader lo anclaba a su botón,
--- que con la cabecera de Aire no se ve)
+-- ≡ menu: KOReader's (list options) with "Add to folder shortcuts"
+-- at the top, as a bottom sheet (KOReader anchored it to its button,
+-- which is hidden with Aire's header)
 local function showShortcutsMenu(fms)
     local ButtonDialog = require("ui/widget/buttondialog")
     local dialog
@@ -65,9 +65,9 @@ local function showShortcutsMenu(fms)
 end
 
 safeWrap(FileManagerShortcuts, "onShowFolderShortcutsDialog", function(orig_show, self, select_callback)
-    -- ≡ de Aire en vez del + (se cambia al crear la lista: la barra de título
-    -- de Aire ya está montada cuando KOReader la enseña). Tocar: el menú con
-    -- "Añadir…" arriba; mantener pulsado: añadir directamente.
+    -- Aire's ≡ instead of + (changed when creating the list: Aire's title
+    -- bar is already built when KOReader shows it). Tap: menu with
+    -- "Add…" at the top; hold: add directly.
     local Menu = require("ui/widget/menu")
     local res = AireUI.withTemporaryNew(Menu, function(base_new, cls, o)
         if type(o) == "table" and o.title_bar_left_icon == "plus" then
@@ -88,7 +88,7 @@ safeWrap(FileManagerShortcuts, "onShowFolderShortcutsDialog", function(orig_show
         if sm._recalculateDimen then sm:_recalculateDimen(false) end
 
         local orig_update = sm.updateItems
-        -- (lo de Aire, protegido: si falla, la lista queda como la de KOReader)
+        -- (Aire's part, protected: if it fails, list stays as KOReader's)
         local function styleList(self)
             if self.title_bar and self.title_bar.setSubTitle then
                 local n = self.item_table and #self.item_table or 0
@@ -98,7 +98,7 @@ safeWrap(FileManagerShortcuts, "onShowFolderShortcutsDialog", function(orig_show
                 self.title_bar:setSubTitle(sub, true)
             end
             if not self.item_group then return end
-            -- Filas con el margen común (ui/list.lua)
+            -- Rows with shared margin (ui/list.lua)
             package.loaded.aire_list.eachItem(self, function(child, avail_w, ih, pad_h)
                 styleShortcutItem(child, avail_w, ih, pad_h)
             end, S(64))

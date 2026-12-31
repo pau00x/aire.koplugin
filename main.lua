@@ -1,39 +1,39 @@
 --[[
     aire.koplugin / main.lua  (v2)
 
-    Pantalla de inicio que sustituye a la vista del FileManager:
+    Home screen that replaces the FileManager view:
 
       ┌──────────────────────────────────────────┐
-      │ 14:32                   35M · 91%  [⏻]  │  <- hora, estado, energía
+      │ 14:32                   35M · 91%  [⏻]  │  <- time, status, power
       │                                          │
-      │                 11:25                    │  <- reloj grande + fecha (opcional)
-      │           martes, 17 de marzo            │
+      │                 11:25                    │  <- large clock + date (optional)
+      │           Tuesday, March 17              │
       │                                          │
-      │ LEYENDO AHORA                            │
+      │ CURRENTLY READING                        │
       │ ┌──────────────────────────────────────┐ │
-      │ │ [portada]  Título                    │ │
-      │ │            Autor                     │ │
-      │ │            Serie #2                  │ │
+      │ │ [cover]    Title                     │ │
+      │ │            Author                    │ │
+      │ │            Series #2                 │ │
       │ │            ━━━━━─────────────        │ │
-      │ │            14% leído    Pág. 68/480  │ │
-      │ │            [ Continuar leyendo ]     │ │
+      │ │            14% read     P. 68/480    │ │
+      │ │            [ Continue reading ]      │ │
       │ └──────────────────────────────────────┘ │
       │                                          │
-      │ [Librería][Colecc.][Inicio][Hist.][Est.] │  <- navegación inferior
+      │ [Library][Coll.][Home][Hist.][Stats]     │  <- bottom navigation
       └──────────────────────────────────────────┘
 
-    Modos (mantener pulsado Inicio / Home en el dock):
-      - Librería: esta pantalla. La pestaña "Librería" abre el explorador en la
-        carpeta de inicio (home_dir) del FileManager.
-      - Explorador: el FileManager normal de siempre.
-    En el explorador, el icono de la casa vuelve a esta pantalla.
+    Modes (hold Home in the dock):
+      - Library: this screen. The "Library" tab opens the file browser in the
+        FileManager's home folder (home_dir).
+      - Explorer: the regular FileManager.
+    In the file browser, the home icon returns to this screen.
 
-    Este archivo: carga de módulos, ajustes, enganches del explorador, la clase
-    Aire (init, apply, cambiar de vista, ciclo de vida). El resto son "mixins"
-    que añaden métodos a Aire (ver la lista al cargarlos más abajo):
+    This file: module loading, settings, file browser hooks, the Aire class
+    (init, apply, view switching, lifecycle). The rest are mixins
+    adding methods to Aire (see the list where they are loaded below):
       views/power.lua · topbar.lua · dock.lua · explorer.lua · home.lua
       views/grid/init.lua · stats/init.lua · widgets/init.lua · update_sheet.lua · menu.lua
-    Ajustes por defecto y lectura: core/config.lua.
+    Default settings and loading: core/config.lua.
 --]]
 
 local time = require("ui/time")
@@ -49,7 +49,7 @@ local _ = require("gettext")
 local plugin_dir = debug.getinfo(1, "S").source:match("^@(.+)[/\\][^/\\]+$")
 local UI = nil
 if plugin_dir then
-    -- Traducciones: normalmente ya las cargó _meta.lua (KOReader lo lee antes)
+    -- Translations: normally already loaded by _meta.lua (KOReader reads it first)
     if not _._aire_l10n_lang then
         pcall(function() dofile(plugin_dir .. "/core/l10n.lua").load(plugin_dir) end)
     end
@@ -61,25 +61,25 @@ if plugin_dir then
     pcall(function()
         package.loaded.aire_genres = dofile(plugin_dir .. "/core/genres.lua")
     end)
-    -- Piezas comunes (medidas, letra, colores, zonas pulsables, envoltorios
-    -- seguros): todos los módulos las toman de package.loaded.aire_ui, la
-    -- estructura de las pantallas completas (medidas, puntos de página) de
-    -- package.loaded.aire_screen y las pantallas de ui/pages.lua de
+    -- Shared pieces (metrics, fonts, colors, touch zones, safe
+    -- wrappers): all modules take them from package.loaded.aire_ui, full-screen
+    -- layout (metrics, page dots) from
+    -- package.loaded.aire_screen, and ui/pages.lua screens from
     -- package.loaded.aire_pages
     UI = dofile(plugin_dir .. "/ui/theme.lua")
     package.loaded.aire_ui = UI
     package.loaded.aire_screen = dofile(plugin_dir .. "/ui/screen.lua")
     -- Hojas inferiores (marco, cierre, refresco, desplazamiento): ui/sheet.lua
     package.loaded.aire_sheet = dofile(plugin_dir .. "/ui/sheet.lua")
-    -- Listas de contenido en tarjetas (recorrer, medir, marco, colocar): ui/list.lua
+    -- Card-based content lists (iterate, measure, frame, place): ui/list.lua
     package.loaded.aire_list = dofile(plugin_dir .. "/ui/list.lua")
     package.loaded.aire_pages = dofile(plugin_dir .. "/ui/pages.lua")
-    -- Cabecera en crash.log (como la de KOReader) con la versión de _meta.lua,
-    -- para que cada log diga cuál era. Es lo único que Aire escribe siempre al
-    -- arrancar; el resto va con logger.dbg (registro detallado de KOReader).
+    -- Header in crash.log (like KOReader's) with the version from _meta.lua,
+    -- so each log states which version it was. Only thing Aire always logs on
+    -- startup; the rest uses logger.dbg (KOReader's debug log).
     local ok_meta, meta = pcall(dofile, plugin_dir .. "/_meta.lua")
     local version = ok_meta and type(meta) == "table" and meta.version or "?"
-    -- Versión de desarrollo: la misma, con la carpeta dev/
+    -- Dev build: same, with the dev/ folder
     if require("libs/libkoreader-lfs").attributes(plugin_dir .. "/dev", "mode") == "directory" then
         version = version .. " (dev)"
     end
@@ -104,50 +104,50 @@ local WHITE = UI.WHITE
 local GRAY_TEXT = UI.GRAY_TEXT
 
 
--- Ajustes (valores por defecto y lectura en core/config.lua)
+-- Settings (defaults and loading in core/config.lua)
 local Config = dofile((plugin_dir or "plugins/aire.koplugin") .. "/core/config.lua")
 local config = Config.load()
 FileManager._aire_rounded_covers = config.rounded_covers
 
--- Estilos de pantallas de KOReader y fichas. Se cargan una sola vez (KOReader
--- hace dofile de main.lua una vez por sesión). Mientras se carga main.lua la
--- carpeta del plugin aún no está en package.path, así que se usa su ruta.
+-- Styles for KOReader screens and book sheets. Loaded once (KOReader
+-- runs dofile on main.lua once per session). While main.lua loads, the
+-- plugin folder is not yet in package.path, so its path is used.
 local PLUGIN_DIR = (debug.getinfo(1, "S").source or ""):match("^@(.*)/[^/]*$") or "plugins/aire.koplugin"
 local function loadModule(file)
     local ok, err = pcall(dofile, PLUGIN_DIR .. "/" .. file)
     if not ok then logger.warn("Aire: error cargando", file, err) end
 end
--- Invariante de orden: bookinfo/ -> styles/ui/init.lua -> sortwidget.lua.
--- bookinfo/rows.lua lee KeyValueItem de KeyValuePage antes de que styles/ui/init.lua lo envuelva,
--- y sortwidget.lua se aplica después de styles/ui/init.lua (barra de título de Aire).
-loadModule("styles/filemanager/covers.lua")         -- portadas del mosaico
-loadModule("styles/filemanager/bookinfo/init.lua")  -- Información del libro
-loadModule("styles/reader/bookmap.lua")             -- Mapa del libro (BookMapWidget)
-loadModule("styles/reader/pagebrowser.lua")         -- Explorador de páginas (PageBrowserWidget)
-loadModule("styles/filemanager/imageviewer.lua")    -- Visor de imágenes / portadas (ImageViewer)
-loadModule("styles/plugins/readerprogress.lua")     -- Progreso de lectura (statistics.koplugin)
-loadModule("styles/plugins/calendar.lua")           -- Calendario de lectura (statistics.koplugin)
-loadModule("styles/plugins/vocabbuilder.lua")       -- Constructor de vocabulario (vocabbuilder.koplugin)
-loadModule("styles/reader/toc.lua")                 -- Índice del libro (ReaderToc)
-loadModule("styles/reader/bookmark.lua")            -- Marcadores y notas (ReaderBookmark)
-loadModule("styles/reader/search.lua")              -- Resultados de búsqueda (ReaderSearch)
-loadModule("styles/filemanager/plusmenu.lua")       -- Botón "+" del explorador
-loadModule("styles/filemanager/shortcuts.lua")      -- Atajos de carpetas (FileManagerShortcuts)
-loadModule("styles/filemanager/bookstatus.lua")     -- Estado del libro (BookStatusWidget)
-loadModule("styles/filemanager/collections.lua")    -- Lista de colecciones de KOReader (elegir colecciones)
-loadModule("styles/plugins/statspages.lua")         -- Estadísticas: libro actual, intervalo de tiempo, línea de tiempo
-loadModule("styles/plugins/devicestats.lua")        -- Estadísticas de batería y del sistema
-loadModule("styles/plugins/gestures.lua")           -- Resumen de gestos (plugin Gestures)
-loadModule("styles/reader/skim.lua")                -- Vista rápida del documento (SkimToWidget)
-loadModule("styles/reader/highlight.lua")           -- Subrayados: mantener pulsado uno existente
-loadModule("styles/reader/dictionary.lua")          -- Ventana del diccionario (DictQuickLookup)
-loadModule("styles/reader/footer.lua")              -- Barra de estado del lector (ReaderFooter)
-loadModule("views/booksheet.lua")                   -- ficha al mantener pulsado
-loadModule("styles/ui/init.lua")                    -- interfaz general: carga styles/ui/*.lua
-loadModule("styles/filemanager/sortwidget.lua")     -- Ordenar (colecciones…): tarjetas y puntos de página (después de ui/init.lua)
+-- Order invariant: bookinfo/ -> styles/ui/init.lua -> sortwidget.lua.
+-- bookinfo/rows.lua reads KeyValueItem from KeyValuePage before styles/ui/init.lua wraps it,
+-- and sortwidget.lua is applied after styles/ui/init.lua (Aire title bar).
+loadModule("styles/filemanager/covers.lua")         -- mosaic covers
+loadModule("styles/filemanager/bookinfo/init.lua")  -- Book information
+loadModule("styles/reader/bookmap.lua")             -- Book map (BookMapWidget)
+loadModule("styles/reader/pagebrowser.lua")         -- Page browser (PageBrowserWidget)
+loadModule("styles/filemanager/imageviewer.lua")    -- Image / cover viewer (ImageViewer)
+loadModule("styles/plugins/readerprogress.lua")     -- Reading progress (statistics.koplugin)
+loadModule("styles/plugins/calendar.lua")           -- Reading calendar (statistics.koplugin)
+loadModule("styles/plugins/vocabbuilder.lua")       -- Vocabulary builder (vocabbuilder.koplugin)
+loadModule("styles/reader/toc.lua")                 -- Table of contents (ReaderToc)
+loadModule("styles/reader/bookmark.lua")            -- Bookmarks and notes (ReaderBookmark)
+loadModule("styles/reader/search.lua")              -- Search results (ReaderSearch)
+loadModule("styles/filemanager/plusmenu.lua")       -- File browser "+" button
+loadModule("styles/filemanager/shortcuts.lua")      -- Folder shortcuts (FileManagerShortcuts)
+loadModule("styles/filemanager/bookstatus.lua")     -- Book status (BookStatusWidget)
+loadModule("styles/filemanager/collections.lua")    -- KOReader collections list (pick collections)
+loadModule("styles/plugins/statspages.lua")         -- Stats: current book, time range, timeline
+loadModule("styles/plugins/devicestats.lua")        -- Battery and system stats
+loadModule("styles/plugins/gestures.lua")           -- Gestures overview (Gestures plugin)
+loadModule("styles/reader/skim.lua")                -- Document skim (SkimToWidget)
+loadModule("styles/reader/highlight.lua")           -- Highlights: hold an existing one
+loadModule("styles/reader/dictionary.lua")          -- Dictionary popup (DictQuickLookup)
+loadModule("styles/reader/footer.lua")              -- Reader status bar (ReaderFooter)
+loadModule("views/booksheet.lua")                   -- book sheet on hold
+loadModule("styles/ui/init.lua")                    -- general UI: loads styles/ui/*.lua
+loadModule("styles/filemanager/sortwidget.lua")     -- Sort (collections…): cards and page dots (after ui/init.lua)
 
--- El explorador (FileChooser "filemanager") se crea con la altura que deja
--- libre nuestra barra superior. Menu/Mosaic calculan todo a partir de height.
+-- The file browser (FileChooser "filemanager") is created with the height left
+-- free by our top bar. Menu/Mosaic compute everything from height.
 local pending_fc_height = nil
 if not FileChooser._aire_height_hooked then
     FileChooser._aire_height_hooked = true
@@ -155,9 +155,9 @@ if not FileChooser._aire_height_hooked then
     FileChooser.init = function(fc, ...)
         if fc.name == "filemanager" and pending_fc_height and not fc.height then
             fc.height = pending_fc_height
-            -- Sin la barra de título de KOReader: la ruta va en nuestra franja y
-            -- casa / + en el dock. La TitleBar sigue existiendo (KOReader la usa
-            -- para la ruta y el modo selección), solo no se dibuja ni ocupa alto.
+            -- No KOReader title bar: the path goes in our strip and
+            -- home / + in the dock. TitleBar still exists (KOReader uses it
+            -- for the path and selection mode), it just is not drawn or given height.
             fc.no_title = true
         end
         return orig_fc_init(fc, ...)
@@ -206,9 +206,9 @@ function Aire:init()
     local plugin = self
     self.view = (config.mode == "library") and "home" or "files"
 
-    -- setupLayout se llama en FileManager:init (después de crear los plugins)
-    -- y en cada reinit/rotación: el explorador se crea más bajo para dejar sitio
-    -- a nuestra barra superior; guardamos su vista y aplicamos la nuestra.
+    -- setupLayout is called in FileManager:init (after creating plugins)
+    -- and on each reinit/rotation: the file browser is created shorter to make room
+    -- for our top bar; we save its view and apply ours.
     local orig_setupLayout = fm.setupLayout
     fm.setupLayout = function(f, ...)
         if config.enabled then
@@ -223,8 +223,8 @@ function Aire:init()
         return res
     end
 
-    -- En la vista Librería (pestaña), la casa vuelve a Inicio.
-    -- En el modo Explorador la casa hace lo de siempre (carpeta de inicio).
+    -- In the Library view (tab), home returns to Home.
+    -- In Explorer mode, home does the usual thing (home folder).
     local orig_onHome = fm.onHome
     fm.onHome = function(f, ...)
         if config.enabled and config.mode == "library" then
@@ -234,7 +234,7 @@ function Aire:init()
         return orig_onHome(f, ...)
     end
 
-    -- Con la pantalla de inicio visible, los swipes horizontales no deben pasar páginas del explorador oculto
+    -- While the home screen is visible, horizontal swipes must not turn pages of the hidden file browser
     local orig_onSwipeFM = fm.onSwipeFM
     if orig_onSwipeFM then
         fm.onSwipeFM = function(f, ges, ...)
@@ -247,16 +247,16 @@ function Aire:init()
         end
     end
 
-    -- Al mostrarse el FileManager, KOReader solo refresca la zona del explorador
-    --. Como ahora es más bajo, la franja del
-    -- dock se quedaba con la imagen anterior ("Starting KOReader", interfaz del
-    -- Kindle). Pedimos un refresco completo en cuanto se haya mostrado.
+    -- When FileManager is shown, KOReader only refreshes the file browser area.
+    --Since it is now shorter, the dock strip
+    -- kept the previous image ("Starting KOReader", Kindle
+    -- UI). Request a full refresh as soon as it is shown.
     fm:registerPostInitCallback(function()
         UIManager:nextTick(function()
             if config.enabled then UIManager:setDirty(fm, "full") end
-            -- Restos de una actualización (aire.koplugin.old / .new)
+            -- Leftovers from an update (aire.koplugin.old / .new)
             if plugin.cleanupUpdateLeftovers then pcall(plugin.cleanupUpdateLeftovers, plugin) end
-            -- Parches / plugins nuevos o incompatibles (core/compat.lua), una vez por sesión
+            -- New or incompatible patches / plugins (core/compat.lua), once per session
             if not compat_checked then
                 compat_checked = true
                 local ok, compat = pcall(dofile, PLUGIN_DIR .. "/core/compat.lua")
@@ -273,9 +273,9 @@ function Aire:init()
     if fm.menu then
         fm.menu:registerToMainMenu(self)
         local menu = fm.menu
-        -- Con Aire activo, el menú superior solo se abre desde nuestra barra de
-        -- estado (AireTopMenuTap / AireSwipeMenu): desactivamos DTAP_ZONE_MENU
-        -- (12,5% / 20%) de FileManagerMenu para que no robe toques a "‹ Atrás".
+        -- With Aire active, the top menu only opens from our status
+        -- bar (AireTopMenuTap / AireSwipeMenu): disable FileManagerMenu's DTAP_ZONE_MENU
+        -- (12.5% / 20%) so it does not steal taps from "‹ Back".
         local orig_tap_menu = menu.onTapShowMenu
         if orig_tap_menu then
             menu.onTapShowMenu = function(m, ges, ...)
@@ -293,12 +293,12 @@ function Aire:init()
     end
 end
 
--- Vistas propias del plugin (modo Librería): Inicio, Librería…
--- Para devtools.lua (galería de hojas)
+-- Plugin's own views (Library mode): Home, Library…
+-- For devtools.lua (sheet gallery)
 
 function Aire:isOwnView()
-    -- _aire_closed: el FileManager ya se cerró (p. ej. al abrir un libro); así
-    -- los refrescos diferidos (refreshSoon, sondeo de análisis) no tocan nada
+    -- _aire_closed: FileManager already closed (e.g. when opening a book); so
+    -- deferred refreshes (refreshSoon, scan polling) touch nothing
     return config.enabled and config.mode == "library" and not self._aire_closed
 end
 
@@ -306,15 +306,15 @@ function Aire:isHomeVisible()
     return self:isOwnView() and self.view == "home"
 end
 
--- Márgenes (iguales en Inicio, vistas y explorador): ui/screen.lua
+-- Margins (same in Home, views, and file browser): ui/screen.lua
 local METRICS = package.loaded.aire_screen.METRICS
 local TOP_PAD, TOP_GAP_BELOW, SIDE_PAD = METRICS.TOP_PAD, METRICS.TOP_GAP_BELOW, METRICS.SIDE
 local DOCK_MARGIN_BOTTOM = METRICS.DOCK_MARGIN_BOTTOM
-local WIDGET_GAP = 14 -- separación de los widgets de Inicio (con la tarjeta, entre sí y con el dock)
+local WIDGET_GAP = 14 -- spacing of Home widgets (with the card, between each other, and with the dock)
 
--- Vistas propias (añaden métodos a Aire):
---   grid.lua  Librería / Colecciones / Historial
---   stats.lua  Estadísticas
+-- Plugin views (add methods to Aire):
+--   grid.lua  Library / Collections / History
+--   stats.lua  Stats
 do
     local view_ctx = {
         S = S, face = face, tappable = tappable,
@@ -323,12 +323,12 @@ do
         DOCK_MARGIN_BOTTOM = DOCK_MARGIN_BOTTOM,
         PLUGIN_DIR = PLUGIN_DIR,
         WIDGET_GAP = WIDGET_GAP,
-        -- Valores compartidos con los mixins de views/ y menu.lua
+        -- Values shared with mixins in views/ and menu.lua
         BLACK = BLACK, WHITE = WHITE, GRAY_TEXT = GRAY_TEXT,
         TOP_GAP_BELOW = TOP_GAP_BELOW,
-        -- views/power.lua añade showPowerDialog; views/home.lua, getCurrentBook
+        -- views/power.lua adds showPowerDialog; views/home.lua, getCurrentBook
     }
-    -- El orden importa: cada uno puede usar lo que los anteriores dejan en el contexto
+    -- Order matters: each can use what previous ones left in the context
     for _i, file in ipairs({
         "views/power.lua", "views/topbar.lua", "views/dock.lua", "views/explorer.lua",
         "views/home.lua", "views/grid/init.lua", "views/stats/init.lua", "views/widgets/init.lua", "views/update_sheet.lua",
@@ -347,7 +347,7 @@ end
 function Aire:apply()
     local fm = self.ui
     if self._aire_closed or not fm or not fm._aire_orig_ui then return end
-    -- El modo edición de widgets es solo de Inicio: al ir a otra pestaña se cierra
+    -- Widget edit mode is Home-only: switching to another tab closes it
     if not (self:isOwnView() and self.view == "home") then self._widgets_edit = nil end
     if self:isOwnView() then
         if self.isGridView and self:isGridView(self.view) then
@@ -377,7 +377,7 @@ function Aire:apply()
     if config.enabled then self:scheduleTick() else self:unscheduleTick() end
 end
 
--- Pila de navegación contextual compartida para subvistas (Recap, Calendario, Terminados, Empezados…)
+-- Shared contextual navigation stack for subviews (Recap, Calendar, Finished, Started…)
 function Aire:clearBackStack()
     self._back_stack = nil
 end
@@ -438,7 +438,7 @@ function Aire:goBack(fallback)
         elseif v == "habits" and self.showHabitsView then
             self:showHabitsView()
         elseif v == "files" then
-            -- Explorador (el calendario se abre también desde su menú)
+            -- File browser (calendar also opens from its menu)
             config.mode = entry.state and entry.state.mode or config.mode
             saveConfig()
             self:showFiles(false)
@@ -458,8 +458,8 @@ function Aire:showHome()
     if not self._restoring_back then self:clearBackStack() end
     if self.view ~= "home" then
         self._w_random = nil
-        -- Desde otra pestaña pueden haber cambiado estados, historial o
-        -- estadísticas: los widgets vuelven a leer sus datos
+        -- Statuses, history, or stats may have changed from another
+        -- tab: widgets reload their data
         if self.invalidateWidgetData then self:invalidateWidgetData() end
     end
     if config.mode ~= "library" then
@@ -515,18 +515,18 @@ function Aire:onCloseWidget()
 end
 
 ---------------------------------------------------------------------------
--- Menú (Ajustes del explorador)
+-- Menu (File browser settings)
 ---------------------------------------------------------------------------
--- Pruebas (galería de pantallas, devtools.lua): monta una vista del plugin con
--- datos de prueba como widget aparte, sin cambiar la vista del explorador.
--- Al cerrar la galería hay que llamar a finishViewSnapshots().
+-- Tests (screen gallery, devtools.lua): mounts a plugin view with
+-- test data as a standalone widget, without changing the file browser view.
+-- When closing the gallery, finishViewSnapshots() must be called.
 function Aire:buildViewSnapshot(view)
     local saved = { view = self.view, demo = config.demo, demo_stats = config.demo_stats,
                     demo_widgets = config.demo_widgets, edit = self._widgets_edit, cal = self._cal, recap = self._recap }
     if not self._aire_snapshot_active then
         self._aire_snapshot_active = true
         if self.closeGridViews then self:closeGridViews() end
-        self._gv = nil -- volver a cargar las vistas con los datos de prueba
+        self._gv = nil -- reload views with test data
     end
     config.demo, config.demo_stats, config.demo_widgets = true, true, true
     self._widgets_edit = nil

@@ -1,6 +1,6 @@
 --[[
     aire.koplugin/dev/tests/pilot.lua
-    Tests piloto para validar el runner con sandbox y flujos básicos.
+    Pilot tests to validate the sandboxed runner and basic flows.
 --]]
 
 local UIManager = require("ui/uimanager")
@@ -13,7 +13,7 @@ return {
             local aire = T.aire
             local ReadHistory = require("readhistory")
             local fake_books = T.fakeBooks(6)
-            -- Las rutas demo no existen en disco.
+            -- Demo paths do not exist on disk.
             T.patch(aire, "startGridExtraction", function() end)
             ReadHistory.hist = {}
             for i, title in ipairs({ "Zapato", "Árbol", "Año", "Bote", "Ano", "Aorta" }) do

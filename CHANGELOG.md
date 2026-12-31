@@ -11,6 +11,7 @@ All notable changes to Aire are listed here. The format follows [Keep a Changelo
 ### Internal
 
 - The code is now checked with Luacheck, with rules based on KOReader's, also in CI.
+- Code comments are now in English.
 
 ## [1.0.0-alpha] - 2026-12-31
 

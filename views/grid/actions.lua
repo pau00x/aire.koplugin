@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/views/grid/actions.lua
-    Filtro y orden, y lo que sale al mantener pulsado un libro, una serie o una
-    colección (crear, renombrar, ordenar y eliminar colecciones).
-    Lo carga views/grid/init.lua (G: lo que comparten los tres archivos).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Filter and sort, and what appears when holding a book, series, or
+    collection (create, rename, sort, and delete collections).
+    Loaded by views/grid/init.lua (G: shared across the three files).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx, G)
@@ -25,7 +25,7 @@ return function(Aire, ctx, G)
     end
 
     function Aire:showGridFilterSortMenu(filters, sorts)
-        -- Hoja común para elegir (ui/sheet.lua): la opción actual, rellena
+        -- Shared picker sheet (ui/sheet.lua): current option filled
         local groups = {}
         local function addGroup(heading, spec)
             local current = config[spec.key] or spec.default
@@ -98,8 +98,8 @@ return function(Aire, ctx, G)
     end
 
     -------------------------------------------------------------------------
-    -- Gestión de colecciones (crear, renombrar, eliminar, ordenar)
-    -- Usa ReadCollection y el diálogo de nombre de KOReader; guarda con write().
+    -- Collection management (create, rename, delete, sort)
+    -- Uses ReadCollection and KOReader's name dialog; saves with write().
     -------------------------------------------------------------------------
     local function RC() return require("readcollection") end
 
@@ -155,7 +155,7 @@ return function(Aire, ctx, G)
             callback = function()
                 RC():updateCollectionListOrder(sort_widget.item_table)
                 RC():write({ [1] = true })
-                config.coll_list_sort = "manual" -- para ver el orden que acabas de poner
+                config.coll_list_sort = "manual" -- to see the order you just set
                 saveConfig()
                 self:reloadGridView("collections")
             end,
@@ -163,11 +163,11 @@ return function(Aire, ctx, G)
         UIManager:show(sort_widget)
     end
 
-    -- Mantener una colección: la misma ficha que una serie (continuar, abrir,
-    -- marcar todo) y debajo la gestión de colecciones
+    -- Holding a collection: same sheet as a series (continue, open,
+    -- mark all) with collection management below
     function Aire:showCollectionOptions(group)
         if group.fake then return end
-        local is_default = group.key == RC().default_collection_name -- Favoritos: no se renombra ni borra
+        local is_default = group.key == RC().default_collection_name -- Favorites: cannot be renamed or deleted
         if group.auto then
             local auto_label = _("Automatic: books by this author")
             if type(group.key) == "string" then
@@ -199,7 +199,7 @@ return function(Aire, ctx, G)
         })
     end
 
-    -- Mantener pulsada una serie o colección: ficha de grupo (booksheet.lua)
+    -- Hold a series or collection: group sheet (booksheet.lua)
     function Aire:onGridGroupHold(group)
         if self.view == "collections" then return self:showCollectionOptions(group) end
         return self:showGroupStatusSheet(group)

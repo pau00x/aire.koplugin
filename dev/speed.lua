@@ -1,15 +1,15 @@
 --[[
     aire.koplugin/dev/speed.lua
-    Medir la velocidad con los datos que haya de verdad (menú Pruebas ->
-    «Medir la velocidad», o scripts/pc.py speed). Son pasos de una prueba más:
-    usan su misma protección de datos (test_runner.lua).
+    Measure speed with real data (Tests menu ->
+    "Measure speed", or scripts/pc.py speed). Steps of another test:
+    uses the same data isolation (test_runner.lua).
 
-    De cada pantalla: preparar (leer datos y montarla) y pintar en memoria, sin
-    lo que tarda la tinta. «Primera»: con las cachés de Aire vacías; «después»:
-    la mediana de las siguientes. Luego se repite la primera con el perfilador
-    de LuaJIT, para saber en qué función se va el tiempo.
+    For each screen: prepare (read data and build it) and paint in memory, without
+    e-ink refresh time. "First": with Aire caches empty; "after":
+    median of subsequent runs. Then the first is repeated with the LuaJIT
+    profiler to see which function takes the time.
 
-    Resultado en settings/aire_speed.txt y en crash.log ("Aire/Test: [SPEED]").
+    Output in settings/aire_speed.txt and crash.log ("Aire/Test: [SPEED]").
 --]]
 
 local DataStorage = require("datastorage")
@@ -19,8 +19,8 @@ local UIManager = require("ui/uimanager")
 local logger = require("logger")
 local time = require("ui/time")
 
-local AGAIN = 3  -- repeticiones con todo ya leído
-local TOP = 6    -- funciones que se apuntan de cada pantalla
+local AGAIN = 3  -- repetitions with everything already loaded
+local TOP = 6    -- functions recorded per screen
 
 local M = {}
 M.FILE = DataStorage:getSettingsDir() .. "/aire_speed.txt"
@@ -32,7 +32,7 @@ local function median(list)
     return list[math.ceil(#list / 2)]
 end
 
--- Variable local `name` alcanzable desde fn (las cachés de Aire son privadas)
+-- Local variable `name` reachable from fn (Aire caches are private)
 local function upvalue(fn, name, depth, seen)
     seen = seen or {}
     if type(fn) ~= "function" or seen[fn] then return nil end
@@ -52,7 +52,7 @@ local function upvalue(fn, name, depth, seen)
     end
 end
 
--- Pinta en memoria las ventanas visibles, de abajo arriba, como UIManager
+-- Paints visible windows in memory, bottom to top, like UIManager
 local function paint()
     local stack = UIManager._window_stack
     local first = 1
@@ -65,7 +65,7 @@ local function paint()
     end
 end
 
--- Muestras por función: la primera de Aire en la pila (o la de KOReader si no hay)
+-- Samples per function: first Aire frame on the stack (or KOReader's if none)
 local function profile(fn)
     local ok, jp = pcall(require, "jit.profile")
     if not ok then return fn(), {} end
@@ -78,7 +78,7 @@ local function profile(fn)
             leaf = leaf or line
             if line:find("aire.koplugin", 1, true) and not line:find("dev/speed", 1, true)
                     and not line:find("dev/test_runner", 1, true)
-                    -- (envuelve el pintado de todos los marcos: no dice nada)
+                    -- (wraps painting of all frames: says nothing)
                     and not line:find("styles/ui/dialogs.lua", 1, true) then
                 own = line
                 break
@@ -97,13 +97,13 @@ local function profile(fn)
     return rows, total
 end
 
--- Página con los tiempos (los detalles, en el archivo)
+-- Page with timings (details in the file)
 function M.showResults(results)
     local L, P = package.loaded.aire_list, package.loaded.aire_pages
     return P.Page:new{
         title = "Velocidad",
         subtitle = "La primera vez · las siguientes",
-        in_reader = true, -- se abre desde un menú: sin dock
+        in_reader = true, -- opened from a menu: no dock
         build = function(_page, w, h)
             local ws = {}
             for _i, g in ipairs(results) do
@@ -121,7 +121,7 @@ function M.showResults(results)
     }:show()
 end
 
--- Una prueba (para test_runner.runList); on_done(resultados) al terminar bien
+-- One test (for test_runner.runList); on_done(results) when finished cleanly
 function M.test(on_done)
     return { id = "speed/screens", suite = "speed", name = "speed", desc = "Medir la velocidad", run = function(T)
         local aire = T.aire
@@ -130,7 +130,7 @@ function M.test(on_done)
         local stats_cache = upvalue(aire.getQuickStats, "cache", 3)
         T.ok(type(stats_cache) == "table", "No encuentro la caché de estadísticas")
         local lines, steps = {}, {}
-        local results = {} -- para la página: { { title, rows = { { nombre, valor }, … } }, … }
+        local results = {} -- for the page: { { title, rows = { { name, value }, … } }, … }
 
         local function out(...)
             local line = string.format(...)
@@ -157,7 +157,7 @@ function M.test(on_done)
             return collectgarbage("count") / 1024
         end
 
-        -- before: dejarlo todo como antes de abrirla (sin contar su tiempo)
+        -- before: reset everything as before opening it (not counting its time)
         local function measure(name, before, open, cold)
             local function once()
                 before()
@@ -200,7 +200,7 @@ function M.test(on_done)
             end)
         end
 
-        -- Arranque: leer los archivos de Aire (sin ejecutarlos otra vez)
+        -- Startup: load Aire files (without running them again)
         add("arranque", function()
             out("Pantalla %dx%d · %s", T.screen.w, T.screen.h, os.date("%d/%m/%Y %H:%M"))
             if aire.load_ms then out("Cargar Aire al arrancar KOReader: %.0f ms", aire.load_ms) end
@@ -229,7 +229,7 @@ function M.test(on_done)
         measure("Resumen del año", stats, function() aire:showRecapView("year") end, forget)
         measure("Resumen de siempre", stats, function() aire:showRecapView("all") end, forget)
 
-        -- Ventanas: se cierran las que se hayan abierto antes de repetir
+        -- Windows: close any opened ones before repeating
         local base
         local function closeWindows()
             base = base or T.windowCount()
@@ -249,7 +249,7 @@ function M.test(on_done)
         end
         add("cerrar", function() closeWindows() end)
 
-        -- ¿Crece la memoria al ir y volver?
+        -- Does memory grow when going back and forth?
         add("memoria", function()
             local function tour()
                 for _i, kind in ipairs({ "library", "collections", "history" }) do
@@ -268,7 +268,7 @@ function M.test(on_done)
             result("Memoria tras 10 vueltas", (string.format("%+.1f MB", after - before):gsub("%.", ",")))
         end)
 
-        -- Lector: un libro de prueba, pasar página y abrir sus hojas
+        -- Reader: a test book, turn a page, and open its sheets
         local ReaderUI = require("apps/reader/readerui")
         local start, t_open
         add("abrir libro", function()

@@ -58,7 +58,7 @@ def groups(wanted):
     picked = [(s, i) for s, i in ids if wanted == "all" or any(p in i for p in parts)]
     if not picked:
         return [wanted]
-    # Compartir el arranque en pruebas cortas. Aislar lectores, rotación y menús.
+    # Share startup across short tests. Isolate readers, rotation, and menus.
     batches = {
         "grid_views": "grid", "pilot": "grid", "regressions": "grid", "units": "grid",
         "explorer_mode": "home", "widgets": "home", "ui_styles": "home",
@@ -149,6 +149,6 @@ def main():
 
 
 if __name__ == "__main__":
-    # (los informes en otros alfabetos no caben en la consola de Windows por defecto)
+    # (reports in other scripts do not fit in the default Windows console)
     sys.stdout.reconfigure(encoding="utf8", errors="replace")
     sys.exit(main())

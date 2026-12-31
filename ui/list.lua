@@ -1,21 +1,21 @@
 --[[
     aire.koplugin/ui/list.lua
-    Listas de contenido de Aire (las de KOReader que Aire pasa a tarjetas:
-    Índice, Marcadores, Búsqueda, Atajos, Colecciones, explorador en lista…):
-    lo que comparten, en un solo sitio. Medidas en ui/screen.lua (LIST).
+    Aire content lists (KOReader lists that Aire turns into cards:
+    TOC, Bookmarks, Search, Shortcuts, Collections, list file browser…):
+    shared code in one place. Metrics in ui/screen.lua (LIST).
 
-      eachItem(menu, fn, default_h)  recorre las filas de un Menu con el margen
-                                     común: fn(item, item_w, item_h, pad_h)
-      geometry(item_w, item_h, pad_h, opts)  ancho de la tarjeta, alto máximo y
-                                     hueco de debajo
-      cardFrame(content, w, h, opts) marco de la tarjeta (radio, borde, colores
-                                     de "actual" y "seleccionada")
-      place(item, card, item_w, pad_h, opts)  coloca la tarjeta en la fila, con
-                                     su margen y el hueco de debajo
-      onTapFlash                     tocar: la tarjeta en gris un momento
+      eachItem(menu, fn, default_h)  iterates Menu rows with shared
+                                     margin: fn(item, item_w, item_h, pad_h)
+      geometry(item_w, item_h, pad_h, opts)  card width, max height, and
+                                     bottom gap
+      cardFrame(content, w, h, opts) card frame (radius, border,
+                                     "current" and "selected" colors)
+      place(item, card, item_w, pad_h, opts)  places card in the row, with
+                                     its margin and bottom gap
+      onTapFlash                     tap: flash card gray briefly
 
-    Cada lista monta el contenido de su tarjeta; esto es lo que tienen igual.
-    Se carga una vez desde main.lua en package.loaded.aire_list.
+    Each list builds its card content; this is what they share.
+    Loaded once from main.lua into package.loaded.aire_list.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -31,10 +31,10 @@ local M = {}
 local function S(n) return Screen:scaleBySize(n) end
 local function LM() return AireScreen.LIST end
 
--- Recorre las filas (MenuItem) de un Menu. KOReader ya deja un margen a los
--- lados de item_group: pad_h es lo que falta para llegar al margen común
--- (METRICS.SIDE). Al terminar, vuelve a medir item_group. Devuelve el ancho
--- de las filas y pad_h (para lo que se añada aparte, p. ej. una tarjeta fija).
+-- Iterates Menu rows (MenuItem). KOReader already leaves a side margin on
+-- item_group: pad_h is what remains to reach the shared margin
+-- (METRICS.SIDE). Re-measures item_group when done. Returns row width
+-- and pad_h (for extra widgets added separately, e.g. a fixed card).
 function M.eachItem(menu, fn, default_h)
     if not (menu and menu.item_group) then return end
     menu.item_group.align = "left"
@@ -54,9 +54,9 @@ function M.eachItem(menu, fn, default_h)
     return avail_w, pad_h
 end
 
--- Ancho de la tarjeta, alto máximo (el de la fila menos el hueco) y hueco
---   opts.indent  sangría a la izquierda (Índice)
---   opts.min_h   alto mínimo de la tarjeta
+-- Card width, max height (row height minus gap), and gap
+--   opts.indent  left indent (TOC)
+--   opts.min_h   minimum card height
 function M.geometry(item_w, item_h, pad_h, opts)
     opts = opts or {}
     local gap = S(LM().CARD_GAP)
@@ -65,9 +65,9 @@ function M.geometry(item_w, item_h, pad_h, opts)
     return card_w, card_h, gap
 end
 
--- Marco de la tarjeta
---   opts.state   "current" (gris claro, borde gris) | "selected" (igual) | nil
---   opts.pad     relleno en los cuatro lados; o pad_h / pad_v por separado
+-- Card frame
+--   opts.state   "current" (light gray, gray border) | "selected" (same) | nil
+--   opts.pad     padding on all four sides; or pad_h / pad_v separately
 function M.cardFrame(content, w, h, opts)
     opts = opts or {}
     local marked = opts.state == "current" or opts.state == "selected"
@@ -88,13 +88,13 @@ function M.cardFrame(content, w, h, opts)
     return f
 end
 
--- Coloca la tarjeta en la fila (MenuItem)
---   opts.gap     hueco de debajo (el de geometry)
---   opts.indent  sangría a la izquierda
---   opts.fit     la fila mide lo que la tarjeta (+ hueco), como mucho
---                opts.max_h (+ hueco); si no, item_h
---   opts.item_h  alto de la fila (sin fit)
--- item._aire_card: la tarjeta (mantener pulsado la pone en negro, styles/ui/titlebar.lua)
+-- Places the card in the row (MenuItem)
+--   opts.gap     bottom gap (from geometry)
+--   opts.indent  left indent
+--   opts.fit     row height matches card (+ gap), at most
+--                opts.max_h (+ gap); otherwise item_h
+--   opts.item_h  row height (without fit)
+-- item._aire_card: the card (hold turns it black, styles/ui/titlebar.lua)
 function M.place(item, card, item_w, pad_h, opts)
     opts = opts or {}
     local gap = opts.gap or S(LM().CARD_GAP)
@@ -119,21 +119,21 @@ function M.place(item, card, item_w, pad_h, opts)
 end
 
 --===========================================================================
--- card(spec, w): tarjeta estándar de una lista. Todo opcional salvo title.
---   title, bold          título (LIST.TITLE); negrita si abre otra lista o es
---                        el elemento actual
---   title_lines          1 (por defecto) | n | "fill" (las que quepan en el alto,
---                        como mucho title_max)
---   dim                  título en gris
---   sub, sub_lines       subtítulo en gris (LIST.SUB)
---   meta                 etiqueta pequeña arriba (LIST.META, mayúsculas); con
---                        ella, lo de la derecha va en su fila
+-- card(spec, w): standard list card. Everything optional except title.
+--   title, bold          title (LIST.TITLE); bold if it opens another list or is
+--                        the current item
+--   title_lines          1 (default) | n | "fill" (as many as fit in height,
+--                        at most title_max)
+--   dim                  gray title
+--   sub, sub_lines       gray subtitle (LIST.SUB)
+--   meta                 small top label (LIST.META, uppercase); with
+--                        it, right side goes on its row
 --   left  = { icon = "…" } | { check = bool [, radio = true] }
 --   right = { text = "…", strong = bool } | { check = bool } | { chevron = true }
---   body  = function(inner_w) -> widget   (debajo del texto: la nota…)
---   state = "current" | "selected" | nil  (gris claro, borde gris)
---   h                    alto fijo (contenido centrado) o, con fit, el máximo
---   fit                  el alto es el del contenido (hasta h)
+--   body  = function(inner_w) -> widget   (below text: note…)
+--   state = "current" | "selected" | nil  (light gray, gray border)
+--   h                    fixed height (centered content) or, with fit, max height
+--   fit                  height matches content (up to h)
 --===========================================================================
 local function face(bold, size) return package.loaded.aire_ui.face(bold, size) end
 
@@ -192,7 +192,7 @@ function M.card(spec, w)
     local title_face = face(spec.bold == true, L.TITLE)
     local title_color = spec.dim and Blitbuffer.COLOR_DARK_GRAY or Blitbuffer.COLOR_BLACK
 
-    -- Etiqueta de arriba (y lo de la derecha en su fila)
+    -- Top label (and right side on its row)
     local top
     if spec.meta and spec.meta ~= "" then
         local P = package.loaded.aire_pages
@@ -212,10 +212,10 @@ function M.card(spec, w)
     local text_w = inner_w - lead - (right and (right:getSize().w + S(10)) or 0)
     local body = spec.body and spec.body(inner_w) or nil
 
-    -- Título: una línea, n líneas o las que quepan en el alto
+    -- Title: one line, n lines, or as many as fit in height
     local lines = spec.title_lines or 1
-    -- (con "fill", siempre en un TextBoxWidget aunque quepa una línea: entiende
-    -- el formato de KOReader, p. ej. la palabra buscada en negrita)
+    -- (with "fill", always in a TextBoxWidget even if one line fits: supports
+    -- KOReader formatting, e.g. bold matched word)
     local boxed = lines ~= 1
     if lines == "fill" then
         local used = 2 * (pad + border) + (top and (top:getSize().h + S(L.META_GAP)) or 0)
@@ -248,14 +248,14 @@ function M.card(spec, w)
     table.insert(row, col)
 
     if spec.fit then
-        -- Alto del contenido: etiqueta, texto y lo de debajo, con el relleno alrededor
+        -- Content height: label, text, and body below, with padding around
         local vg = VerticalGroup:new{ align = "left" }
         if top then
             table.insert(vg, top)
             table.insert(vg, VerticalSpan:new{ width = S(L.META_GAP) })
         end
         if right then
-            -- (lo de la derecha, centrado con el texto)
+            -- (right side centered with text)
             local rh = math.max(row:getSize().h, right:getSize().h)
             row = package.loaded.aire_ui.sides(inner_w, rh, row, right)
         end
@@ -266,7 +266,7 @@ function M.card(spec, w)
         end
         return M.cardFrame(vg, w, nil, { pad = pad, state = spec.state })
     end
-    -- Alto fijo: todo centrado en vertical; lo de la derecha, a la derecha
+    -- Fixed height: vertically centered; right side on the right
     local inner_h = (spec.h or S(48)) - 2 * border
     local og = OverlapGroup:new{
         dimen = Geom:new{ w = inner_w, h = inner_h },
@@ -278,15 +278,15 @@ function M.card(spec, w)
 end
 
 --===========================================================================
--- row(r, w): fila clave / valor (alto LIST.ROW_H, línea fina debajo)
---   key                  a la izquierda: gris (LIST.SUB) si hay valor; si no,
---                        en negro (y negrita con chevron: abre otra página)
---   key_main             la clave es el elemento (un libro…): en negro, normal
---   value, strong        a la derecha (LIST.VALUE), negro; negrita si strong
---   chevron              "›" a la derecha (abre algo); por defecto si hay
---                        callback y no hay valor
+-- row(r, w): key / value row (height LIST.ROW_H, thin line below)
+--   key                  left: gray (LIST.SUB) if value exists; otherwise
+--                        black (and bold with chevron: opens another page)
+--   key_main             key is the item itself (a book…): black, regular
+--   value, strong        right (LIST.VALUE), black; bold if strong
+--   chevron              "›" on right (opens something); default if
+--                        callback and no value
 --   callback, hold_callback
---   line                 false: sin la línea de debajo
+--   line                 false: omit bottom line
 --===========================================================================
 function M.row(r, w)
     local Geom = require("ui/geometry")
@@ -331,7 +331,7 @@ function M.row(r, w)
     return ic
 end
 
--- Tocar una tarjeta: gris un momento y después lo de KOReader (onMenuSelect)
+-- Tap a card: gray briefly, then KOReader's action (onMenuSelect)
 function M.onTapFlash(item, _arg, ges)
     if not item[1] or not item[1].dimen then return end
     local pos = item:getGesPosition(ges)

@@ -1,31 +1,31 @@
 --[[
     aire.koplugin/styles/ui/init.lua
-    Estilo general de Aire en todo KOReader. Se carga una vez desde main.lua y
-    carga las piezas de styles/ui/ en orden:
+    General Aire styling across KOReader. Loaded once from main.lua and
+    loads the pieces of styles/ui/ in order:
 
-      base         funciones y medidas compartidas (va la primera: captura
-                   TouchMenuItem antes de que nadie envuelva TouchMenu)
-      dialogs      diálogos y avisos, "Abriendo «Título»…", avisos rápidos
-      pagination   paginación por puntos y aviso en listas vacías
-      touchmenu    menú superior: submenús con chevron, pestañas y pie
-      checkmarks   casillas y botones de opción con iconos SVG
-      titlebar     barras de título, barra de estado, dock y pantallas completas
-      menulists    listas de KOReader sin estilo propio, en tarjetas
-      progress     barras de progreso en forma de cápsula
-      sheet_buttons  hojas inferiores: medidas y estilo de los botones
-      sheet_dialogs  ButtonDialog y otras ventanas de KOReader como hoja
-      sheet_widgets  componentes de las hojas (barras, escalones, botón redondo)
-      sheet_confirm  elegir letra y confirmaciones, rehechas como hoja
-      arrows       flechas de los botones (◁ ▷ △ ▽ ⇱ ⇲) con iconos
-      pickers      números, fecha, listas y títulos dentro de las hojas
-      lightsheet   hoja propia de Iluminación (escalones de brillo y calidez)
-      readermenu   menú inferior del lector (ConfigDialog) como hoja
-      floating     ventanas que siguen flotando (tocar fuera, borde, ancho)
-      network      lista de redes wifi como hoja
+      base         shared functions and metrics (goes first: captures
+                   TouchMenuItem before anyone wraps TouchMenu)
+      dialogs      dialogs and notices, "Opening «Title»…", toasts
+      pagination   dot pagination and empty-list notice
+      touchmenu    top menu: submenus with chevron, tabs, and footer
+      checkmarks   checkboxes and radio buttons with SVG icons
+      titlebar     title bars, status bar, dock, and full-screen views
+      menulists    KOReader lists without custom style, in cards
+      progress     capsule-shaped progress bars
+      sheet_buttons  bottom sheets: button metrics and styling
+      sheet_dialogs  ButtonDialog and other KOReader windows as sheets
+      sheet_widgets  sheet components (bars, steps, round button)
+      sheet_confirm  font picker and confirmations, rebuilt as sheets
+      arrows       button arrows (◁ ▷ △ ▽ ⇱ ⇲) with icons
+      pickers      numbers, date, lists, and titles inside sheets
+      lightsheet   custom Frontlight sheet (brightness and warmth steps)
+      readermenu   reader bottom menu (ConfigDialog) as sheet
+      floating     windows that still float (tap outside, border, width)
+      network      Wi-Fi network list as sheet
 
-    El ORDEN IMPORTA: varias piezas envuelven los mismos métodos de KOReader
-    (p. ej. ButtonDialog.init). Cada pieza recibe la tabla B (base.lua más lo que
-    exportan las sheet_*). Si una falla, deja un aviso en el log y las demás siguen.
+    ORDER MATTERS: several pieces wrap the same KOReader methods
+    (e.g. ButtonDialog.init). Each piece receives table B (base.lua plus what
+    sheet_* export). If one fails, it logs a warning and the rest continue.
 --]]
 
 local logger = require("logger")
@@ -56,7 +56,7 @@ loadPart("titlebar")
 loadPart("menulists")
 loadPart("progress")
 for _i, name in ipairs({ "sheet_buttons", "sheet_dialogs", "sheet_widgets", "sheet_confirm" }) do
-    local exported = loadPart(name) -- (lo que exportan también va en B)
+    local exported = loadPart(name) -- (what they export also goes into B)
     if type(exported) == "table" then
         for k, v in pairs(exported) do B[k] = v end
     end

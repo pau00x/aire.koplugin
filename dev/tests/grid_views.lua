@@ -1,6 +1,6 @@
 --[[
     aire.koplugin/dev/tests/grid_views.lua
-    Tests de Librería, Colecciones, Terminados, filtros, ordenación y fichas de grupo.
+    Tests for Library, Collections, Finished, filters, sorting, and group sheets.
 --]]
 
 local UIManager = require("ui/uimanager")
@@ -78,7 +78,7 @@ return {
                 local path = T.prepareTempEpub("coleccion_" .. i .. ".epub")
                 coll_items[path] = { file = path, order = i }
             end
-            -- Sin archivo de colecciones, KOReader recrearía Favoritos al leer.
+            -- Without a collections file, KOReader would recreate Favorites on read.
             T.patch(ReadCollection, "_read", function() end)
             T.patch(aire, "startGridExtraction", function() end)
             T.patch(ReadCollection, "coll", { ["Aire Test Coll"] = coll_items })

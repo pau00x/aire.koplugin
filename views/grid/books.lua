@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/views/grid/books.lua
-    Datos de las vistas de cuadrícula (views/grid/init.lua): buscar libros en la
-    carpeta de inicio, leer sus metadatos de CoverBrowser, agrupar, ordenar y
-    filtrar. Sin widgets.
+    Data for grid views (views/grid/init.lua): scan books in the
+    home folder, read their CoverBrowser metadata, group, sort, and
+    filter. No widgets.
 --]]
 
 local BookList = require("ui/widget/booklist")
@@ -14,7 +14,7 @@ local _ = require("gettext")
 local N_ = _.ngettext
 local T = require("ffi/util").template
 
-local MAX_DEPTH = 8          -- profundidad máxima de subcarpetas (Librería)
+local MAX_DEPTH = 8          -- max subfolder depth (Library)
 
 local function findOption(list, id)
     for _i, o in ipairs(list) do
@@ -50,21 +50,21 @@ local function scanBooks(dir, out, depth)
     end
 end
 
--- Metadatos de todos los libros bajo root (o de todos si root es nil) en una
--- sola consulta y sin la columna de la portada (BIM:getBookInfo lee la fila
--- entera, portada incluida, aunque no se pida: un libro a la vez era lento)
-local complete = setmetatable({}, { __mode = "k" }) -- tablas con todos los libros de la base
+-- Metadata for all books under root (or all if root is nil) in a
+-- single query and without the cover column (BIM:getBookInfo reads the whole
+-- row, cover included, even if not requested: one book at a time was slow)
+local complete = setmetatable({}, { __mode = "k" }) -- tables with all books in the database
 local function loadMetadataUnder(BIM, root)
     local meta = {}
     if not BIM then return meta end
     local stmt
     local ok, err = pcall(function()
         BIM:openDbConnection()
-        -- (keywords y language: las colecciones automáticas por género e idioma salen de aquí)
+        -- (keywords and language: automatic collections by genre and language come from here)
         local sql = "SELECT directory, filename, title, authors, series, series_index, ignore_meta, keywords, language FROM bookinfo"
         if root then
-            -- instr y no LIKE: en LIKE "_" y "%" son comodines (carpetas como
-            -- "mis_libros" casaban con otras) y además no distingue mayúsculas
+            -- instr rather than LIKE: in LIKE "_" and "%" are wildcards (folders like
+            -- "mis_libros" matched others) and it is also case-insensitive
             stmt = BIM.db_conn:prepare(sql .. " WHERE instr(directory, ?) = 1")
             stmt:bind(root .. "/")
         else
@@ -83,14 +83,14 @@ local function loadMetadataUnder(BIM, root)
             row = stmt:step()
         end
     end)
-    -- Cerrar también si falla a medias: la conexión de CoverBrowser es compartida
+    -- Close even if it fails halfway: CoverBrowser's connection is shared
     if stmt then pcall(stmt.close, stmt) end
     if not ok then logger.warn("Aire/Grid: error leyendo la base de datos:", err) end
     complete[meta] = ok and not root or nil
     return meta
 end
 
--- Metadatos de un libro suelto (Historial / Colecciones: pueden estar en cualquier carpeta)
+-- Metadata for a single book (History / Collections: may be in any folder)
 local function metaFor(BIM, path)
     if not BIM then return nil end
     local ok, bi = pcall(BIM.getBookInfo, BIM, path, false)
@@ -102,9 +102,9 @@ local function metaFor(BIM, path)
     }
 end
 
--- Metadatos ya leídos con loadMetadataUnder; si no está (otra ruta, aún sin
--- analizar, formato sin lector), se pregunta a CoverBrowser solo por ese libro.
--- Si ya se leyó la base entera no está seguro: solo queda el formato sin lector
+-- Metadata already read with loadMetadataUnder; if missing (other path, not yet
+-- scanned, unsupported format), query CoverBrowser for that book alone.
+-- If the whole DB was already read it is definitely absent: only unsupported formats remain
 local function metaIn(meta, BIM, path)
     if meta[path] then return meta[path] end
     if complete[meta] and DocumentRegistry:hasProvider(path) then return nil end
@@ -116,7 +116,7 @@ local function firstAuthor(authors)
     return authors:match("^([^\n]+)") or authors
 end
 
--- Rango para el orden inteligente
+-- Rank for smart sort
 local RANK = { reading = 0, abandoned = 1, new = 2, complete = 3 }
 
 local function makeBook(path, m, mtime)
@@ -142,7 +142,7 @@ local function makeBook(path, m, mtime)
     }
 end
 
--- Colecciones automáticas por autor, género e idioma
+-- Automatic collections by author, genre, and language
 local AUTO = { MIN = 2, AUTHOR = "\1autor:", GENRE = "\1genero:", LANG = "\1idioma:" }
 local function isAutoKey(key)
     return type(key) == "string"
@@ -164,17 +164,17 @@ local function groupRank(books)
     return 2
 end
 
--- Clave de orden: minúsculas y sin tildes (string.lower solo entiende ASCII,
--- y strcoll no sirve en el Kindle sin locales: "Él" iba detrás de "Zafiro").
--- La ñ va entre la n y la o ("n~": '~' es mayor que cualquier letra).
+-- Sort key: lowercase and accent-free (string.lower only handles ASCII,
+-- and strcoll does not work on Kindle without locales: "Él" sorted after "Zafiro").
+-- "ñ" goes between "n" and "o" ("n~": '~' is greater than any letter).
 local FOLD = {}
 do
     local base = { "a", "a", "a", "a", "a", "a", "ae", "c", "e", "e", "e", "e", "i", "i", "i", "i",
                    "d", "n~", "o", "o", "o", "o", "o", false, "o", "u", "u", "u", "u", "y", "th", "ss" }
     for i, v in ipairs(base) do
         if v then
-            FOLD["\195" .. string.char(0x80 + i - 1)] = v -- mayúsculas U+00C0..U+00DF
-            FOLD["\195" .. string.char(0xA0 + i - 1)] = v -- minúsculas U+00E0..U+00FF
+            FOLD["\195" .. string.char(0x80 + i - 1)] = v -- uppercase U+00C0..U+00DF
+            FOLD["\195" .. string.char(0xA0 + i - 1)] = v -- lowercase U+00E0..U+00FF
         end
     end
     FOLD["\195\191"] = "y" -- ÿ
@@ -238,8 +238,8 @@ local function sortEntries(list, sort_id, reverse, separate_groups)
             return byTitle(a, b)
         end
     else -- smart
-        -- Primero el libro que estás leyendo ahora (el último abierto), o la
-        -- serie / colección que lo contiene; después por estado y título
+        -- First the book you are currently reading (last opened), or the
+        -- series / collection containing it; then by status and title
         local current = G_reader_settings:readSetting("lastfile")
         for _i, e in ipairs(list) do
             local is_current = false

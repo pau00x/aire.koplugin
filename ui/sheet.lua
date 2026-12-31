@@ -1,18 +1,18 @@
 --[[
     aire.koplugin/ui/sheet.lua
-    Hojas inferiores de Aire: lo que todas comparten, en un solo sitio.
+    Aire bottom sheets: what they all share, in one place.
 
-      frame(content, owner)  marco de hoja (ancho de hoja, borde fino, esquinas,
-                             relleno) colocado abajo con su margen. Si content es
-                             una función (w -> widget) y no cabe en la pantalla,
-                             se desplaza (ScrollableContainer). Lo usan también
-                             las ventanas de KOReader que Aire monta como hoja.
-      Sheet                  hoja propia: frame + cierre (tocar fuera, Atrás;
-                             deslizar no cierra ni pasa a lo de debajo) y
-                             refresco al abrirse y al cerrarse.
+      frame(content, owner)  sheet frame (sheet width, thin border, corners,
+                             padding) placed at bottom with its margin. If content is
+                             a function (w -> widget) and does not fit on screen,
+                             it scrolls (ScrollableContainer). Also used by
+                             KOReader windows that Aire builds as sheets.
+      Sheet                  custom sheet: frame + close (tap outside, Back;
+                             swiping does not close or pass through to underneath) and
+                             refresh on open and close.
 
-    Las medidas son las de ui/screen.lua (SHEET). Se carga una vez desde
-    main.lua en package.loaded.aire_sheet, después de ui/screen.lua.
+    Metrics come from ui/screen.lua (SHEET). Loaded once from
+    main.lua into package.loaded.aire_sheet, after ui/screen.lua.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -32,8 +32,8 @@ local M = {}
 
 local function S(n) return Screen:scaleBySize(n) end
 
--- Recuadro real de un widget ya pintado: FrameContainer solo guarda el tamaño
--- de la primera pintura (regla 9 del traspaso)
+-- Actual bounding box of a painted widget: FrameContainer only saves size
+-- on the first paint (handoff rule 9)
 local function liveRect(w)
     local d = w and w.dimen
     if not (d and d.x and d.y) then return d end
@@ -43,7 +43,7 @@ local function liveRect(w)
 end
 M.liveRect = liveRect
 
--- Alto máximo del contenido de una hoja (pantalla menos márgenes, relleno y borde)
+-- Maximum content height of a sheet (screen minus margins, padding, and border)
 function M.maxContentHeight()
     local SH = AireScreen.SHEET
     return Screen:getHeight() - S(SH.MARGIN) - AireScreen.sheetBottom() - 2 * (S(SH.PAD) + Size.border.thin)
@@ -51,15 +51,15 @@ end
 
 --===========================================================================
 -- frame(content, owner, opts) -> frame, root
---   content  widget ya montado, o function(w) -> widget (w = ancho útil); con
---            función, si no cabe, se vuelve a montar más estrecho y se desplaza
---   owner    la ventana que se muestra (para el desplazamiento: cropping_widget)
---   opts.padding_bottom  relleno inferior propio (p. ej. si lo de dentro ya
---                        deja un hueco bajo la última fila de botones)
---   opts.wrap            function(frame) -> widget que va dentro de root (p. ej.
---                        el MovableContainer que KOReader espera en ConfirmBox)
---   opts.footer          widget (de ancho útil) siempre a la vista debajo del
---                        contenido: si el contenido se desplaza, el pie no
+--   content  already-built widget, or function(w) -> widget (w = usable width); with
+--            function, if it does not fit, rebuilds narrower and scrolls
+--   owner    window being shown (for scrolling: cropping_widget)
+--   opts.padding_bottom  custom bottom padding (e.g. if inner content already
+--                        leaves a gap below the last button row)
+--   opts.wrap            function(frame) -> widget placed inside root (e.g.
+--                        MovableContainer KOReader expects in ConfirmBox)
+--   opts.footer          widget (usable width) always visible below
+--                        content: if content scrolls, footer does not
 --===========================================================================
 function M.frame(content, owner, opts)
     opts = opts or {}
@@ -106,14 +106,14 @@ function M.frame(content, owner, opts)
 end
 
 --===========================================================================
--- Sheet: hoja propia de Aire
+-- Sheet: Aire custom sheet
 --   Sheet:new{ content = widget | function(w), footer = widget, close_callback,
 --              dismissable, full_refresh }
---   footer       botones siempre a la vista (no se desplazan con el contenido)
---   o, en una subclase, llamar a Sheet.init(self) y después self:setContent(...)
---   dismissable  false: ni tocar fuera ni Atrás la cierran (p. ej. descargando)
---   full_refresh al cerrar, refrescar toda la pantalla (lo de debajo cambió)
---   close()      la cierra (y llama a close_callback); onClose respeta dismissable
+--   footer       buttons always visible (do not scroll with content)
+--   or, in a subclass, call Sheet.init(self) and then self:setContent(...)
+--   dismissable  false: neither tap outside nor Back closes it (e.g. downloading)
+--   full_refresh on close, refresh full screen (underneath changed)
+--   close()      closes it (and calls close_callback); onClose respects dismissable
 --===========================================================================
 local Sheet = InputContainer:extend{
     modal = true,
@@ -139,17 +139,17 @@ end
 
 function Sheet:setContent(content, footer)
     self.frame, self[1] = M.frame(content, self, { footer = footer or self.footer })
-    self.sheet = self.frame -- (nombre que usaban algunas hojas)
+    self.sheet = self.frame -- (name some sheets used)
 end
 
--- Tocar dentro de la hoja sin dar a un botón: nada; fuera: cerrar
+-- Tap inside sheet without hitting a button: nothing; outside: close
 function Sheet:onAireSheetTapOut(_arg, ges)
     local fd = self.frame and liveRect(self.frame)
     if ges and ges.pos and fd and fd.x and ges.pos:intersectWith(fd) then return true end
     return self:onClose()
 end
 
--- Deslizar no cierra la hoja ni llega a la pantalla de debajo
+-- Swiping does not close the sheet or reach the screen underneath
 function Sheet:onAireSheetSwipe()
     return true
 end
@@ -167,8 +167,8 @@ function Sheet:close()
     return true
 end
 
--- Sin tipo de refresco, UIManager:show solo pinta en memoria y en el Kindle la
--- hoja no siempre aparecía (4.19 del traspaso)
+-- Without a refresh type, UIManager:show only paints in memory and on Kindle the
+-- sheet did not always appear (handoff 4.19)
 function Sheet:onShow()
     UIManager:setDirty(self, function() return "ui", self.frame and liveRect(self.frame) end)
 end
@@ -182,27 +182,27 @@ function Sheet:onCloseWidget()
 end
 
 --===========================================================================
--- Barras de título de KOReader dentro de una hoja (diccionario, visor de
--- texto, escribir…): como la cabecera común. Título a la izquierda (TITLE_FONT,
--- negrita), subtítulo SUB_FONT, sin línea debajo, el icono de menú a la
--- derecha y sin la X (la hoja se cierra
--- tocando fuera o con Atrás).
---   sheetTitleOpts(o)              cambia las opciones de TitleBar:new
---   withSheetTitleBarAt(inset, fn, ...)  ejecuta fn con las TitleBar (no a
---                                  pantalla completa) que se creen dentro así,
---                                  con ese margen del título (nil: el de KOReader)
+-- KOReader title bars inside a sheet (dictionary, text
+-- viewer, input…): like the shared header. Title on left (TITLE_FONT,
+-- bold), subtitle SUB_FONT, no underline, menu icon on the
+-- right, and no X (sheet closes by
+-- tapping outside or Back).
+--   sheetTitleOpts(o)              adjusts TitleBar:new options
+--   withSheetTitleBarAt(inset, fn, ...)  runs fn with non-fullscreen
+--                                  TitleBars created inside styled this way,
+--                                  using that title margin (nil: KOReader's)
 --===========================================================================
 function M.sheetTitleOpts(o, inset)
     if type(o) ~= "table" or o.fullscreen then return o end
-    -- inset: margen del título con el borde de su ventana (nil: el de KOReader).
-    -- 0 si la hoja ya pone el relleno; SHEET.PAD si la ventana no tiene relleno
-    -- Con inset, la hoja pone los huecos: arriba el mismo margen que a los lados
-    -- y debajo nada (el hueco hasta el contenido lo pone quien monta la ventana).
-    -- Si no, KOReader sumaba su propio relleno al de la hoja
+    -- inset: title margin from its window edge (nil: KOReader's).
+    -- 0 if sheet already adds padding; SHEET.PAD if window has no padding
+    -- With inset, sheet sets gaps: same top margin as sides
+    -- and none below (caller sets gap to content).
+    -- Otherwise KOReader added its own padding on top of the sheet's
     if inset then
         o.title_h_padding = inset
-        -- El icono (≡) con ese mismo margen: KOReader alinea el título con él,
-        -- así que basta con esto (con su margen de 11 quedaba un hueco grande)
+        -- Icon (≡) with that same margin: KOReader aligns the title with it,
+        -- so this is enough (its margin of 11 left a large gap)
         o.button_padding = inset
         o.bottom_v_padding = 0
         if not (o.left_icon or o.right_icon) then o.title_top_padding = inset end
@@ -229,8 +229,8 @@ function M.withSheetTitleBarAt(inset, fn, ...)
     return AireUI.withTemporaryNew(TitleBar, function(base_new, cls, o)
         local moved = type(o) == "table" and not o.fullscreen and o.left_icon ~= nil and o.right_icon == nil
         local tb = base_new(cls, M.sheetTitleOpts(o, inset))
-        -- KOReader ancla sus menús al icono de la izquierda (titlebar.left_button):
-        -- ahora está a la derecha, así que left_button es ese mismo botón
+        -- KOReader anchors its menus to the left icon (titlebar.left_button):
+        -- now it is on the right, so left_button is that same button
         if moved and type(tb) == "table" and tb.left_button == nil and tb.right_button then
             tb.left_button = tb.right_button
         end
@@ -239,22 +239,22 @@ function M.withSheetTitleBarAt(inset, fn, ...)
 end
 
 --===========================================================================
--- Piezas del contenido (todas de ancho w; medidas de SHEET)
---   title(text, w)              título de la hoja, con su hueco debajo
---   header(title, lines, w, o)  título y subtítulo (una o varias líneas, en gris),
---                               con su hueco debajo (o.no_gap: sin él)
---   subtitleLines(lines, w)     solo las líneas del subtítulo (texto que se parte)
---   section(text, w)            etiqueta de grupo ("ORDENAR POR"), con su hueco
---   separator(w)                línea fina entre grupos, con hueco a cada lado
---   gap(kind)                   hueco común: "title" | "label" | "group"
---   button(text, w, cb, opts)   botón: opts.primary (negro), opts.disabled,
---                               opts.active (elegido: relleno), opts.on_hold
---   buttons(list, w)            fila de botones del mismo ancho:
+-- Content pieces (all width w; metrics from SHEET)
+--   title(text, w)              sheet title, with its bottom gap
+--   header(title, lines, w, o)  title and subtitle (one or more lines, gray),
+--                               with bottom gap (o.no_gap: omit it)
+--   subtitleLines(lines, w)     subtitle lines only (wrapping text)
+--   section(text, w)            group label ("SORT BY"), with its gap
+--   separator(w)                thin line between groups, with gap on each side
+--   gap(kind)                   shared gap: "title" | "label" | "group"
+--   button(text, w, cb, opts)   button: opts.primary (black), opts.disabled,
+--                               opts.active (selected: filled), opts.on_hold
+--   buttons(list, w)            row of equal-width buttons:
 --                               { { text, callback, primary, disabled, hold_callback } }
---   choices(list, w, opts)      elegir: botones en columnas (opts.columns, 2),
+--   choices(list, w, opts)      picker: buttons in columns (opts.columns, 2),
 --                               { { text, active, callback } }
---   row(r, w)                   fila de opción: r.text, r.icon | r.checked (+ r.radio),
---                               r.value (gris a la derecha), r.enabled,
+--   row(r, w)                   option row: r.text, r.icon | r.checked (+ r.radio),
+--                               r.value (gray on right), r.enabled,
 --                               r.callback, r.hold_callback
 --===========================================================================
 local function SHM() return AireScreen.SHEET end
@@ -333,8 +333,8 @@ function M.separator(w)
     }
 end
 
--- Texto de un botón: una línea; si no cabe, dos con la misma letra (nunca se
--- encoge, como en los botones de KOReader dentro de las hojas)
+-- Button text: one line; if it does not fit, two with the same font (never
+-- shrinks, like KOReader buttons inside sheets)
 function M.buttonLabel(text, max_w, max_h, face, fg, bg)
     local TextWidget = require("ui/widget/textwidget")
     local tw = TextWidget:new{ text = text or "", face = face, fgcolor = fg, max_width = max_w, padding = 0 }
@@ -379,7 +379,7 @@ function M.buttons(list, w)
     local row = HorizontalGroup:new{ align = "center" }
     for i, b in ipairs(list) do
         if i > 1 then table.insert(row, HorizontalSpan:new{ width = gap }) end
-        -- el último se lleva lo que sobra del reparto
+        -- last one gets the remainder from division
         local this_w = (i == n) and (w - (n - 1) * (bw + gap)) or bw
         table.insert(row, M.button(b.text, this_w, b.callback, {
             primary = b.primary, disabled = b.disabled, on_hold = b.hold_callback,
@@ -388,8 +388,8 @@ function M.buttons(list, w)
     return row
 end
 
---- Texto de un aviso de KOReader -> título (negrita) y explicación (normal):
--- por el primer párrafo o, si es un párrafo largo, por la primera frase.
+--- KOReader notice text -> title (bold) and explanation (regular):
+-- split on first paragraph or, for a long paragraph, first sentence.
 function M.splitTitle(text)
     text = tostring(text or "")
     local title, body = text:match("^%s*(.-)%s*\n%s*\n%s*(.+)$")
@@ -411,7 +411,7 @@ function M.choices(list, w, opts)
     local vg = VerticalGroup:new{ align = "left" }
     local i = 1
     while i <= #list do
-        -- la última fila, si queda una sola opción, a todo lo ancho
+        -- last row, if only one option remains, spans full width
         local n = math.min(cols, #list - i + 1)
         local bw = math.floor((w - (n - 1) * gap) / n)
         local row = HorizontalGroup:new{ align = "center" }
@@ -419,7 +419,7 @@ function M.choices(list, w, opts)
             local c = list[i + col - 1]
             if col > 1 then table.insert(row, HorizontalSpan:new{ width = gap }) end
             local this_w = (col == n) and (w - (n - 1) * (bw + gap)) or bw
-            -- Nombre corto (short) si el entero no cabe en una línea
+            -- Short name (short) if full one does not fit on one line
             local text = c.text
             if c.short then
                 local tw = require("ui/widget/textwidget"):new{ text = text, padding = 0,
@@ -481,8 +481,8 @@ function M.row(r, w)
 end
 
 --===========================================================================
--- showMessage(title, text, buttons, color): título, explicación y botones
--- ({ { text, callback, primary } }); cualquiera cierra la hoja.
+-- showMessage(title, text, buttons, color): title, explanation, and buttons
+-- ({ { text, callback, primary } }); any button closes the sheet.
 --===========================================================================
 function M.showMessage(title, text, buttons, color)
     local ButtonDialog = require("ui/widget/buttondialog")
@@ -497,7 +497,7 @@ function M.showMessage(title, text, buttons, color)
     dlg = ButtonDialog:new{
         title = title,
         title_align = "left",
-        -- ButtonDialog no tiene info_text: el texto va como widget añadido
+        -- ButtonDialog has no info_text: text goes as an added widget
         _added_widgets = { AireUI.textBox(text, AireScreen.sheetInnerWidth(),
             { face = AireUI.face(false, 15), color = color }) },
         buttons = { row },
@@ -507,17 +507,17 @@ function M.showMessage(title, text, buttons, color)
 end
 
 --===========================================================================
--- showChoices(spec): hoja para elegir (filtro, orden, modo…). La opción
--- elegida va rellena; tocar una cierra la hoja y la aplica.
+-- showChoices(spec): picker sheet (filter, sort, mode…). Selected
+-- option is filled; tapping one closes the sheet and applies it.
 --   spec.title
---   spec.groups = { { heading = "ORDENAR POR" | nil, columns = 2,
+--   spec.groups = { { heading = "SORT BY" | nil, columns = 2,
 --                     items = { { text, active, callback } } }, … }
---   (entre grupos, un separador)
+--   (separator between groups)
 --===========================================================================
 function M.showChoices(spec)
     local VerticalGroup = require("ui/widget/verticalgroup")
     local sheet
-    -- Contenido como función del ancho: si no cabe, la hoja lo desplaza
+    -- Content as a function of width: if it does not fit, the sheet scrolls it
     local function build(inner)
         local content = VerticalGroup:new{ align = "left" }
         if spec.title then table.insert(content, M.title(spec.title, inner)) end

@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/menu.lua
-    Menú del plugin (primera pestaña del explorador) y limpieza de los
-    menús de KOReader (opciones que no sirven con Aire, orden de las entradas).
-    Se carga desde main.lua como "mixin" (añade métodos a Aire).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Plugin menu (first file browser tab) and cleanup of KOReader
+    menus (options not useful with Aire, entry order).
+    Loaded from main.lua as a mixin (adds methods to Aire).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx)
-    -- Módulos y valores compartidos declarados aquí dentro: así no cuentan
-    -- como upvalues de esta función (LuaJIT admite 60).
+    -- Shared modules and values declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60).
     local Device = require("device")
     local FileChooser = require("ui/widget/filechooser")
     local FileManager = require("apps/filemanager/filemanager")
@@ -26,32 +26,32 @@ return function(Aire, ctx)
     local STATUS_ORDER = ctx.STATUS_ORDER
     local STATUS_LABELS = ctx.STATUS_LABELS
 
-    -- Opciones de menú que no sirven con la Pantalla de inicio activa (se quitan
-    -- del menú del explorador). Registro en dev/notas/opciones-quitadas.md.
+    -- Menu options not useful with the Home screen active (removed from
+    -- the file browser menu). Record in dev/notas/opciones-quitadas.md.
     local OBSOLETE_MENU_KEYS = {
-        "start_with",          -- "Iniciar con…": siempre se abre Inicio / Librería
-        "filemanager_display_mode", -- "Modo de visualización": el plugin usa siempre su propio diseño
-        -- (show_filter, sort_by, reverse_sorting y sort_mixed NO se quitan aquí: el
-        -- envoltorio de MenuSorter.sort las mueve a Aire → Explorador. Si se
-        -- borraran antes, ese traslado no las encontraría y desaparecerían.)
-        "history",             -- "Historial": pestaña Historial del dock
-        "favorites",           -- "Favoritos": pestaña Colecciones del dock
-        "collections",         -- "Colecciones": pestaña Colecciones del dock
-        "exit_menu",           -- "Salir": ya está en PowerSheet
-        "exit",                -- "Salir" (huérfano si exit_menu no está)
-        "restart_koreader",    -- "Reiniciar KOReader"
-        "sleep",               -- "Entrar en reposo"
-        "reboot",              -- "Reiniciar dispositivo"
-        "poweroff",            -- "Apagar"
-        "open_last_document",  -- "Abrir el último documento": tarjeta "Leyendo ahora"
-        "quickstart_guide",    -- Ayuda → "Guía de inicio rápido": explica la interfaz clásica
+        "start_with",          -- "Start with…": always opens Home / Library
+        "filemanager_display_mode", -- "Display mode": plugin always uses its own layout
+        -- (show_filter, sort_by, reverse_sorting, and sort_mixed are NOT removed here: the
+        -- MenuSorter.sort wrapper moves them to Aire → Explorer. If deleted
+        -- earlier, that move would not find them and they would disappear.)
+        "history",             -- "History": History tab in the dock
+        "favorites",           -- "Favorites": Collections tab in the dock
+        "collections",         -- "Collections": Collections tab in the dock
+        "exit_menu",           -- "Exit": already in PowerSheet
+        "exit",                -- "Exit" (orphan if exit_menu is absent)
+        "restart_koreader",    -- "Restart KOReader"
+        "sleep",               -- "Sleep"
+        "reboot",              -- "Reboot device"
+        "poweroff",            -- "Power off"
+        "open_last_document",  -- "Open last document": "Currently reading" card
+        "quickstart_guide",    -- Help → "QuickStart guide": explains the classic UI
     }
     local OBSOLETE_MENU_TEXTS = {
-        _("Show progress in mosaic mode"), -- CoverBrowser: el plugin oculta esa barra en el mosaico
-        _("Show parent folder"),            -- Explorador: siempre se usa la flecha en cabecera
-        _("Show all files from subfolders"), -- Explorador: rompe el modo carpeta (Aire tiene Librería)
-        _("Show filename in Open last/previous menu items"), -- "Abrir el último documento" ya no está
-        _("Show collection mark"),          -- Explorador → Configuración: va en Librería y portadas
+        _("Show progress in mosaic mode"), -- CoverBrowser: plugin hides that bar in mosaic
+        _("Show parent folder"),            -- File browser: header arrow is always used
+        _("Show all files from subfolders"), -- File browser: breaks folder mode (Aire has Library)
+        _("Show filename in Open last/previous menu items"), -- "Open last document" is gone
+        _("Show collection mark"),          -- File browser → Settings: lives in Library and covers
     }
 
     local function removeObsoleteMenuItems(menu_items)
@@ -76,25 +76,25 @@ return function(Aire, ctx)
         end
     end
 
-    -- Entradas del plugin en la primera pestaña del explorador, en este orden
+    -- Plugin entries in the first file browser tab, in this order
     local MENU_IDS = { "aire_home", "aire_topbar", "aire_library", "aire_explorer", "aire_dock", "aire_advanced" }
 
-    -- Menú ☰ del lector: opciones que open/abren las listas de KOReader (el plugin
-    -- tiene las suyas en el dock) o que están repetidas (Salir: botón de
-    -- encendido del pie del menú). Elegidas por el usuario (2026-11-16).
-    -- En el lector este plugin no registra su menú, así que se quitan justo antes
-    -- de que KOReader ordene el menú (sin la clave, MenuSorter las omite).
+    -- Reader ☰ menu: options that open KOReader lists (the plugin
+    -- has its own in the dock) or duplicates (Exit: power button
+    -- in the menu footer). Chosen by the user (2026-11-16).
+    -- In the reader this plugin does not register its menu, so they are removed right before
+    -- KOReader sorts the menu (without the key, MenuSorter omits them).
     local READER_REMOVED_MENU_KEYS = {
-        "history",                -- Historial
-        "open_previous_document", -- Abrir documento anterior
-        "favorites",              -- Favoritos
-        "collections",            -- Colecciones
-        "exit_menu",              -- Salir / Reiniciar / Suspender
-        "exit",                   -- Salir
-        "restart_koreader",       -- Reiniciar KOReader
-        "sleep",                  -- Entrar en reposo
-        "reboot",                 -- Reiniciar dispositivo
-        "poweroff",               -- Apagar
+        "history",                -- History
+        "open_previous_document", -- Open previous document
+        "favorites",              -- Favorites
+        "collections",            -- Collections
+        "exit_menu",              -- Exit / Restart / Suspend
+        "exit",                   -- Exit
+        "restart_koreader",       -- Restart KOReader
+        "sleep",                  -- Sleep
+        "reboot",                 -- Reboot device
+        "poweroff",               -- Power off
     }
     do
         local MenuSorter = require("ui/menusorter")
@@ -107,10 +107,10 @@ return function(Aire, ctx)
                 end
                 return orig_mergeAndSort(ms, config_prefix, item_table, order)
             end
-            -- Poner nuestras entradas al principio de su pestaña con el orden ya
-            -- mezclado (MenuSorter aplica antes settings/*_menu_order.lua del
-            -- usuario, que sustituye listas enteras: añadirlas al orden de serie
-            -- no bastaba y salían como huérfanas con "NUEVO: ").
+            -- Put our entries at the top of their tab with the already
+            -- merged order (MenuSorter first applies the user's settings/*_menu_order.lua,
+            -- which replaces whole lists: adding them to the default order
+            -- was not enough and they showed up as orphans with "NEW: ").
             local function ensureFront(order, key, ids, with_sep)
                 local list = order[key]
                 if type(list) ~= "table" then return end
@@ -122,7 +122,7 @@ return function(Aire, ctx)
                 local skip_sep = with_sep
                 for _i, id in ipairs(list) do
                     if not mine[id] and id ~= "aire" then
-                        -- sin dos separadores seguidos justo después de lo nuestro
+                        -- no two consecutive separators right after ours
                         if not (skip_sep and id == "----------------------------") then
                             table.insert(new, id)
                             skip_sep = false
@@ -159,9 +159,9 @@ return function(Aire, ctx)
                     order.search = new_search
                 end
             end
-            -- "Actualizar Aire" justo debajo del "Actualizar" de KOReader (que pasa a
-            -- llamarse "Actualizar KOReader"); sin él, antes de Ayuda. En el
-            -- explorador y en el lector, con Aire activado o no.
+            -- "Update Aire" right below KOReader's "Update" (which is renamed
+            -- to "Update KOReader"); without it, before Help. In the
+            -- file browser and reader, whether Aire is enabled or not.
             local function addAireUpdate(item_table, order)
                 local upd = ctx.update
                 if not (upd and upd.menuItem) or type(order.main) ~= "table" then return end
@@ -185,9 +185,9 @@ return function(Aire, ctx)
                 if not inserted then table.insert(new, "aire_update") end
                 order.main = new
             end
-            -- "Almacenamiento en nube" y "Almacenamiento+ en nube" (el de siempre y el
-            -- plugin nuevo) dentro de una sola entrada. Solo si están los dos. Se
-            -- trabaja sobre una copia: KOReader reutiliza la tabla del orden.
+            -- "Cloud storage" and "Cloud storage+" (classic and new
+            -- plugin) under a single entry. Only if both are present. Works
+            -- on a copy: KOReader reuses the order table.
             local function groupCloudStorage(item_table, order)
                 if not (item_table.cloud_storage and item_table.cloudstorage) then return order end
                 local new_order, found = {}, false
@@ -207,7 +207,7 @@ return function(Aire, ctx)
                     end
                 end
                 if not found then return order end
-                -- lo que el usuario haya desactivado se queda como está
+                -- whatever the user disabled stays as is
                 for _i, id in ipairs(order["KOMenu:disabled"] or {}) do
                     if id == "cloud_storage" or id == "cloudstorage" then return order end
                 end
@@ -215,9 +215,9 @@ return function(Aire, ctx)
                 new_order.aire_cloud = { "cloud_storage", "cloudstorage" }
                 return new_order
             end
-            -- Dispositivo: en algunos idiomas el texto de KOReader es tan largo que se
-            -- corta y no se ve el tiempo. Ahí se usa un nombre corto; donde Aire no lo
-            -- traduce (o en inglés) se queda el de KOReader.
+            -- Device: in some languages KOReader's text is so long that it
+            -- gets cut off and the time is hidden. Use a short name there; where Aire does not
+            -- translate it (or in English) keep KOReader's.
             local function shortenTimeouts(item_table)
                 local datetime = require("datetime")
                 local UI = package.loaded.aire_ui
@@ -300,10 +300,10 @@ return function(Aire, ctx)
         end
     end
 
-    -- Menú del plugin: entradas sueltas en la PRIMERA pestaña del explorador
-    -- (antes todo iba dentro de un submenú "Pantalla de inicio"):
-    --   Usar pantalla de inicio · Inicio › · Barra superior › · Librería y portadas ›
-    --   Dock › · Interfaz › · Avanzado ›   (y debajo, lo que KOReader deja ahí)
+    -- Plugin menu: standalone entries in the FIRST file browser tab
+    -- (previously everything was inside a "Home screen" submenu):
+    --   Use home screen · Home › · Top bar › · Library and covers ›
+    --   Dock › · Interface › · Advanced ›   (and below, what KOReader leaves there)
 
 
     function Aire:addToMainMenu(menu_items)
@@ -323,7 +323,7 @@ return function(Aire, ctx)
                 if after then after() end
             end
         end
-        local function toggleOn(key, after) -- opciones que por defecto están activadas (nil = sí)
+        local function toggleOn(key, after) -- options enabled by default (nil = yes)
             return function()
                 config[key] = (config[key] == false)
                 saveConfig()
@@ -335,7 +335,7 @@ return function(Aire, ctx)
         local on_enabled = function() return config.enabled end
 
 
-        -- 1) Inicio y widgets
+        -- 1) Home and widgets
         menu_items.aire_home = {
             text = _("Home and widgets"),
             enabled_func = on_enabled,
@@ -458,8 +458,8 @@ return function(Aire, ctx)
             sub_item_table = topbar,
         }
 
-        -- 4) Librería y portadas
-        -- (en horizontal caben más: el menú dice las que se ven)
+        -- 4) Library and covers
+        -- (more fit in landscape: menu shows what is visible)
         local COLS_TEXT = {
             [3] = _("3 columns (large covers)"), [4] = _("4 columns"),
             [5] = _("5 columns (large covers)"), [6] = _("6 columns"),
@@ -508,8 +508,8 @@ return function(Aire, ctx)
                     callback = toggleOn("series_badge", refreshGrids),
                 },
                 {
-                    -- La opción de KOReader (collection_show_mark), traída aquí desde
-                    -- Explorador → Configuración: vale para Aire y para CoverBrowser
+                    -- KOReader's option (collection_show_mark), brought here from
+                    -- File browser → Settings: applies to both Aire and CoverBrowser
                     text = _("Show collection mark"),
                     checked_func = function() return G_reader_settings:nilOrTrue("collection_show_mark") end,
                     callback = function()
@@ -562,7 +562,7 @@ return function(Aire, ctx)
             },
         }
 
-        -- 4b) Explorador (modo Explorador y carpetas de la Librería)
+        -- 4b) Explorer (Explorer mode and Library folders)
         local function coverBrowser() return self.ui and self.ui.coverbrowser end
         local function bimSetting(key)
             local ok, BIM = pcall(require, "bookinfomanager")
@@ -589,9 +589,9 @@ return function(Aire, ctx)
                 end,
             })
         end
-        -- Cuadrícula del mosaico: 3 o 4 columnas (5 o 6 en horizontal), como la
-        -- Librería. Lo que se guarda es lo de vertical; las filas de cada orientación
-        -- las calcula styles/filemanager/covers.lua (alto 1,5 × ancho)
+        -- Mosaic grid: 3 or 4 columns (5 or 6 in landscape), like
+        -- Library. Saved value is portrait; rows for each orientation
+        -- are computed by styles/filemanager/covers.lua (height 1.5 × width)
         local function explorerRows(cols)
             local fc = self.ui.file_chooser
             local sw, sh = Screen:getWidth(), Screen:getHeight()
@@ -668,8 +668,8 @@ return function(Aire, ctx)
                 separator = true,
             },
             {
-                -- Miniaturas de portadas (views/grid/thumbs.lua): se rehacen solas
-                -- si el libro cambia; esto es por si cambia solo la portada
+                -- Cover thumbnails (views/grid/thumbs.lua): rebuilt automatically
+                -- if the book changes; this is in case only the cover changes
                 text = _("Clear cover thumbnails"),
                 help_text = _("Library, Collections and History keep small copies of the covers to open faster. Clear them if a cover does not update."),
                 keep_menu_open = true,
@@ -683,7 +683,7 @@ return function(Aire, ctx)
                 end,
             },
         }
-        -- Versión de desarrollo: menú de pruebas (dev/menu.lua; la normal no lo trae)
+        -- Dev build: tests menu (dev/menu.lua; regular build omits it)
         if self.hasTestTools and self:hasTestTools() then
             local ok, tests = pcall(function() return dofile(PLUGIN_DIR .. "/dev/menu.lua")(self, Aire, ctx) end)
             if ok and type(tests) == "table" then

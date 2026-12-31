@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/views/stats/calendar.lua
-    Calendario de lectura (se abre al tocar las barras de la semana).
-    Lo carga views/stats/init.lua.
+    Reading calendar (opened by tapping the week bars).
+    Loaded by views/stats/init.lua.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -24,7 +24,7 @@ return function(Aire, ctx, Data, Charts, Parts)
     local CalendarGrid = Charts.CalendarGrid
     local freeStatsCovers = Parts.freeStatsCovers
 
-    -- Hoja para cambiar de vista; other: qué hacer si se elige la otra
+    -- View-switcher sheet; other: what to do if the other view is picked
     local function chooseView(current, other)
         package.loaded.aire_sheet.showChoices{
             title = _("Calendar"),
@@ -49,19 +49,19 @@ return function(Aire, ctx, Data, Charts, Parts)
         local content = self:buildScreenTop(w, {
             title = _("Calendar"),
             on_back = function() self:goBack(function() self:showStatsView() end) end,
-            -- (la vista Libros es del plugin de estadísticas de KOReader)
+            -- (Books view belongs to KOReader's stats plugin)
             menu_text = self.ui and self.ui.statistics and C_("aire", "Days") or nil,
             on_menu = function()
                 chooseView("days", function() self:showBooksCalendar(("%04d-%02d"):format(C.year, C.month)) end)
             end,
         })
-        -- Subtítulo en la fila común (ui/screen.lua)
+        -- Subtitle in shared row (ui/screen.lua)
         table.insert(content, (package.loaded.aire_screen.subtitle(w, fmtDuration(data.secs) .. " · "
             .. T(_("%1 pp."), data.pages) .. " · "
             .. T(N_("%1 day reading", "%1 days reading", data.read_days), data.read_days))))
         table.insert(content, VerticalSpan:new{ width = S(package.loaded.aire_screen.METRICS.CONTENT_GAP) })
 
-        -- Mes con flechas (no se puede pasar del mes actual)
+        -- Month with arrows (cannot go past current month)
         local is_current = C.year == now.year and C.month == now.month
         table.insert(content, package.loaded.aire_screen.periodNav(w, MONTHS[C.month] .. " " .. C.year, {
             on_prev = function() self:calendarMonth(-1) end,
@@ -69,16 +69,16 @@ return function(Aire, ctx, Data, Charts, Parts)
         }))
         table.insert(content, VerticalSpan:new{ width = S(8) })
 
-        -- Letras de los días; empieza el día elegido en los ajustes de KOReader
+        -- Weekday letters; starts on the day set in KOReader settings
         local stat = self.ui and self.ui.statistics
         local first_wday = stat and stat.settings and stat.settings.calendar_start_day_of_week or 2
         table.insert(content, package.loaded.aire_screen.calendarLetters(w, first_wday))
         table.insert(content, VerticalSpan:new{ width = S(4) })
 
-        -- Espacio: lo de arriba ya está; abajo, el dock y el detalle del día
-        -- (cabecera + 3 libros como mínimo). Lo que sobra es para el calendario.
+        -- Space: top is already placed; below, dock and day detail
+        -- (header + at least 3 books). Remainder goes to the calendar.
         content:resetLayout()
-        -- (abierto desde un menú, sin dock: ui/screen.lua)
+        -- (opened from a menu, no dock: ui/screen.lua)
         local dock = not C.no_dock and self:buildNavBar(w) or nil
         local dock_area = package.loaded.aire_screen.dockReserve(dock)
         local row_h = S(package.loaded.aire_screen.LIST.ROW_H) -- (filas comunes: ui/list.lua)
@@ -95,7 +95,7 @@ return function(Aire, ctx, Data, Charts, Parts)
             on_swipe = function(delta) self:calendarMonth(delta) end,
         })
 
-        -- Día seleccionado: tiempo, páginas y libros que leíste
+        -- Selected day: time, pages, and books read
         table.insert(content, VerticalSpan:new{ width = S(16) })
         if C.day then
             local info = data.days[C.day]
@@ -115,13 +115,13 @@ return function(Aire, ctx, Data, Charts, Parts)
                     face = face(false, 14), fgcolor = GRAY_TEXT, padding = 0,
                 })
             end
-            -- Cuántos libros caben sin llegar al dock (si sobran, "+N más")
+            -- How many books fit before reaching dock (if more, "+N more")
             content:resetLayout()
             local room = sh - dock_area - content:getSize().h
             local fit = math.max(0, math.floor(room / row_h))
             local shown = math.min(#books, fit)
             if shown < #books then
-                shown = math.max(0, math.min(#books, fit - 1)) -- deja sitio a "+N más"
+                shown = math.max(0, math.min(#books, fit - 1)) -- leave room for "+N more"
             end
             local function showBookStatsSheet(b)
                 if not b.id_book then return end
@@ -179,7 +179,7 @@ return function(Aire, ctx, Data, Charts, Parts)
                 }
                 UIManager:show(dlg)
             end
-            -- Filas comunes (ui/list.lua): el libro (es el elemento) y su tiempo
+            -- Shared rows (ui/list.lua): book (is the item) and its time
             local Lst = package.loaded.aire_list
             for i = 1, shown do
                 local b = books[i]
@@ -188,7 +188,7 @@ return function(Aire, ctx, Data, Charts, Parts)
                     callback = open, hold_callback = open, line = i < shown or shown < #books }, w))
             end
             if shown < #books then
-                -- "+N más ›": abre la lista completa del día
+                -- "+N more ›": opens full list for the day
                 local day_title = head
                 table.insert(content, Lst.row({ key = T(_("+%1 more"), #books - shown), line = false, callback = function()
                     local kv_page
@@ -226,8 +226,8 @@ return function(Aire, ctx, Data, Charts, Parts)
         UIManager:setDirty(self.ui, "ui")
     end
 
-    -- Vista Libros: el calendario de KOReader con el estilo de Aire
-    -- (styles/plugins/calendar.lua). Se abre encima de la vista actual.
+    -- Books view: KOReader's calendar with Aire's style
+    -- (styles/plugins/calendar.lua). Opens on top of current view.
     function Aire:showBooksCalendar(month)
         local stat = self.ui and self.ui.statistics
         if not (stat and stat.onShowCalendarView) then return false end
@@ -239,7 +239,7 @@ return function(Aire, ctx, Data, Charts, Parts)
 
     package.loaded.aire_screen.setCalendarSource{
         choose = chooseView,
-        -- ¿Está la vista Días debajo?
+        -- Is Days view underneath?
         is_current = function()
             local inst = Aire._active_instance
             return inst and inst:isOwnView() and inst.view == "calendar" or false
@@ -252,7 +252,7 @@ return function(Aire, ctx, Data, Charts, Parts)
             local inst = Aire._active_instance
             if inst then inst:goBack(function() inst:showStatsView() end) end
         end,
-        -- month: "2026-12"; no_dock: se llegó desde un menú
+        -- month: "2026-12"; no_dock: arrived from a menu
         open = function(month, no_dock)
             local inst = Aire._active_instance
             if not inst then return end
@@ -274,7 +274,7 @@ return function(Aire, ctx, Data, Charts, Parts)
     function Aire:showCalendarView(saved_state)
         if self.pushBack then self:pushBack("calendar") end
         if self.closeGridViews then self:closeGridViews(true) end
-        self._cal = saved_state or nil -- abrir en el mes actual salvo al volver atrás
+        self._cal = saved_state or nil -- open on current month unless navigating back
         config.mode = "library"
         saveConfig()
         self.view = "calendar"

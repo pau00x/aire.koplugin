@@ -1,6 +1,6 @@
 --[[
     aire.koplugin/dev/tests/explorer_mode.lua
-    Tests dedicados al modo Explorador (FileChooser, cambio de ruta con carpetas/archivos/libros, dock y modos de vista).
+    Tests dedicated to Explorer mode (FileChooser, path changes with folders/files/books, dock, and view modes).
 --]]
 
 local lfs = require("libs/libkoreader-lfs")

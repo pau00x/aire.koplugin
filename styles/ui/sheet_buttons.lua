@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/styles/ui/sheet_buttons.lua
-    Estilo común de las hojas inferiores: medidas y botones (ButtonTable, Button).
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua
-    y lo que exportan las piezas anteriores).
+    Shared bottom sheet style: metrics and buttons (ButtonTable, Button).
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua
+    and what previous pieces export).
 --]]
 
 local B = ...
@@ -22,21 +22,21 @@ local VerticalSpan = require("ui/widget/verticalspan")
 local logger = require("logger")
 local _ = require("gettext")
 local Screen = Device.screen
-local AS_SHEETS = uiOpt("sheets") -- hojas abajo, a todo el ancho, como las de la Pantalla de inicio
+local AS_SHEETS = uiOpt("sheets") -- sheets at bottom, full width, like Home screen sheets
 
 --===========================================================================
--- ESTILO DE HOJA COMÚN (secciones 11 y 12)
--- Todas las hojas miden lo mismo: el ancho de la pantalla menos SHEET_MARGIN a
--- cada lado, da igual el ancho que pida quien las abre. Dentro, el título va en
--- negrita a la izquierda sin línea debajo y los botones son rectángulos
--- redondeados de borde fino con un hueco entre ellos (como en la hoja de la
--- Pantalla de inicio); el botón principal (el de Intro) va en negro.
+-- SHARED SHEET STYLE (sections 11 and 12)
+-- All sheets have the same width: screen width minus SHEET_MARGIN on
+-- each side, regardless of the width requested by the caller. Inside, title is
+-- bold left-aligned with no underline and buttons are rounded
+-- thin-bordered rectangles with a gap between them (like the Home
+-- screen sheet); the primary (Enter) button is black.
 --===========================================================================
 local Widget = require("ui/widget/widget")
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 local S_ = function(n) return Screen:scaleBySize(n) end
--- Medidas de las hojas: ui/screen.lua (SHEET), la única fuente
+-- Sheet metrics: ui/screen.lua (SHEET), single source of truth
 local AireScreen = package.loaded.aire_screen
 local SHEET_PAD = AireScreen.SHEET.PAD
 local SHEET_BTN_H = AireScreen.SHEET.BTN_H
@@ -44,19 +44,19 @@ local SHEET_BTN_RADIUS = AireScreen.SHEET.BTN_RADIUS
 local SHEET_BTN_GAP = AireScreen.SHEET.BTN_GAP
 local SHEET_BTN_FONT = AireScreen.SHEET.BTN_FONT
 
--- Ancho exterior de cualquier hoja y ancho útil dentro de ella
+-- Outer width of any sheet and usable width inside it
 local sheetWidth, sheetInnerWidth = AireScreen.sheetWidth, AireScreen.sheetInnerWidth
--- (para parches de la comunidad que los leían de aquí; Aire usa ui/screen.lua)
+-- (for community patches that read them from here; Aire uses ui/screen.lua)
 ButtonDialog.aire_sheetWidth = sheetWidth
 ButtonDialog.aire_sheetInnerWidth = sheetInnerWidth
 
--- > 0 mientras se monta una hoja: las tablas de botones que se creen entonces
--- toman el estilo de hoja
+-- > 0 while building a sheet: button tables created then
+-- take the sheet style
 local sheet_depth = 0
--- true mientras se monta una ventana que no es una hoja (p. ej. el diccionario):
--- botones con el estilo de hoja, pero sin ensanchar la tabla al ancho de hoja
+-- true while building a non-sheet window (e.g. dictionary):
+-- sheet-styled buttons, without widening the table to sheet width
 local keep_table_width = false
--- Fondo del botón principal (objeto propio para reconocerlo después)
+-- Primary button background (dedicated object to recognize it later)
 local PRIMARY_BG = Blitbuffer.Color8(0)
 local in_sheet_table = false
 
@@ -69,7 +69,7 @@ local function withSheetStyle(fn, ...)
     return unpack(res)
 end
 
--- Botones con el estilo de hoja en una ventana con su propio ancho
+-- Sheet-styled buttons in a window with its own width
 local function withSheetButtons(fn, ...)
     local prev = keep_table_width
     keep_table_width = true
@@ -80,8 +80,8 @@ local function withSheetButtons(fn, ...)
     return unpack(res)
 end
 
--- Hueco entre filas de botones; con line = true lleva una línea fina gris en
--- medio (separador de grupo)
+-- Gap between button rows; with line = true adds a thin gray line in
+-- the middle (group separator)
 local SheetGap = Widget:extend{ width = 0, height = 0, line = false }
 function SheetGap:getSize() return Geom:new{ w = self.width, h = self.height } end
 function SheetGap:paintTo(bb, x, y)
@@ -101,23 +101,23 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
         if not keep_table_width and self.width and self.width < inner and self.width >= inner - 3 * Size.padding.default then
             self.width = inner
         end
-        -- (diccionario: tabla algo más estrecha para igualar el margen lateral al de abajo)
+        -- (dictionary: slightly narrower table to match side margin to bottom margin)
         local shrink = keep_table_width and rawget(ButtonTable, "_aire_shrink")
         if shrink and self.width then self.width = self.width - shrink end
-        -- Casuística de botones en hojas:
-        --   · aceptar / principal -> negro
-        --   · resto (opciones, acciones, cancelar) -> blanco
+        -- Sheet button rules:
+        --   · accept / primary -> black
+        --   · rest (options, actions, cancel) -> white
         local function isPrimaryBtn(b)
             if type(b) ~= "table" then return false end
             return b.is_enter_default or b.id == "ok" or b.id == "apply" or b.id == "save"
         end
         local orig_buttons = self.buttons
         local styled = {}
-        -- Sin el botón "Cerrar": las hojas se cierran tocando fuera o con Atrás
-        -- ("Cancelar", junto a otra acción, se queda). El de id "close" se
-        -- deja: InputDialog y KeyboardLayoutDialog lo pulsan por dentro al tocar
-        -- fuera o con Atrás (onCloseDialog), salvo donde se pide quitarlo
-        -- (diccionario: _aire_drop_close, se cierra por su cuenta)
+        -- No "Close" button: sheets close by tapping outside or Back
+        -- ("Cancel", alongside another action, stays). The button with id "close" is
+        -- kept: InputDialog and KeyboardLayoutDialog trigger it internally on tap
+        -- outside or Back (onCloseDialog), unless removal is requested
+        -- (dictionary: _aire_drop_close, closes on its own)
         local CLOSE_TEXT = _("Close")
         local drop_close_id = rawget(ButtonTable, "_aire_drop_close")
         local function isCloseBtn(b)
@@ -129,14 +129,14 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
             for _j, b in ipairs(row) do
                 if not isCloseBtn(b) then table.insert(new_row, b) end
             end
-            -- una fila que solo tenía "Cerrar" desaparece
+            -- a row that only had "Close" disappears
             if #new_row > 0 or #row == 0 then table.insert(styled, new_row) end
         end
         local filtered = styled
         styled = {}
-        -- Ventanas de "Cancelar | Acción" que no marcan cuál es la principal
-        -- (renombrar, buscar en colecciones, guardar un catálogo…) y las de un
-        -- solo botón (temporizador): la acción va en negro como en las demás
+        -- "Cancel | Action" dialogs that do not mark the primary button
+        -- (rename, search collections, save a catalog…) and single-button
+        -- ones (timer): action goes in black like the rest
         local auto_primary
         do
             local cancel_text, has_primary, has_cancel, actions, only = _("Cancel"), false, false, 0, nil
@@ -155,8 +155,8 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
                     and (has_cancel or had_close) then
                 auto_primary = only
             end
-            -- Formularios (con teclado): "Cancelar … Aplicar" en la última fila; la
-            -- última es la que los envía (Wallabag, Buscar metadatos de Calibre)
+            -- Forms (with keyboard): "Cancel … Apply" on the last row; the
+            -- last button submits them (Wallabag, Calibre metadata search)
             local last_row = filtered[#filtered]
             if not has_primary and not auto_primary and last_row and #last_row > 1
                     and type(self.show_parent) == "table" and type(self.show_parent.getInputText) == "function" then
@@ -189,13 +189,13 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
         local ok, err = pcall(orig_bt_init, self, ...)
         in_sheet_table = false
         self.buttons = orig_buttons
-        self.sep_width = Size.line.medium -- para las líneas que se añaden al desplazar
+        self.sep_width = Size.line.medium -- for lines added on scroll
         if not ok then error(err, 0) end
-        -- Líneas entre filas -> huecos (o línea fina si separan grupos);
-        -- líneas entre columnas -> en blanco
+        -- Lines between rows -> gaps (or thin line if separating groups);
+        -- lines between columns -> white
         local ok2, err2 = pcall(function()
             local c = self.container
-            local uniform = keep_table_width -- (diccionario) mismo hueco entre filas que entre columnas
+            local uniform = keep_table_width -- (dictionary) same gap between rows as between columns
             for i = 1, #c do
                 local w = c[i]
                 if uniform and i > 1 and i < #c and isA(w, VerticalSpan) then
@@ -214,8 +214,8 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
         if not ok2 then logger.warn("Aire/UI: estilo de hoja en botones:", err2) end
     end, TAG)
 
-    -- Botón principal: negro; desactivado, como los demás desactivados (blanco
-    -- con el texto gris)
+    -- Primary button: black; disabled, like other disabled buttons (white
+    -- with gray text)
     local function stylePrimary(btn)
         btn.frame.color = Blitbuffer.COLOR_BLACK
         btn.frame.background = btn.enabled and PRIMARY_BG or Blitbuffer.COLOR_WHITE
@@ -234,9 +234,9 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
             end
             self._aire_primary = rawequal(self.background, PRIMARY_BG)
             self._aire_sheet_btn = true
-            -- Todos los botones de hoja con la misma letra (BTN_FONT, sin
-            -- negrita, como los de Aire). KOReader encogía la de cada botón que
-            -- no cabía: aquí no se encoge (abajo, si no cabe, va en dos líneas)
+            -- All sheet buttons use the same font (BTN_FONT, regular,
+            -- like Aire's). KOReader shrank any button that did not
+            -- fit: here it does not shrink (below, if it does not fit, it wraps to two lines)
             if self.text and not self.menu_style then
                 self.text_font_face = "cfont"
                 self.text_font_size = SHEET_BTN_FONT
@@ -248,7 +248,7 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
         orig_btn_init(self, ...)
         if sheet_text and self.label_widget and self.label_container
                 and self.label_widget.isTruncated and self.label_widget:isTruncated() then
-            -- No cabe en una línea: dos líneas con la misma letra
+            -- Does not fit on one line: two lines with the same font
             local ok_l, err_l = pcall(function()
                 local TBW = require("ui/widget/textboxwidget")
                 local d = self.label_container.dimen
@@ -256,7 +256,7 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
                     text = self.label_widget.text, lang = self.lang, width = self.label_widget.max_width or d.w,
                     height = d.h, height_adjust = true, height_overflow_show_ellipsis = true,
                     alignment = self.align == "left" and "left" or "center", line_height = 0,
-                    -- (el color va al crearlo: un TextBoxWidget no lo cambia después)
+                    -- (color is set on creation: TextBoxWidget does not change it later)
                     fgcolor = self._aire_primary
                         and (self.enabled and Blitbuffer.COLOR_WHITE or Blitbuffer.COLOR_DARK_GRAY)
                         or self.label_widget.fgcolor,
@@ -271,9 +271,9 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
         end
         if self._aire_primary and self.frame then stylePrimary(self) end
     end, TAG)
-    -- Resaltado al tocar: KOReader invierte el rectángulo entero (esquinas
-    -- cuadradas negras fuera del borde redondeado). En los botones de las hojas
-    -- se invierten el fondo y el texto, respetando las esquinas.
+    -- Tap highlight: KOReader inverts the whole rectangle (square
+    -- black corners outside the rounded border). On sheet buttons
+    -- background and text are inverted, respecting the corners.
     safeWrap(Button, "_doFeedbackHighlight", function(orig_do_hl, self, ...)
         if not (self._aire_sheet_btn and self.text and self[1] and self.label_widget) then
             return orig_do_hl(self, ...)
@@ -305,7 +305,7 @@ if AS_SHEETS and not ButtonTable._aire_sheet_style_patched then
         end
     end, TAG)
 
-    -- Que el texto del botón negro siga en blanco al activarlo/desactivarlo
+    -- Keep black button text white when enabling/disabling
     for _i, name in ipairs({ "enable", "disable" }) do
         local orig = Button[name]
         Button[name] = function(btn, ...)
@@ -330,6 +330,6 @@ return {
     sheetInnerWidth = sheetInnerWidth,
     withSheetStyle = withSheetStyle,
     withSheetButtons = withSheetButtons,
-    -- Contador vivo: se lee con una función (un valor copiado se quedaría en 0)
+    -- Live counter: read via a function (a copied value would stay at 0)
     sheetDepth = function() return sheet_depth end,
 }

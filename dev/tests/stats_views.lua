@@ -1,13 +1,13 @@
 --[[
     aire.koplugin/dev/tests/stats_views.lua
-    Tests de Estadísticas, Calendario y Resumen mensual/anual con demo_stats.
+    Tests for Stats, Calendar, and monthly/annual Recap with demo_stats.
 --]]
 
 local UIManager = require("ui/uimanager")
 
 local function topWidget() return UIManager._window_stack[#UIManager._window_stack].widget end
 
--- Cambia de vista con el botón de la cabecera (Días ▾ / Libros ▾)
+-- Switches view with the header button (Days ▾ / Books ▾)
 local function switchView(T, root)
     local seen, button = {}, nil
     local function find(w, depth)
@@ -38,7 +38,7 @@ return {
             local stat = aire.ui and aire.ui.statistics
             if not stat then T.skip("Plugin Statistics no disponible") end
             T.config.demo_stats = false
-            local newAction = package.loaded.aire_screen.newAction -- como otro toque
+            local newAction = package.loaded.aire_screen.newAction -- like another tap
             local base, days_cell = T.windowCount(), nil
             local function grid()
                 local found
@@ -50,8 +50,8 @@ return {
                 walk(aire.ui[1], 0)
                 return found
             end
-            -- root(): el dock, si lo hay, es lo segundo que se pinta
-            -- (en el calendario de KOReader, sin dock, ahí va su pie)
+            -- root(): the dock, if present, is the second thing painted
+            -- (in KOReader's calendar, without dock, its footer goes there)
             local function hasDock(w)
                 if w.weeks then return w._aire_dock ~= nil end
                 return w[1][1][2] ~= nil
@@ -77,7 +77,7 @@ return {
                     T.eq(cv.inner_padding, days_cell.gap, "mismo hueco")
                 end },
                 { name = "same_place", no_shot = true, fn = function()
-                    -- (ya pintadas las dos: la primera semana, a la misma altura)
+                    -- (both already painted: first week at the same height)
                     local cv = topWidget()
                     T.eq(cv.weeks[1].calday_widgets[7].dimen.y, days_cell.dimen.y, "misma altura")
                     cv:prevMonth()
@@ -86,7 +86,7 @@ return {
                     T.eq(T.windowCount(), base)
                     T.eq(month(), m)
                     switchView(T, aire.ui[1])
-                    topWidget():onClose() -- vuelve a Estadísticas, no a Días
+                    topWidget():onClose() -- returns to Stats, not Days
                     T.eq(T.windowCount(), base)
                     T.eq(aire.view, "stats")
                 end },
@@ -133,7 +133,7 @@ return {
                     newAction()
                     stat:onShowTimeRange()
                     T.ok(hasDock(topWidget()), "desde una página, con dock")
-                    topWidget().pages[1][1]:onAireTap() -- una lista, desde esa página
+                    topWidget().pages[1][1]:onAireTap() -- a list, from that page
                     T.ok(topWidget()._aire_from_menu == false, "lo que se abre desde ahí, con dock")
                     while T.windowCount() > base do UIManager:close(topWidget()) end
                     newAction()
@@ -277,7 +277,7 @@ return {
                     T.eq(aire._recap.page, 2)
                 end },
                 { name = "limites", no_shot = true, fn = function()
-                    -- La vista limita la página al pintar, sin cambiar el estado guardado.
+                    -- The view clamps the page on paint without changing saved state.
                     aire:showRecapView("year", { mode = "year", page = -2 })
                     T.eq(swipe("east"), false, "No retrocede antes de la primera")
                     T.ok(swipe("west"))

@@ -1,21 +1,21 @@
 --[[
     aire.koplugin/views/grid/library.lua
-    Caché de sesión de la lista de libros y metadatos de Librería.
+    Session cache for Library book list and metadata.
 
-    Evita repetir scanBooks (recursivo) + loadMetadataUnder (SQLite) al volver
-    de cada libro o al cambiar de pestaña. El progreso y estado de lectura
-    vienen aparte de BookList.getBookInfo en makeBook(), así que siempre están
-    al día aunque la lista venga de caché.
+    Avoids repeating scanBooks (recursive) + loadMetadataUnder (SQLite) after
+    every book or tab switch. Reading progress and status come
+    separately from BookList.getBookInfo in makeBook(), so they are always
+    up to date even when the list is cached.
 
-    Se invalida automáticamente cuando:
-      - cambia la carpeta raíz (home_dir),
-      - cambia el mtime de la carpeta raíz,
-      - caduca el TTL (5 min, cubre cambios en subcarpetas por SSH/Calibre),
-      - se llama a Library.invalidate() (onResume, onNotCharging / USB,
-        onBookMetadataChanged, borrar / renombrar / pegar en FileManager,
-        reloadGridView("library"), fin del análisis de CoverBrowser).
+    Automatically invalidated when:
+      - root folder (home_dir) changes,
+      - root folder mtime changes,
+      - TTL expires (5 min, covers subfolder changes via SSH/Calibre),
+      - Library.invalidate() is called (onResume, onNotCharging / USB,
+        onBookMetadataChanged, delete / rename / paste in FileManager,
+        reloadGridView("library"), CoverBrowser scan finish).
 
-    Uso:
+    Usage:
       local Library = dofile(GRID_DIR .. "/library.lua")({
           scanBooks = Books.scanBooks,
           loadMetadataUnder = Books.loadMetadataUnder,

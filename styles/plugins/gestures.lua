@@ -1,11 +1,11 @@
 --[[
     aire.koplugin/styles/plugins/gestures.lua
-    Resumen de gestos (plugin Gestures), opción B:
-      - Arriba, la pantalla dibujada con lo que hace tocar cada esquina.
-      - Debajo, el resto de gestos por secciones (cabecera gris + filas
-        gesto / acción). Los de varias acciones se tocan para ver el detalle.
-    Mismos datos que KOReader: se deja que su función monte la lista y se
-    muestra con las piezas de ui/pages.lua. Si falla, la de KOReader.
+    Gestures overview (Gestures plugin), option B:
+      - At the top, a screen diagram showing what tapping each corner does.
+      - Below, the rest of the gestures by section (gray header +
+        gesture / action rows). Multi-action ones can be tapped for details.
+    Same data as KOReader: let its function build the list and display
+    it with ui/pages.lua pieces. If it fails, fall back to KOReader's.
 --]]
 
 local Dispatcher = require("dispatcher")
@@ -25,7 +25,7 @@ local logger = require("logger")
 local _ = require("gettext")
 local T = require("ffi/util").template
 
--- Pantallas comunes (ui/pages.lua, cargado una vez en main.lua)
+-- Shared screens (ui/pages.lua, loaded once in main.lua)
 local function getP() return package.loaded.aire_pages end
 
 local CORNERS = {
@@ -39,7 +39,7 @@ local function buildPage(gestures, o)
     local P = getP()
     local S = P.S
     local nothing = Dispatcher:menuTextFunc({})
-    -- Subtítulo: cuántos gestos tienen una acción
+    -- Subtitle: how many gestures have an action
     local n_set = 0
     for _id, g in pairs(gestures.gestures or {}) do
         local txt = Dispatcher:menuTextFunc(g)
@@ -51,7 +51,7 @@ local function buildPage(gestures, o)
         subtitle = T(_("Gestures set: %1"), n_set),
         build = function(_pg, w, h)
             local widgets = {}
-            -- Dibujo de la pantalla con las 4 esquinas
+            -- Screen diagram with the 4 corners
             local map_h = math.floor(w * 0.62)
             local in_w = w - 2 * Size.border.thin
             local in_h = map_h - 2 * Size.border.thin
@@ -76,14 +76,14 @@ local function buildPage(gestures, o)
                 width = w, height = map_h, bordersize = Size.border.thin, color = P.GRAY_BORDER,
                 background = P.WHITE, radius = S(14), padding = 0, og,
             })
-            -- Resto: secciones (cabecera gris) y filas
+            -- Rest: sections (gray header) and rows
             local skip_section = false
             for _i, e in ipairs(o.kv_pairs or {}) do
                 if type(e) == "table" then
                     local is_header = (e[2] == " " or e[2] == "") and not e.callback
                     if is_header then
-                        -- La sección de toques en esquina ya está en el dibujo
-                        -- (por el título: las pulsaciones largas usan los mismos nombres)
+                        -- Corner taps section is already in the diagram
+                        -- (by title: long presses use the same names)
                         skip_section = e[1] == _("Tap corner")
                         if not skip_section then
                             local span, label = VerticalSpan:new{ width = S(10) }, P.label(e[1], w)
@@ -101,9 +101,9 @@ local function buildPage(gestures, o)
     }
 end
 
--- KOReader monta el resumen como un KeyValuePage con uno de estos títulos: se
--- devuelve la pantalla de Aire en su lugar. (No se engancha al plugin Gestures
--- porque su parche de plugin no llegaba a aplicarse en el dispositivo.)
+-- KOReader builds the overview as a KeyValuePage with one of these titles:
+-- return Aire's screen instead. (Does not hook the Gestures plugin
+-- because its plugin patch never ran on device.)
 if not KeyValuePage._aire_gesture_overview then
     KeyValuePage._aire_gesture_overview = true
     local _ = require("gettext")

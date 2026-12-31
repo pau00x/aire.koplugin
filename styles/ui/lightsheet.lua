@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/styles/ui/lightsheet.lua
-    Hoja propia de Iluminación (diseño 1B): escalones de brillo y calidez (el icono del sol enciende y apaga); sustituye Device.showLightDialog.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua
-    y lo que exportan las sheet_*.lua).
+    Custom Frontlight sheet (design 1B): brightness and warmth steps (sun icon toggles on and off); replaces Device.showLightDialog.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua
+    and what sheet_*.lua export).
 --]]
 
 local B = ...
@@ -32,10 +32,10 @@ local BLACK = Blitbuffer.COLOR_BLACK
 if not uiOpt("sheets") then return end
 
 -------------------------------------------------------------------------
--- Iluminación (diseño 1B): escalones de brillo y de calidez,
--- − Brillo / + Brillo y Listo
+-- Frontlight (design 1B): brightness and warmth steps,
+-- − Brightness / + Brightness and Done
 -------------------------------------------------------------------------
--- Hoja común (ui/sheet.lua): marco, tocar fuera / Atrás y refresco
+-- Shared sheet (ui/sheet.lua): frame, tap outside / Back, and refresh
 local Sheet = package.loaded.aire_sheet.Sheet
 local LightSheet = Sheet:extend{ full_refresh = true }
 
@@ -83,7 +83,7 @@ function LightSheet:build()
     local cur = on and p:frontlightIntensity() or min
 
     local content = VerticalGroup:new{ align = "left" }
-    -- Título (sin interruptor: el icono del sol apaga y vuelve a encender)
+    -- Title (no toggle: sun icon turns off and back on)
     table.insert(content, TextWidget:new{ text = _("Frontlight"), face = face_t, fgcolor = BLACK,
         max_width = inner, padding = 0 })
     table.insert(content, VerticalSpan:new{ width = S_(10) })
@@ -98,7 +98,7 @@ function LightSheet:build()
                 IconWidget:new{ icon = icon, width = S_(22), height = S_(22), alpha = true } } }
         local val = CenterContainer:new{ dimen = Geom:new{ w = val_w, h = icon_d },
             TextWidget:new{ text = value_text, face = face, fgcolor = BLACK, padding = 0 } }
-        -- Tocar el icono: la barra a 0
+        -- Tap icon: set bar to 0
         return HorizontalGroup:new{ align = "center",
             Tap:new{ callback = function() on_icon() end, ic }, HorizontalSpan:new{ width = gap },
             Tap:new{ callback = function(ges)
@@ -110,11 +110,11 @@ function LightSheet:build()
     table.insert(content, stepRow("aire.widget.sun", steps, on and math.floor((cur - min) / stride + 0.5) or 0,
         tostring(cur), function(i)
             local target = min + i * stride
-            -- tocar el último escalón encendido lo apaga (baja uno)
+            -- tapping the last lit step turns it off (drops by one)
             if on and target == cur then target = target - stride end
             self:setBrightness(target)
         end, function()
-            -- Icono: a 0 y, si se vuelve a tocar, al valor de antes
+            -- Icon: to 0 and, if tapped again, back to previous value
             if on and cur > min then
                 self._prev_fl = cur
                 self:setBrightness(min)
@@ -123,7 +123,7 @@ function LightSheet:build()
                 self._prev_fl = nil
                 self:setBrightness(v)
             else
-                -- apagada al abrir la hoja: encender con el último brillo que recuerde KOReader
+                -- off when opening the sheet: turn on with last brightness KOReader remembers
                 p:toggleFrontlight()
                 if p.updateResumeFrontlightState then p:updateResumeFrontlightState() end
                 self:refresh()
@@ -153,8 +153,8 @@ function LightSheet:build()
     end
     table.insert(content, VerticalSpan:new{ width = S_(16) })
 
-    -- Botones como la hoja
-    -- Botones comunes de las hojas (ui/sheet.lua)
+    -- Buttons matching the sheet
+    -- Shared sheet buttons (ui/sheet.lua)
     table.insert(content, package.loaded.aire_sheet.buttons({
         { text = _("− Brightness"), callback = function() self:setBrightness((on and cur or min) - stride) end },
         { text = _("+ Brightness"), callback = function() self:setBrightness((on and cur or min) + stride) end },

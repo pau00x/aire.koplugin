@@ -1,20 +1,20 @@
 --[[
     aire.koplugin/dev/test_runner.lua
-    Ejecutor de tests automáticos on-device con aislamiento de datos reales.
-    Solo existe en dev/ (no se publica ni se carga en producción).
+    Automated on-device test runner with real-data isolation.
+    Only exists in dev/ (not published or loaded in production).
 
-    Cada test es { name, desc, run = function(T) ... end }. run puede:
-      · hacer las comprobaciones directamente (test síncrono), o
-      · devolver una lista de pasos { { name, wait, fn, no_shot }, ... } que se
-        ejecutan en serie dejando pintar a KOReader entre uno y otro.
+    Each test is { name, desc, run = function(T) ... end }. run can:
+      · perform assertions directly (synchronous test), or
+      · return a list of steps { { name, wait, fn, no_shot }, ... } that
+        run in series letting KOReader paint between steps.
 
-    Capturas: si un paso ya hizo su propia captura (T.shot / T.checkModal) o
-    tiene no_shot = true, no se hace la captura automática del final del paso
-    (sería la pantalla de debajo, repetida).
+    Screenshots: if a step already took its own screenshot (T.shot / T.checkModal) or
+    has no_shot = true, no automatic end-of-step screenshot is taken
+    (it would duplicate the screen underneath).
 
-    Errores silenciados: Aire envuelve mucho en pcall y solo deja un
-    logger.warn("Aire…: error …"). Durante cada test esos avisos se recogen y,
-    si aparece alguno, el test FALLA aunque sus comprobaciones pasen.
+    Silenced errors: Aire wraps a lot in pcall and only logs
+    logger.warn("Aire…: error …"). During each test those warnings are collected and,
+    if any appear, the test FAILS even if its assertions pass.
 --]]
 
 local DataStorage = require("datastorage")
@@ -42,8 +42,8 @@ local SUITES = {
     "screens",
 }
 
--- (AIRE_TMP: en el PC, una carpeta por biblioteca para probar varias a la vez)
--- Ruta real: en el Kindle /tmp es un enlace y KOReader muestra adonde lleva
+-- (AIRE_TMP: on PC, one folder per library to test several in parallel)
+-- Real path: on Kindle /tmp is a symlink and KOReader shows where it points
 local TMP_DIR = os.getenv("AIRE_TMP") or "/tmp"
 local TMP_BOOK_DIR = (require("ffi/util").realpath(TMP_DIR) or TMP_DIR) .. "/aire_test_books"
 
@@ -62,7 +62,7 @@ local function rmrf(path)
     end
 end
 
--- Grupos de la hoja de pruebas. "screens" no está: son recorridos solo para el PC
+-- Test sheet groups. "screens" is omitted: those are PC-only runs
 local GROUPS = {
     { title = "Inicio y widgets", "widgets" },
     { title = "Librería y colecciones", "grid_views", "pilot" },
@@ -80,7 +80,7 @@ for _i, g in ipairs(GROUPS) do
 end
 
 local running = false
--- Una captura por paso, solo en el PC
+-- One screenshot per step, PC only
 local capture_shots = os.getenv("AIRE_TMP") ~= nil
 local shot_seq = 0
 local shot_dir = nil
@@ -97,7 +97,7 @@ local function safeName(s)
 end
 
 ---------------------------------------------------------------------------
--- Utilidades de copia y sandbox
+-- Copy and sandbox utilities
 ---------------------------------------------------------------------------
 local function deepCopy(t, seen)
     if type(t) ~= "table" then return t end
@@ -131,7 +131,7 @@ local function cleanupTestStats()
     end)
 end
 
--- ¿Es un aviso de Aire que indica un error tragado por un pcall?
+-- Is this an Aire warning indicating an error swallowed by pcall?
 local function isAireError(args, n)
     local first = args[1]
     if type(first) ~= "string" or not first:match("^Aire") or first:match("^Aire/Test") then
@@ -144,14 +144,14 @@ local function isAireError(args, n)
     return false
 end
 
--- Estado compartido entre el sandbox y T de un test concreto
+-- Shared state between sandbox and T for a specific test
 local function newContext()
     return {
-        cleanups = {},      -- funciones a ejecutar al terminar (LIFO)
-        temp_files = {},    -- EPUBs temporales (para limpiar la caché de CoverBrowser)
-        aire_errors = {},   -- avisos "Aire…: error …" capturados
-        allowed = {},       -- patrones de avisos permitidos en este test
-        step_shot = false,  -- el paso actual ya hizo su captura
+        cleanups = {},      -- cleanup functions to run at the end (LIFO)
+        temp_files = {},    -- temporary EPUBs (to clear from CoverBrowser cache)
+        aire_errors = {},   -- captured "Aire…: error …" warnings
+        allowed = {},       -- warning patterns allowed in this test
+        step_shot = false,  -- current step already took its screenshot
     }
 end
 
@@ -170,8 +170,8 @@ local function createSandbox(aire, config, ctx)
     local snap_windows = {}
     for _i, w in ipairs(UIManager._window_stack) do snap_windows[w.widget] = true end
 
-    -- Los ajustes de KOReader cambian solo en memoria y se restauran al acabar
-    -- (copia superficial: basta con devolver cada clave a su valor)
+    -- KOReader settings change only in memory and are restored at the end
+    -- (shallow copy: restoring each key to its value is enough)
     local snap_settings = {}
     for k, v in pairs(G_reader_settings.data) do snap_settings[k] = v end
     local orig_flush = G_reader_settings.flush
@@ -192,7 +192,7 @@ local function createSandbox(aire, config, ctx)
 
     local orig_warn, orig_err = logger.warn, logger.err
 
-    -- Bloquear escrituras a disco durante el test
+    -- Block disk writes during the test
     G_reader_settings.flush = function() end
     ReadHistory._flush = function() end
     ReadHistory.updateLastBookTime = function() end
@@ -200,7 +200,7 @@ local function createSandbox(aire, config, ctx)
     ReadCollection.updateLastBookTime = function() end
     if ok_bl and BookList and orig_bl_set then
         BookList.setBookInfoCacheProperty = function() end
-        ctx.setBookInfoCacheProperty = orig_bl_set -- para los tests que la comprueban
+        ctx.setBookInfoCacheProperty = orig_bl_set -- for tests that check it
     end
     if stats_cls then
         stats_cls.onReaderReady = function() end
@@ -208,7 +208,7 @@ local function createSandbox(aire, config, ctx)
         stats_cls.onCloseDocument = function() end
     end
 
-    -- Recoger los errores que Aire solo deja en el log
+    -- Collect errors that Aire only writes to the log
     local function capture(orig)
         return function(...)
             local args, n = { ... }, select("#", ...)
@@ -231,13 +231,13 @@ local function createSandbox(aire, config, ctx)
         if cleaned then return end
         cleaned = true
 
-        -- Limpiezas registradas por el propio test (LIFO)
+        -- Cleanups registered by the test itself (LIFO)
         for i = #ctx.cleanups, 1, -1 do
             local ok, err = pcall(ctx.cleanups[i])
             if not ok then orig_warn("Aire/Test: error en limpieza del test:", err) end
         end
 
-        -- Si algún test de lector dejó ReaderUI abierto, cerrarlo primero
+        -- If a reader test left ReaderUI open, close it first
         pcall(function()
             local ReaderUI = require("apps/reader/readerui")
             if ReaderUI.instance then
@@ -246,8 +246,8 @@ local function createSandbox(aire, config, ctx)
         end)
 
         pcall(function()
-            -- Cerrar cualquier ventana abierta durante el test
-            -- (por identidad: un aviso temporal que ya estaba puede cerrarse solo)
+            -- Close any window opened during the test
+            -- (by identity: an existing transient notice may close itself)
             local extra = {}
             for _i, w in ipairs(UIManager._window_stack) do
                 if not snap_windows[w.widget] then table.insert(extra, 1, w.widget) end
@@ -255,7 +255,7 @@ local function createSandbox(aire, config, ctx)
             for _i, widget in ipairs(extra) do UIManager:close(widget) end
         end)
 
-        -- Borrar libros y .sdr temporales de /tmp y su rastro en la caché de CoverBrowser
+        -- Delete temporary books and .sdr from /tmp and their trace in CoverBrowser cache
         if #ctx.temp_files > 0 then
             pcall(function()
                 local BIM = require("bookinfomanager")
@@ -264,7 +264,7 @@ local function createSandbox(aire, config, ctx)
         end
         pcall(rmrf, TMP_BOOK_DIR)
 
-        -- Restaurar métodos originales
+        -- Restore original methods
         restoreTableInPlace(G_reader_settings.data, snap_settings)
         G_reader_settings.flush = orig_flush
         ReadHistory._flush = orig_rh_flush
@@ -281,13 +281,13 @@ local function createSandbox(aire, config, ctx)
         end
         cleanupTestStats()
 
-        -- Restaurar datos en memoria
+        -- Restore in-memory data
         restoreTableInPlace(config, snap_config)
         ReadHistory.hist = snap_hist
         ReadCollection.coll = snap_coll
         ReadCollection.coll_settings = snap_coll_settings
 
-        -- Restaurar estado de Aire (o reabrir FileManager si ReaderUI lo cerró)
+        -- Restore Aire state (or reopen FileManager if ReaderUI closed it)
         pcall(function()
             local FM = require("apps/filemanager/filemanager")
             if not FM.instance then
@@ -311,7 +311,7 @@ local function createSandbox(aire, config, ctx)
             UIManager:setDirty(cur_aire.ui, "ui")
         end)
 
-        -- Dejar de capturar avisos (lo de la restauración también cuenta)
+        -- Stop capturing warnings (restoration counts too)
         logger.warn, logger.err = orig_warn, orig_err
     end
 
@@ -319,7 +319,7 @@ local function createSandbox(aire, config, ctx)
 end
 
 ---------------------------------------------------------------------------
--- Aserciones y helpers para los tests
+-- Assertions and helpers for tests
 ---------------------------------------------------------------------------
 local SKIP = {}
 
@@ -346,25 +346,25 @@ local function makeT(aire, config, plugin_dir, ctx, test)
         end
     end
 
-    -- Marca el test como SALTADO (no aplica en este dispositivo / configuración)
+    -- Mark test as SKIPPED (does not apply to this device / setup)
     function T.skip(reason)
         error(setmetatable({ reason = reason or "no aplica" }, SKIP), 0)
     end
 
-    -- Registrar una limpieza que se ejecuta siempre al terminar el test,
-    -- también si falla a medias (restaurar funciones parcheadas, etc.)
+    -- Register a cleanup that always runs when the test ends,
+    -- even if it fails halfway (restore patched functions, etc.)
     function T.cleanup(fn)
         table.insert(ctx.cleanups, fn)
     end
 
-    -- Permitir avisos "Aire…: error" que el test provoca a propósito
+    -- Allow "Aire…: error" warnings triggered intentionally by the test
     function T.allowError(pattern)
         table.insert(ctx.allowed, pattern)
     end
 
-    -- Sustituir t[key] durante el test y restaurarlo al final.
-    -- Si el valor original no estaba en la propia tabla (venía de la clase),
-    -- se vuelve a dejar a nil para no fijar una copia en la instancia.
+    -- Replace t[key] during the test and restore it at the end.
+    -- If the original value was not on the table itself (came from the class),
+    -- reset it to nil so we do not pin a copy on the instance.
     function T.patch(t, key, value)
         local had_own = rawget(t, key) ~= nil
         local orig = rawget(t, key)
@@ -418,10 +418,10 @@ local function makeT(aire, config, plugin_dir, ctx, test)
         return list
     end
 
-    -- Captura de pantalla con nombre "<nº>_<suite>_<etiqueta>.png"
+    -- Screenshot named "<num>_<suite>_<label>.png"
     function T.shot(label)
         ctx.step_shot = true
-        -- (pintar siempre: hasta entonces nada sabe en qué sitio está)
+        -- (always paint: until then nothing knows its position)
         pcall(function() UIManager:forceRePaint() end)
         if not capture_shots or not shot_dir then return end
         shot_seq = shot_seq + 1
@@ -434,7 +434,7 @@ local function makeT(aire, config, plugin_dir, ctx, test)
         end
     end
 
-    -- El paso actual no necesita captura automática
+    -- Current step does not need an automatic screenshot
     function T.noShot()
         ctx.step_shot = true
     end
@@ -470,14 +470,14 @@ local function makeT(aire, config, plugin_dir, ctx, test)
     T.aire = aire
     T.config = config
     T.plugin_dir = plugin_dir
-    -- La real (con el enganche de Aire): el sandbox deja una vacía en BookList
+    -- The real one (with Aire's hook): the sandbox puts an empty one on BookList
     T.setBookInfoCacheProperty = ctx.setBookInfoCacheProperty
     T.screen = { w = Screen:getWidth(), h = Screen:getHeight() }
     return T
 end
 
 ---------------------------------------------------------------------------
--- Carga de suites
+-- Suite loading
 ---------------------------------------------------------------------------
 function M.loadSuites(plugin_dir)
     local all_tests = {}
@@ -505,7 +505,7 @@ function M.loadSuites(plugin_dir)
             end
         else
             logger.warn("Aire/Test: no se pudo cargar suite", suite_name, suite)
-            -- Una suite que no carga es un FALLO visible, no una suite vacía
+            -- A suite that fails to load is a visible FAIL, not an empty suite
             local item = {
                 id = suite_name .. "/<carga>",
                 suite = suite_name,
@@ -523,7 +523,7 @@ function M.loadSuites(plugin_dir)
 end
 
 ---------------------------------------------------------------------------
--- Ejecución (soporta tests síncronos y flujos por pasos asíncronos)
+-- Execution (supports synchronous tests and async step flows)
 ---------------------------------------------------------------------------
 local function errHandler(e)
     if getmetatable(e) == SKIP then return e end
@@ -532,7 +532,7 @@ end
 
 local function runOneTest(test, aire, config, plugin_dir, on_done)
     logger.warn("Aire/Test: [RUN]", test.id)
-    -- Como otro toque: que no cuente el menú desde el que se lanzaron
+    -- Like another tap: do not count the menu from which they were launched
     package.loaded.aire_screen.newAction()
     local t0 = time.monotonic()
     local ctx = newContext()
@@ -577,7 +577,7 @@ local function runOneTest(test, aire, config, plugin_dir, on_done)
         return
     end
 
-    -- Si devuelve una lista de pasos { { wait = 0.05, fn = ... }, ... }, se ejecutan en serie
+    -- If it returns a list of steps { { wait = 0.05, fn = ... }, ... }, run them in series
     if type(res_or_err) == "table" and #res_or_err > 0 then
         local steps = res_or_err
         local idx = 1
@@ -648,8 +648,8 @@ function M.runList(title, tests, aire, config, plugin_dir, on_all_done)
         end
         local t = tests[idx]
         idx = idx + 1
-        -- Al cerrar el lector, KOReader crea otro gestor de archivos y otro Aire:
-        -- cada prueba, con el que esté en uso
+        -- When closing the reader, KOReader creates a new file manager and a new Aire:
+        -- each test uses the active one
         local fm = require("apps/filemanager/filemanager").instance
         aire = fm and fm.aire or aire
         local ok_run, err_run = pcall(runOneTest, t, aire, config, plugin_dir, function(status, err, ms)
@@ -662,7 +662,7 @@ function M.runList(title, tests, aire, config, plugin_dir, on_all_done)
             UIManager:nextTick(nextTest)
         end)
         if not ok_run then
-            -- Fallo del propio runner: no dejar la ejecución colgada
+            -- Runner error: do not leave execution stuck
             logger.warn("Aire/Test: error interno ejecutando", t.id, err_run)
             table.insert(summary_rows, { id = t.id, status = "fail", ms = 0 })
             table.insert(failures, { id = t.id, err = "Error interno del runner: " .. tostring(err_run) })
@@ -674,14 +674,14 @@ function M.runList(title, tests, aire, config, plugin_dir, on_all_done)
 end
 
 ---------------------------------------------------------------------------
--- En el Kindle: hoja para lanzarlas y página con el resultado
+-- On Kindle: sheet to launch them and page with results
 ---------------------------------------------------------------------------
--- Último resultado de cada prueba: { time, tests = { [id] = { status, err } } }
+-- Last result of each test: { time, tests = { [id] = { status, err } } }
 local function resultsFile()
     return require("luasettings"):open(DataStorage:getSettingsDir() .. "/aire_tests.lua")
 end
 
--- Pruebas por grupos: { { title, tests }, … } y todas seguidas
+-- Tests by group: { { title, tests }, … } and all in a row
 local function loadGroups(plugin_dir)
     local _all, by_suite = M.loadSuites(plugin_dir)
     local groups, all = {}, {}
@@ -698,7 +698,7 @@ local function loadGroups(plugin_dir)
     return groups, all
 end
 
--- "57 bien · 2 con fallos · 1 sin pasar"
+-- "57 passed · 2 failed · 1 skipped"
 local function countText(n)
     local parts = { n.ok .. " bien" }
     if n.fail > 0 then table.insert(parts, n.fail .. (n.fail == 1 and " con fallo" or " con fallos")) end
@@ -727,14 +727,14 @@ local function retryText(n)
     return n == 1 and "Repetir la que falla" or string.format("Repetir las %d con fallos", n)
 end
 
--- Motivo en una frase: la primera línea, sin el paso ni el archivo
+-- Reason in one sentence: first line, without step or file
 local function shortReason(err)
     local line = tostring(err or ""):match("^[^\n]*")
     line = line:gsub("^%[step.-%] ", ""):gsub("^%S-%.lua:%d+: ", "")
     return line ~= "" and line or "Sin detalles"
 end
 
--- tests: las que se acaban de pasar; results: { [id] = { status, err } }
+-- tests: those just run; results: { [id] = { status, err } }
 function M.showResults(tests, results, secs, run)
     local AireUI, L, P, Sh = package.loaded.aire_ui, package.loaded.aire_list,
         package.loaded.aire_pages, package.loaded.aire_sheet
@@ -767,7 +767,7 @@ function M.showResults(tests, results, secs, run)
     page = P.Page:new{
         title = "Resultado",
         subtitle = countText(count(tests, results)) .. " · " .. AireUI.duration(secs, true),
-        in_reader = true, -- se abre desde un menú: sin dock
+        in_reader = true, -- opened from a menu: no dock
         build = function(_page, w, h)
             local ws = {}
             cards(ws, "Con fallos", failed, w)
@@ -807,7 +807,7 @@ local function whenText(t)
     return os.date("%d/%m/%Y, ", t) .. clock
 end
 
--- saved: { time, tests } del último resultado (por defecto, el guardado)
+-- saved: { time, tests } of the last result (defaults to saved one)
 function M.showMenu(aire, config, plugin_dir, saved)
     local Sh = package.loaded.aire_sheet
     local groups, all = loadGroups(plugin_dir)

@@ -1,13 +1,13 @@
 --[[
     aire.koplugin/views/power.lua
-    Menú de energía: hoja inferior con las opciones que admite el dispositivo.
-    Se carga desde main.lua como "mixin" (añade métodos a Aire).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Power menu: bottom sheet with options supported by the device.
+    Loaded from main.lua as a mixin (adds methods to Aire).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx)
-    -- Módulos y valores compartidos declarados aquí dentro: así no cuentan
-    -- como upvalues de esta función (LuaJIT admite 60).
+    -- Shared modules and values declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60).
     local Blitbuffer = require("ffi/blitbuffer")
     local CenterContainer = require("ui/widget/container/centercontainer")
     local Device = require("device")
@@ -36,18 +36,18 @@ return function(Aire, ctx)
     local tappable = ctx.tappable
 
     ---------------------------------------------------------------------------
-    -- Menú de energía: hoja inferior (diseño C)
+    -- Power menu: bottom sheet (design C)
     --
-    --   KOReader 2026.07.2                  Actualizar   <- con KOReader y Aire, pregunta cuál
-    --   Aire 0.1.0 (gris)
-    --   [ Aire 0.2.0 disponible     (Actualizar) ]   <- solo si hay versión nueva
-    --   [  Suspender (negro) ]  [  Apagar (borde)  ]     <- grandes
-    --     (Reiniciar)      (KOReader)      (Salir)       <- círculos pequeños
+    --   KOReader 2026.07.2                  Update       <- with KOReader and Aire, asks which
+    --   Aire 0.1.0 (gray)
+    --   [ Aire 0.2.0 available        (Update) ]         <- only if new version exists
+    --   [   Sleep (black)    ]  [ Power off (border) ]   <- large
+    --     (Reboot)         (KOReader)      (Exit)          <- small circles
     --
-    -- Solo salen las opciones que el dispositivo admite. Tocar fuera la cierra.
+    -- Only options supported by the device appear. Tapping outside closes it.
     ---------------------------------------------------------------------------
 
-    -- Icono en blanco (para fondos negros): se pinta sobre blanco y se invierte
+    -- White icon (for black backgrounds): paint on white and invert
     local InvertedIcon = Widget:extend{ icon = nil, size = nil }
     function InvertedIcon:init()
         self.iw = IconWidget:new{ icon = self.icon, width = self.size, height = self.size, alpha = true }
@@ -60,18 +60,18 @@ return function(Aire, ctx)
     end
     function InvertedIcon:free() if self.iw then self.iw:free() end end
 
-    -- Hoja común (ui/sheet.lua): marco, tocar fuera / Atrás y refresco
+    -- Shared sheet (ui/sheet.lua): frame, tap outside / Back, and refresh
     local PowerSheet = package.loaded.aire_sheet.Sheet:extend{
-        entries = nil,   -- { sleep, poweroff, reboot, restart, exit, update, update_aire, start_aire_update, choose_update } -> función
+        entries = nil,   -- { sleep, poweroff, reboot, restart, exit, update, update_aire, start_aire_update, choose_update } -> function
         version = nil,
         aire_version = nil,   -- "Aire 0.1.0"
         aire_installed = nil, -- "0.1.0"
-        aire_latest = nil,    -- versión nueva ya conocida (tarjeta), o nil
+        aire_latest = nil,    -- already known new version (card), or nil
     }
 
     function PowerSheet:init()
         package.loaded.aire_sheet.Sheet.init(self)
-        local st = package.loaded.aire_screen.SHEET -- medidas de hoja (ui/screen.lua)
+        local st = package.loaded.aire_screen.SHEET -- sheet metrics (ui/screen.lua)
         local btn_gap = S(st.BTN_GAP)
         local border = Size.border.thin
         local inner_w = package.loaded.aire_screen.sheetInnerWidth()
@@ -87,16 +87,16 @@ return function(Aire, ctx)
 
         local content = VerticalGroup:new{ align = "left" }
 
-        -- Cabecera: KOReader y debajo, en gris, Aire (versiones) a la izquierda;
-        -- un solo "Actualizar" a la derecha, que pregunta cuál si hay dos
+        -- Header: KOReader and Aire below in gray (versions) on the left;
+        -- single "Update" on the right, asking which if both exist
         local on_update = E.update
         if E.update and E.update_aire and E.choose_update then
             on_update = function() E.choose_update(E.update) end
         elseif E.update_aire then
             on_update = E.update_aire
         end
-        -- Cabecera común de las hojas (ui/sheet.lua): KOReader y, debajo, Aire;
-        -- el hueco lo pone la fila (a la derecha va "Actualizar")
+        -- Shared sheet header (ui/sheet.lua): KOReader and Aire below;
+        -- gap is added by the row ("Update" goes on the right)
         local names = package.loaded.aire_sheet.header(self.version or "KOReader",
             self.aire_version and { self.aire_version } or nil,
             inner_w - S(120), { no_gap = true })
@@ -119,7 +119,7 @@ return function(Aire, ctx)
         table.insert(content, head)
         table.insert(content, VerticalSpan:new{ width = S(10) })
 
-        -- Tarjeta solo si ya se sabe que hay una versión nueva de Aire
+        -- Card only if a new Aire version is already known
         local latest = self.aire_latest
         if latest and E.start_aire_update then
             local P = package.loaded.aire_pages
@@ -141,7 +141,7 @@ return function(Aire, ctx)
             table.insert(content, VerticalSpan:new{ width = S(10) })
         end
 
-        -- Botones grandes: Suspender (negro) y Apagar (borde)
+        -- Large buttons: Sleep (black) and Power off (border)
         local big = {}
         if E.sleep then table.insert(big, { icon = "aire.moon", text = C_("aire", "Sleep"), fn = E.sleep, dark = true }) end
         if E.poweroff then table.insert(big, { icon = "aire.power", text = _("Power off"), fn = E.poweroff }) end
@@ -160,7 +160,7 @@ return function(Aire, ctx)
                     bordersize = border,
                     color = BLACK_C,
                     background = filled and BLACK_C or WHITE_C,
-                    radius = S(st.BTN_RADIUS), -- (ui/screen.lua, como los demás botones)
+                    radius = S(st.BTN_RADIUS), -- (ui/screen.lua, like other buttons)
                     padding = 0,
                     width = bw,
                     height = bh,
@@ -180,7 +180,7 @@ return function(Aire, ctx)
             table.insert(content, VerticalSpan:new{ width = S(16) })
         end
 
-        -- Botones pequeños: círculo con icono y etiqueta debajo
+        -- Small buttons: circle with icon and label below
         local small = {}
         if E.reboot then table.insert(small, { icon = "aire.reboot", text = _("Restart"), fn = E.reboot }) end
         if E.restart then table.insert(small, { icon = "aire.restart", text = _("KOReader"), fn = E.restart }) end
@@ -208,7 +208,7 @@ return function(Aire, ctx)
                     VerticalSpan:new{ width = S(5) },
                     TextWidget:new{ text = b.text, face = face(false, 12), fgcolor = BLACK_C, padding = 0 },
                 }
-                -- Toda la columna responde, no solo el círculo
+                -- Whole column responds, not just the circle
                 table.insert(row, tappable(CenterContainer:new{
                     dimen = Geom:new{ w = cw, h = item:getSize().h },
                     item,
@@ -243,8 +243,8 @@ return function(Aire, ctx)
         end
         local ok_v, rev = pcall(function() return require("version"):getCurrentRevision() end)
         rev = ok_v and type(rev) == "string" and rev:gsub("^v", "") or nil
-        -- Aire (views/update_sheet.lua): su línea en la cabecera y, si ya se sabe que
-        -- hay una versión nueva, la tarjeta
+        -- Aire (views/update_sheet.lua): its line in header and, if a new
+        -- version is already known, the card
         local upd = ctx.update
         local aire_version, aire_installed, aire_latest
         if upd then
@@ -264,13 +264,13 @@ return function(Aire, ctx)
         }
         UIManager:show(sheet, "ui")
     end
-    -- Para el botón de encendido del menú superior (styles/ui/init.lua): en el lector
-    -- el FileManager está cerrado y no hay instancia de Aire a la que pedírselo
+    -- For top menu power button (styles/ui/init.lua): in the reader
+    -- FileManager is closed and there is no Aire instance to query
     FileManager.aire_showPowerSheet = showPowerDialog
 
-    -- Para devtools.lua (galería de hojas)
+    -- For devtools.lua (sheet gallery)
     function Aire:showPowerSheet() showPowerDialog() end
 
-    -- Para los demás mixins
+    -- For other mixins
     ctx.showPowerDialog = showPowerDialog
 end

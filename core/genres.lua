@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/core/genres.lua
-    Normalización UTF-8 de géneros y autores para Colecciones automáticas,
-    Estadísticas y Recaps. Sin dependencias externas (usa utf8proc de KOReader
-    cuando está disponible y una tabla de diacríticos latinos como respaldo).
+    UTF-8 normalization of genres and authors for automatic Collections,
+    Stats, and Recaps. No external dependencies (uses KOReader's utf8proc
+    when available and a Latin diacritics table as fallback).
 --]]
 
 local _ = require("gettext")
@@ -13,7 +13,7 @@ local M = {}
 local ok_u8, utf8proc = pcall(require, "ffi/utf8proc")
 if not ok_u8 then utf8proc = nil end
 
--- Mapa de diacríticos y caracteres latinos frecuentes a su base ASCII
+-- Map of common Latin diacritics and characters to their ASCII base
 local DIACRITICS = {
     ["á"] = "a", ["à"] = "a", ["â"] = "a", ["ä"] = "a", ["ã"] = "a", ["å"] = "a", ["ā"] = "a", ["ă"] = "a", ["ą"] = "a",
     ["Á"] = "a", ["À"] = "a", ["Â"] = "a", ["Ä"] = "a", ["Ã"] = "a", ["Å"] = "a", ["Ā"] = "a", ["Ă"] = "a", ["Ą"] = "a",
@@ -38,16 +38,16 @@ local DIACRITICS = {
 }
 
 local function stripDiacritics(s)
-    -- Reemplaza secuencias UTF-8 de 2 bytes presentes en DIACRITICS
+    -- Replaces 2-byte UTF-8 sequences present in DIACRITICS
     return (s:gsub("[\194-\223][\128-\191]", DIACRITICS))
 end
 
---- Normaliza un texto a clave comparable: minúsculas UTF-8, sin tildes,
--- guiones/puntuación ligera colapsados a espacio único.
+--- Normalizes text to a comparable key: UTF-8 lowercase, no accents,
+-- hyphens/light punctuation collapsed to a single space.
 function M.normalize(s)
     if type(s) ~= "string" or s == "" then return "" end
     local out = stripDiacritics(s)
-    -- Quitar punto volado catalán (l·l -> ll) y comillas/apóstrofes tipográficos
+    -- Strip Catalan interpunct (l·l -> ll) and typographic quotes/apostrophes
     out = out:gsub("\194\183", "")
     out = out:gsub("\226\128[\152\153]", " ")
     if utf8proc and utf8proc.lowercase then
@@ -62,8 +62,8 @@ function M.normalize(s)
     return out:match("^%s*(.-)%s*$") or ""
 end
 
---- Clave normalizada para agrupar autores: ignora mayúsculas, tildes,
--- puntos en iniciales ("J. R. R. Tolkien" == "J.R.R. Tolkien") y espacios extra.
+--- Normalized key for grouping authors: ignores case, accents,
+-- dots in initials ("J. R. R. Tolkien" == "J.R.R. Tolkien"), and extra spaces.
 function M.authorKey(name)
     if type(name) ~= "string" or name == "" then return "" end
     local k = M.normalize(name)
@@ -72,12 +72,12 @@ function M.authorKey(name)
     return k:match("^%s*(.-)%s*$") or ""
 end
 
--- Puntuación de calidad visual de una etiqueta: prefiere tildes/UTF-8 reales
--- y capitalización mixta frente a todo minúsculas o todo mayúsculas.
+-- Visual quality score for a label: prefers real accents/UTF-8
+-- and mixed case over all-lowercase or all-uppercase.
 local function labelScore(s)
     if type(s) ~= "string" or s == "" then return 0 end
     local score = 0
-    if s:find("[\194-\244]") then score = score + 4 end -- conserva tildes/ñ/ç
+    if s:find("[\194-\244]") then score = score + 4 end -- keeps accents, "ñ", "ç"
     local has_upper = s:find("[A-Z]") ~= nil
     local has_lower = s:find("[a-z]") ~= nil
     if has_upper and has_lower then
@@ -88,14 +88,14 @@ local function labelScore(s)
     return score
 end
 
---- Devuelve la etiqueta visualmente mejor entre dos variantes de la misma clave.
+--- Returns the visually better label between two variants of the same key.
 function M.betterLabel(cur, cand)
     if not cur or cur == "" then return cand end
     if not cand or cand == "" then return cur end
     return labelScore(cand) > labelScore(cur) and cand or cur
 end
 
--- 26 géneros canónicos: clave interna -> etiqueta traducible (gettext)
+-- 26 canonical genres: internal key -> translatable label (gettext)
 local CANONICAL_LABELS = {
     fantasy       = function() return C_("aire", "Fantasy") end,
     scifi         = function() return C_("aire", "Science fiction") end,
@@ -125,7 +125,7 @@ local CANONICAL_LABELS = {
     short_stories = function() return C_("aire", "Short stories") end,
 }
 
--- Sinónimos multilingües ya normalizados (sin tildes, minúsculas, espacios simples)
+-- Already normalized multilingual synonyms (no accents, lowercase, single spaces)
 local ALIAS_GROUPS = {
     fantasy = {
         "fantasy", "fantasia", "fantastique", "fantastico", "fantastica",
@@ -282,8 +282,8 @@ for key, list in pairs(ALIAS_GROUPS) do
     end
 end
 
--- Etiquetas genéricas de respaldo: se ignoran si el libro tiene algún género concreto;
--- si son la ÚNICA etiqueta del libro, salen traducidas al idioma activo de KOReader.
+-- Generic fallback labels: ignored if the book has a specific genre;
+-- if they are the book's ONLY label, shown translated to KOReader's active language.
 local FALLBACK_LABELS = {
     novel   = function() return C_("aire", "Novel") end,
     fiction = function() return C_("aire", "Fiction") end,
@@ -310,10 +310,10 @@ for key, list in pairs(FALLBACK_GROUPS) do
     end
 end
 
--- Ruido puro multilingüe: formatos, palabras vacías y nombres de idiomas.
--- Se descartan siempre (nunca crean colección ni aparecen en estadísticas).
+-- Pure multilingual noise: formats, stopwords, and language names.
+-- Always discarded (never create a collection or appear in stats).
 local PURE_NOISE = {
-    -- Genéricos y formatos
+    -- Generic terms and formats
     ["general"] = true, ["other"] = true, ["otros"] = true, ["altres"] = true,
     ["autres"] = true, ["andere"] = true, ["altri"] = true, ["outros"] = true,
     ["unknown"] = true, ["desconocido"] = true, ["desconegut"] = true, ["untagged"] = true,
@@ -323,7 +323,7 @@ local PURE_NOISE = {
     ["boek"] = true, ["boeken"] = true, ["ksiazka"] = true, ["книга"] = true, ["книги"] = true,
     ["ebook"] = true, ["ebooks"] = true, ["e book"] = true, ["epub"] = true,
     ["pdf"] = true, ["mobi"] = true, ["azw"] = true, ["azw3"] = true, ["fb2"] = true,
-    -- Nombres de idiomas (para que no contaminen géneros; tienen sus propias colecciones por idioma)
+    -- Language names (so they do not pollute genres; they have their own language collections)
     ["spanish"] = true, ["espanol"] = true, ["espanyol"] = true, ["castellano"] = true, ["castella"] = true,
     ["espagnol"] = true, ["spanisch"] = true, ["spagnolo"] = true, ["espanhol"] = true, ["испанский"] = true,
     ["catalan"] = true, ["catala"] = true, ["katalanisch"] = true, ["catalano"] = true,
@@ -356,8 +356,8 @@ local function cleanSegment(raw)
     return (kw and kw ~= "") and kw or nil
 end
 
---- Resuelve una etiqueta individual a { key, label, canonical, fallback }.
--- Devuelve nil si la etiqueta es ruido puro (formato, idioma, palabra vacía).
+--- Resolves a single label to { key, label, canonical, fallback }.
+-- Returns nil if the label is pure noise (format, language, stopword).
 function M.resolveGenre(raw)
     local kw = cleanSegment(raw)
     if not kw then return nil end
@@ -374,8 +374,8 @@ function M.resolveGenre(raw)
     return { key = norm, label = kw, canonical = false, fallback = false }
 end
 
---- Extrae los géneros normalizados y deduplicados de una cadena `keywords`
--- (soporta separadores \n, coma, punto y coma, "&" y jerarquías Calibre/BISAC con "/").
+--- Extracts normalized, deduplicated genres from a `keywords` string
+-- (supports \n, comma, semicolon, "&", and Calibre/BISAC "/" hierarchies).
 function M.extractGenres(keywords)
     if type(keywords) ~= "string" or keywords == "" then return {} end
     local sep = keywords:find("\n", 1, true) and "[^\n]+" or "[^,;]+"
@@ -393,7 +393,7 @@ function M.extractGenres(keywords)
 
     for raw in keywords:gmatch(sep) do
         if raw:find("/", 1, true) then
-            -- Jerarquía tipo "Fiction / Fantasy / Epic": probar del más específico al más general
+            -- Hierarchy like "Fiction / Fantasy / Epic": try from most specific to most general
             local segs = {}
             for seg in raw:gmatch("[^/]+") do
                 local c = cleanSegment(seg)
@@ -439,21 +439,21 @@ function M.extractGenres(keywords)
     return #results > 0 and results or fallbacks
 end
 
---- Etiqueta localizada para una clave canónica (si existe).
+--- Localized label for a canonical key (if any).
 function M.canonicalLabel(key)
     local fn = CANONICAL_LABELS[key] or FALLBACK_LABELS[key]
     return fn and fn() or key
 end
 
 ---------------------------------------------------------------------------
--- Normalización de idiomas (ISO 639-1 / 639-2 / 639-3 / nombres) -> idioma de KOReader
+-- Language normalization (ISO 639-1 / 639-2 / 639-3 / names) -> KOReader language
 ---------------------------------------------------------------------------
 local ok_iso, IsoLanguage = pcall(require, "ui/data/isolanguage")
 if not ok_iso then IsoLanguage = nil end
 
--- ISO-639-1 (2 letras) y variantes bibliográficas ISO-639-2B -> código ISO-639-3 de isolanguage.lua
+-- ISO-639-1 (2-letter) and bibliographic ISO-639-2B variants -> ISO-639-3 code from isolanguage.lua
 local LANG_TO_ISO3 = {
-    -- ISO 639-1 más frecuentes en bibliotecas
+    -- Most common ISO 639-1 codes in libraries
     af = "afr", ar = "ara", be = "bel", bg = "bul", bn = "ben", bs = "bos",
     ca = "cat", cs = "ces", cy = "cym", da = "dan", de = "deu", el = "ell",
     en = "eng", eo = "epo", es = "spa", et = "est", eu = "eus", fa = "fas",
@@ -464,12 +464,12 @@ local LANG_TO_ISO3 = {
     no = "nor", oc = "oci", pl = "pol", pt = "por", ro = "ron", ru = "rus",
     sk = "slk", sl = "slv", sq = "sqi", sr = "srp", sv = "swe", th = "tha",
     tr = "tur", uk = "ukr", ur = "urd", vi = "vie", zh = "zho",
-    -- Variantes bibliográficas ISO 639-2/B
+    -- Bibliographic ISO 639-2/B variants
     alb = "sqi", arm = "hye", baq = "eus", bur = "mya", chi = "zho",
     cze = "ces", dut = "nld", fre = "fra", geo = "kat", ger = "deu",
     gre = "ell", ice = "isl", mac = "mkd", mao = "mri", may = "msa",
     per = "fas", rum = "ron", slo = "slk", tib = "bod", wel = "cym",
-    -- Nombres frecuentes escritos a mano en metadatos EPUB/Calibre
+    -- Common hand-written names in EPUB/Calibre metadata
     spanish = "spa", espanol = "spa", espanyol = "spa", castellano = "spa", castella = "spa",
     catalan = "cat", catala = "cat", valenciano = "cat", valencia = "cat",
     english = "eng", ingles = "eng", angles = "eng",
@@ -492,12 +492,12 @@ local LANG_IGNORE = {
     und = true, mul = true, zxx = true, mis = true, unknown = true, none = true,
 }
 
---- Resuelve un código o nombre de idioma a { key = iso3, label = nombre en idioma de KOReader }.
+--- Resolves a language code or name to { key = iso3, label = name in KOReader's language }.
 function M.resolveLanguage(raw)
     if type(raw) ~= "string" or raw == "" then return nil end
     local norm = M.normalize(raw)
     if norm == "" then return nil end
-    -- Quitar subetiqueta de región ("es-ES", "en_US", "pt-BR" -> "es", "en", "pt")
+    -- Strip region subtag ("es-ES", "en_US", "pt-BR" -> "es", "en", "pt")
     local base = norm:match("^([a-z][a-z][a-z]?)%s+") or norm
     if LANG_IGNORE[base] or LANG_IGNORE[norm] then return nil end
     local iso3 = LANG_TO_ISO3[norm] or LANG_TO_ISO3[base]
@@ -507,14 +507,14 @@ function M.resolveLanguage(raw)
     if not iso3 then return nil end
     local label = IsoLanguage and IsoLanguage:getLocalizedLanguage(iso3) or nil
     if not label or label == iso3 then
-        -- Si no está en isolanguage.lua, ignorar códigos basura de 3 letras desconocidos
+        -- If not in isolanguage.lua, ignore unknown 3-letter garbage codes
         if not LANG_TO_ISO3[norm] and not LANG_TO_ISO3[base] then return nil end
         label = iso3:upper()
     end
     return { key = iso3, label = label }
 end
 
---- Extrae los idiomas normalizados y deduplicados de una cadena `language`.
+--- Extracts normalized, deduplicated languages from a `language` string.
 function M.extractLanguages(raw)
     if type(raw) ~= "string" or raw == "" then return {} end
     local sep = raw:find("\n", 1, true) and "[^\n]+" or "[^,;]+"

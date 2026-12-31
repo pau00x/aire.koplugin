@@ -1,35 +1,35 @@
 --[[
     aire.koplugin/views/grid/init.lua
-    Vistas de cuadrícula de la pantalla de inicio (pestañas del dock):
-    Librería, Colecciones e Historial, todas con el mismo estilo.
+    Home screen grid views (dock tabs):
+    Library, Collections, and History, all with the same style.
 
-      ● Librería ⌄                                 43%  [⏻]
-      48 libros · 6 series · 12 terminados                   <- recuentos (gris)
-      (Todos) (Leyendo) (Nuevos) (Terminados)   Inteligente ⌄ <- filtros + orden
+      ● Library ⌄                                  43%  [⏻]
+      48 books · 6 series · 12 finished                     <- counts (gray)
+      (All) (Reading) (New) (Finished)             Smart ⌄  <- filters + sort
       ┌──┐ ┌──┐ ┌──┐ ┌──┐
-      │▤▤│ │  │ │  │ │  │   <- portadas; los grupos (series / colecciones)
-      └──┘ └──┘ └──┘ └──┘      son una pila con su nº de libros y se abren
-                 ● ○ ○                    <- páginas (deslizar)
-      [Librería][Colecciones][Inicio][Historial][Estadísticas]
+      │▤▤│ │  │ │  │ │  │   <- covers; groups (series / collections)
+      └──┘ └──┘ └──┘ └──┘      are a stack with their book count and open
+                 ● ○ ○                    <- pages (swipe)
+      [Library][Collections][Home][History][Stats]
 
-    Librería:    libros de la carpeta de inicio y subcarpetas; series (2+
-                 libros) como mosaico 2×2 con las 4 primeras portadas. Filtros Todos/Leyendo/Nuevos/Terminados.
-                 Orden Inteligente/Título/Autor/Recientes.
-    Colecciones: cada colección es un mosaico 2×2 (vacía: pila con el nombre); al abrirla, sus libros con
-                 filtros y orden (Colección/Inteligente/Título/Autor).
-    Historial:   libros leídos (sin los borrados). Filtros Todos/Leyendo/
-                 En pausa/Terminados. Orden Última lectura/Título/Autor.
+    Library:     books in home folder and subfolders; series (2+
+                 books) as 2×2 mosaic with first 4 covers. Filters All/Reading/New/Finished.
+                 Sort Smart/Title/Author/Recent.
+    Collections: each collection is a 2×2 mosaic (empty: stack with name); when opened, its books with
+                 filters and sort (Collection/Smart/Title/Author).
+    History:     read books (excluding deleted). Filters All/Reading/
+                 On hold/Finished. Sort Last read/Title/Author.
 
-    Series y colecciones: mosaico con el nombre arriba (letras blancas sobre
-    franja oscurecida). Mantener: ficha de grupo
-    (Continuar, Abrir, Marcar todo terminado / leyendo).
-    Tocar libro: abrir. Mantener: ficha del libro (booksheet.lua), con
-    "Quitar de la colección" / "Quitar del historial" donde toca.
-    Título / autor / serie salen de la base de datos de CoverBrowser; los
-    libros sin analizar se analizan en segundo plano y la vista se refresca.
+    Series and collections: mosaic with name at top (white text over
+    darkened strip). Hold: group sheet
+    (Continue, Open, Mark all finished / reading).
+    Tap book: open. Hold: book sheet (booksheet.lua), with
+    "Remove from collection" / "Remove from history" where appropriate.
+    Title / author / series come from CoverBrowser's database; unscanned
+    books are scanned in the background and the view refreshes.
 
-    Se carga desde main.lua como "mixin": añade métodos a Aire.
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Loaded from main.lua as a mixin: adds methods to Aire.
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 local time = require("ui/time")
@@ -37,12 +37,12 @@ local _ = require("gettext")
 local C_ = _.pgettext
 
 
-local COLS = 4               -- columnas de la cuadrícula (más = portadas más pequeñas)
-local COVER_RATIO = 1.5      -- alto / ancho de cada celda
+local COLS = 4               -- grid columns (more = smaller covers)
+local COVER_RATIO = 1.5      -- height / width of each cell
 
 local GRID_VIEWS = { library = true, collections = true, history = true, finished = true }
 
--- Filtros y órdenes ("short" es lo que se ve junto a los filtros)
+-- Filters and sorts ("short" is what appears next to filters)
 local FILTERS_BOOKS = {
     { id = "all",      label = _("All") },
     { id = "reading",  label = C_("aire", "Reading") },
@@ -72,7 +72,7 @@ local SORTS_COLLECTION = {
     { id = "series",  label = _("Series") },
     { id = "percent", label = _("Progress") },
 }
--- Lista de colecciones: orden de KOReader, inteligente o por nombre
+-- Collections list: KOReader order, smart, or by name
 local SORTS_COLL_LIST = {
     { id = "manual", label = _("Collections order"), short = _("Collections") },
     { id = "smart",  label = _("Smart") },
@@ -94,7 +94,7 @@ local SORTS_HISTORY = {
 
 
 local GRID_DIR = (debug.getinfo(1, "S").source or ""):match("^@(.*)/[^/]*$") or "plugins/aire.koplugin/views/grid"
--- Datos (buscar, metadatos, ordenar, filtrar) y widgets (celda, puntos)
+-- Data (scan, metadata, sort, filter) and widgets (cell, dots)
 local Books = dofile(GRID_DIR .. "/books.lua")
 local findOption, getBIM, loadMetadataUnder = Books.findOption, Books.getBIM, Books.loadMetadataUnder
 local groupRank = Books.groupRank
@@ -102,22 +102,22 @@ local RANK, AUTO = Books.RANK, Books.AUTO
 local Cell = dofile(GRID_DIR .. "/cell.lua")
 local GridCell = Cell.GridCell
 local Pager = package.loaded.aire_screen.Pager
--- Miniaturas de portadas en disco (ya escaladas a la celda), caché LRU y caché de Librería
+-- On-disk cover thumbnails (already scaled to cell), LRU cache, and Library cache
 local Thumbs = dofile(GRID_DIR .. "/thumbs.lua")
 local Covers = dofile(GRID_DIR .. "/covers.lua")({ getBIM = getBIM, Thumbs = Thumbs })
 local Library = dofile(GRID_DIR .. "/library.lua")({
     scanBooks = Books.scanBooks,
     loadMetadataUnder = loadMetadataUnder,
 })
--- Herramientas de prueba (devtools.lua, opcional): las fija el mixin
+-- Test tools (devtools.lua, optional): set by the mixin
 local TEST = nil
 
 
 ---------------------------------------------------------------------------
 -- Mixin
 ---------------------------------------------------------------------------
--- Las listas de filtros y orden van juntas en una tabla: la función de abajo
--- (el mixin) no puede usar más de 60 variables locales de fuera (límite de LuaJIT)
+-- Filter and sort lists go together in one table: the function below
+-- (the mixin) cannot use more than 60 outer locals (LuaJIT limit)
 local LISTS = {
     COLS = COLS,
     COVER_RATIO = COVER_RATIO,
@@ -134,9 +134,9 @@ local LISTS = {
 }
 
 return function(Aire, ctx)
-    -- Módulos que usa el mixin, declarados aquí dentro: así no cuentan como
-    -- upvalues de esta función (LuaJIT admite 60). require devuelve el
-    -- mismo módulo que arriba.
+    -- Modules used by the mixin, declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60). require returns the
+    -- same module as above.
     local Blitbuffer = require("ffi/blitbuffer")
     local BookList = require("ui/widget/booklist")
     local CenterContainer = require("ui/widget/container/centercontainer")
@@ -181,8 +181,8 @@ return function(Aire, ctx)
     end
 
 
-    -- Columnas que se ven con la opción del menú (3 o 4; 4 por defecto). El menú
-    -- pregunta aquí el número (menu.lua); en horizontal caben más (ui/screen.lua).
+    -- Columns shown for the menu option (3 or 4; 4 by default). Menu
+    -- queries the count here (menu.lua); more fit in landscape (ui/screen.lua).
     function Aire:gridColumns(option)
         return package.loaded.aire_screen.gridColumns(option or config.grid_cols)
     end
@@ -201,26 +201,26 @@ return function(Aire, ctx)
         return (filemanagerutil.getHomeFolder():gsub("/+$", ""))
     end
 
-    -- (Deben ir después de state(): si van antes, Lua busca un state global y fallan)
-    -- Para los widgets de Inicio: libros terminados (con finished_year / finished_month)
+    -- (Must come after state(): before it, Lua looks up a global state and fails)
+    -- For Home widgets: finished books (with finished_year / finished_month)
     function Aire:getFinishedBooks()
         local L = state(self, "finished")
         if not L.loaded then self:loadGridView("finished") end
         return L.books or {}
     end
 
-    -- Para los widgets de Inicio: libros de la Librería (se cargan si hace falta)
+    -- For Home widgets: Library books (loaded if needed)
     function Aire:getLibraryBooks()
         local L = state(self, "library")
         if not L.loaded then self:loadGridView("library") end
         return L.books or {}, L.groups or {}
     end
 
-    -- Para los widgets de Inicio: portada de un libro. Se guarda por ruta y se
-    -- reutiliza en los redibujos de Inicio (wifi, luz, cargador…) hasta que se
-    -- liberan todas con freeWidgetCovers (al vaciar la caché de los widgets o al
-    -- cerrar). La lista es también el índice: la galería de pruebas pone una
-    -- lista vacía propia y así nunca libera una portada de Inicio.
+    -- For Home widgets: book cover. Stored by path and reused
+    -- across Home redraws (wifi, light, charger…) until all are
+    -- freed with freeWidgetCovers (when clearing widget cache or on
+    -- close). The list is also the index: test gallery sets its own
+    -- empty list so it never frees a Home cover.
     function Aire:getWidgetCover(path)
         local list = self._widget_covers or {}
         self._widget_covers = list
@@ -243,14 +243,14 @@ return function(Aire, ctx)
         self._widget_covers = {}
     end
 
-    -- Datos de cada pestaña (providers.lua), menús y hojas (actions.lua)
+    -- Data per tab (providers.lua), menus and sheets (actions.lua)
     local G = { Books = Books, Library = Library, LISTS = LISTS, state = state, libRoot = libRoot }
     G.P = dofile(GRID_DIR .. "/providers.lua")(Aire, ctx, G)
     local P = G.P
     dofile(GRID_DIR .. "/actions.lua")(Aire, ctx, G)
 
     -------------------------------------------------------------------------
-    -- Carga y análisis en segundo plano
+    -- Background loading and scanning
     -------------------------------------------------------------------------
     function Aire:loadGridView(kind)
         local L = state(self, kind)
@@ -273,16 +273,16 @@ return function(Aire, ctx)
         self:startGridExtraction(missing or {})
     end
 
-    -- Libros ya mandados a analizar en esta sesión (no por FileManager): si
-    -- CoverBrowser no puede con uno (fichero roto, formato sin soporte), no se
-    -- vuelve a lanzar al volver de cada libro, y su fin de análisis no invalida
-    -- otra vez la caché de Librería (views/grid/library.lua).
+    -- Books already queued for scanning this session (not per FileManager): if
+    -- CoverBrowser cannot handle one (broken file, unsupported format), do not
+    -- re-queue it after every book, and its scan finish does not invalidate
+    -- the Library cache again (views/grid/library.lua).
     local extract_tried = {}
 
     function Aire:startGridExtraction(missing)
         local BIM = getBIM()
         if not BIM or #missing == 0 then return end
-        -- (siempre con las medidas en vertical, donde las portadas son más anchas)
+        -- (always with portrait metrics, where covers are wider)
         local gw = math.min(Screen:getWidth(), Screen:getHeight()) - 2 * S(ctx.SIDE_PAD)
         local cols = tonumber(config.grid_cols) == 3 and 3 or LISTS.COLS
         local cell_w = math.floor((gw - (cols - 1) * S(10)) / cols)
@@ -316,33 +316,33 @@ return function(Aire, ctx)
         UIManager:scheduleIn(2, self._gv_poll)
     end
 
-    -- Caché de sesión de Librería caducada: la próxima carga vuelve a escanear.
-    -- Si la pestaña Librería de este FileManager ya estaba cargada, se marca
-    -- para volver a leerla al construirla (getLibraryBooks, buildGridView).
+    -- Library session cache expired: next load rescans.
+    -- If this FileManager's Library tab was already loaded, mark it
+    -- to reload when building (getLibraryBooks, buildGridView).
     function Aire:invalidateLibraryCache()
         Library.invalidate()
         local L = self._gv and self._gv.library
         if L then L.loaded = false end
-        self:invalidateFinishedBooks() -- sale del historial y de la Librería
+        self:invalidateFinishedBooks() -- removed from history and Library
     end
 
-    -- Terminados (vista, widget de Inicio, Estadísticas y Resumen): se vuelve a
-    -- leer la próxima vez que haga falta.
+    -- Finished (view, Home widget, Stats, and Recap): re-read
+    -- next time it is needed.
     function Aire:invalidateFinishedBooks()
         local F = self._gv and self._gv.finished
         if F then F.loaded = false end
     end
 
-    -- Metadatos cambiados (Información del libro, en el lector o el explorador):
-    -- KOReader lo avisa a todos los widgets. No se consume el evento.
+    -- Metadata changed (Book information, in reader or file browser):
+    -- KOReader broadcasts it to all widgets. Event is not consumed.
     function Aire:onBookMetadataChanged()
         self:invalidateLibraryCache()
         if self.forgetHomeCover then self:forgetHomeCover() end
     end
 
-    -- Borrar, renombrar o pegar (copiar / mover) desde el explorador de KOReader
-    -- o desde las fichas (FileManager.showDeleteFileDialog → deleteFile): pueden
-    -- cambiar subcarpetas, cuyo cambio no se ve en el mtime de la raíz.
+    -- Delete, rename, or paste (copy / move) from KOReader's file browser
+    -- or from sheets (FileManager.showDeleteFileDialog → deleteFile): may
+    -- change subfolders, which does not show in root mtime.
     do
         local FileManager = require("apps/filemanager/filemanager")
         if not FileManager._aire_library_hooked then
@@ -365,9 +365,9 @@ return function(Aire, ctx)
                 end
             end
         end
-        -- Cambio de estado de un libro: las fichas de Aire, los menús de KOReader
-        -- y la selección múltiple pasan todos por aquí ("been_opened" = false al
-        -- restablecer un libro).
+        -- Book status change: Aire sheets, KOReader menus,
+        -- and multi-select all go through here ("been_opened" = false when
+        -- resetting a book).
         local orig_setProperty = BookList.setBookInfoCacheProperty
         if not BookList._aire_status_hooked and type(orig_setProperty) == "function" then
             BookList._aire_status_hooked = true
@@ -429,11 +429,11 @@ return function(Aire, ctx)
     end
 
     -------------------------------------------------------------------------
-    -- Construcción
+    -- Build
     -------------------------------------------------------------------------
-    -- Portadas: caché LRU en views/grid/covers.lua (por pestaña). Las celdas
-    -- no son dueñas de los buffers (image_disposable = false); se desalojan
-    -- las menos recientes al superar el límite y se liberan todas al salir.
+    -- Covers: LRU cache in views/grid/covers.lua (per tab). Cells
+    -- do not own the buffers (image_disposable = false); least recently
+    -- used are evicted over the limit and all are freed on exit.
     function Aire:freeGridCovers(kind)
         local L = state(self, kind)
         if L.cover_cache then L.cover_cache:freeAll() end
@@ -451,10 +451,10 @@ return function(Aire, ctx)
         end
     end
 
-    -- Con el Kindle en reposo, se preparan las miniaturas de la página
-    -- siguiente (celdas fuera de pantalla, una cada poco), para que deslizar
-    -- sea inmediato. No se repinta nada. Si se cambia de página o de pestaña,
-    -- se para.
+    -- While Kindle is idle, thumbnails for the next page are prepared
+    -- (off-screen cells, one at a time), so swiping
+    -- is instant. Nothing is repainted. On page or tab change,
+    -- it stops.
     function Aire:startPrefetch(kind, next_cells)
         local L = state(self, kind)
         cancelPrefetch(L)
@@ -501,8 +501,8 @@ return function(Aire, ctx)
         UIManager:scheduleIn(0.6, start_cb)
     end
 
-    -- Texto del filtro y el orden actuales ("Todos · Recientes"); nil si la
-    -- vista no tiene ninguno de los dos
+    -- Current filter and sort text ("All · Recent"); nil if the
+    -- view has neither
     function Aire:gridFilterSortLabel(filters, sorts)
         if not (filters or sorts) then return nil end
         local parts = {}
@@ -520,13 +520,13 @@ return function(Aire, ctx)
     function Aire:buildGrid(w, h, entries, empty_text, swipe_extra_h)
         local L = state(self, self.view)
         local gap = S(10)
-        local cols = self:gridColumns() -- opción del menú
+        local cols = self:gridColumns() -- menu setting
         local cell_w = math.floor((w - (cols - 1) * gap) / cols)
         local rem_w = w - (cols - 1) * gap - cols * cell_w
-        -- Filas que caben con la proporción ideal (COVER_RATIO); luego el alto de
-        -- las celdas se estira o encoge para llenar todo el espacio, eligiendo el
-        -- nº de filas cuya proporción quede más cerca de la ideal. Así no queda
-        -- un hueco grande debajo donde no cabe otra fila.
+        -- Rows that fit at the ideal aspect ratio (COVER_RATIO); then cell height
+        -- stretches or shrinks to fill all space, picking the
+        -- row count whose ratio is closest to ideal. Avoids leaving
+        -- a large gap below where another row does not fit.
         local ideal_h = cell_w * LISTS.COVER_RATIO
         local function heightFor(r) return math.floor((h - (r - 1) * gap) / r) end
         local r1 = math.max(1, math.floor((h + gap) / (ideal_h + gap)))
@@ -543,7 +543,7 @@ return function(Aire, ctx)
         }
         grid.ges_events = {
             AireSwipe = { GestureRange:new{ ges = "swipe", range = function()
-                -- también sobre la fila de puntos de página
+                -- also over the page dots row
                 local d = grid.dimen
                 return Geom:new{ x = d.x, y = d.y, w = d.w, h = d.h + (swipe_extra_h or 0) }
             end } },
@@ -596,8 +596,8 @@ return function(Aire, ctx)
         local function makeCell(e, c, fast_fn)
             local cover_path, mosaic_paths
             if e.is_group then
-                -- Series y colecciones (también vacías): mosaico con las
-                -- portadas de los 4 primeros libros y el nombre arriba
+                -- Series and collections (including empty ones): mosaic with
+                -- covers of the first 4 books and name at top
                 mosaic_paths = {}
                 for i = 1, math.min(4, #e.books) do
                     local b = e.books[i]
@@ -612,8 +612,8 @@ return function(Aire, ctx)
                     cover_fast = fast_fn or fast_pin,
                     scaled_cache = cache.aux,
                     series_badge = self.view == "library" and config.series_badge ~= false,
-                    -- Marca de colección (KOReader: Configuración → Mostrar marca de
-                    -- colección); no en Colecciones, donde ya se sabe
+                    -- Collection mark (KOReader: Settings → Show collection
+                    -- mark); omitted in Collections, where it is already known
                     in_collection = self.view ~= "collections" and not e.is_group and not e.fake
                         and not e.is_action and RC:isFileInCollections(e.path),
                     show_mark = config.reading_mark ~= false,
@@ -642,13 +642,13 @@ return function(Aire, ctx)
             table.insert(vg, hg)
         end
         grid[1] = vg
-        -- Portadas que no tienen miniatura todavía: se hacen ya, antes de
-        -- enseñar la página (el usuario prefiere que no vayan apareciendo)
+        -- Covers without a thumbnail yet: built now, before
+        -- showing the page (user prefers them not popping in one by one)
         local slow = function(path, fw, fh) return cache:get(path, fw, fh, true, true) end
         for _i, cell in ipairs(cells) do
             if cell.pending then pcall(cell.loadPending, cell, slow) end
         end
-        -- Con el Kindle en reposo, miniaturas de la página siguiente
+        -- While Kindle is idle, thumbnails for the next page
         local next_first = first + per_page
         local next_cells = next_first <= #entries and function()
             local list = {}
@@ -676,10 +676,10 @@ return function(Aire, ctx)
             collections = _("Collections"),
             history = _("History"),
         }
-        -- Cabecera común (ui/screen.lua):
-        --   pestaña (Librería…): "Título" y a la derecha el filtro·orden ▾
-        --   subpágina (Terminados, una colección o serie): "‹ Título" y ≡ si
-        --   tiene filtro u orden (el filtro·orden actual va en el subtítulo)
+        -- Shared header (ui/screen.lua):
+        --   tab (Library…): "Title" and filter·sort ▾ on the right
+        --   subpage (Finished, a collection or series): "‹ Title" and ≡ if
+        --   it has filter or sort (current filter·sort goes in subtitle)
         local fs_label = self:gridFilterSortLabel(lvl.filters, lvl.sorts)
         local fs_open = fs_label and function() self:showGridFilterSortMenu(lvl.filters, lvl.sorts) end or nil
         local head, sub_txt = {}, lvl.counts or ""
@@ -692,7 +692,7 @@ return function(Aire, ctx)
             head = { title = VIEW_TITLES[kind], menu_text = fs_label, on_menu = fs_open }
         end
         local content = self:buildScreenTop(w, head)
-        -- Recuentos (y en subpáginas el filtro·orden) como subtítulo
+        -- Counts (and filter·sort on subpages) as subtitle
         table.insert(content, (package.loaded.aire_screen.subtitle(w, sub_txt)))
         table.insert(content, VerticalSpan:new{ width = S(12) })
         content:resetLayout()
@@ -714,7 +714,7 @@ return function(Aire, ctx)
             HorizontalSpan:new{ width = side },
             content,
         }, dock)
-        -- Tiempo del primer pintado (escalar portadas, etc.) en el log
+        -- First paint time (scaling covers, etc.) in log
         local orig_paint = view.paintTo
         view.paintTo = function(v, bb, x, y)
             local tp = time.now()
@@ -727,7 +727,7 @@ return function(Aire, ctx)
         return view
     end
 
-    -- Abrir una pestaña de cuadrícula desde el dock (o subvista "finished")
+    -- Open a grid tab from the dock (or "finished" subview)
     function Aire:showGridView(kind, opts)
         if kind == "finished" then
             if self.pushBack then self:pushBack("finished") end
@@ -740,12 +740,12 @@ return function(Aire, ctx)
         end
         if self.view ~= kind then
             if self.isStatsView and self:isStatsView(self.view) and self.closeStatsView then self:closeStatsView() end
-            -- Al entrar: volver a leer (libros nuevos, estados al día)
+            -- On entry: reload (new books, up-to-date statuses)
             L.loaded = false
             L.open = nil
             L.page = 1
         elseif L.open then
-            -- Tocar la pestaña dentro de un grupo: volver a la lista
+            -- Tap the tab while inside a group: return to list
             L.open = nil
             L.page = L.parent_page or 1
         end
@@ -760,11 +760,11 @@ return function(Aire, ctx)
         return LISTS.GRID_VIEWS[view] == true
     end
 
-    -- Al salir de las vistas de cuadrícula o cerrar el FileManager.
-    -- keep_covers (ir a Inicio / Estadísticas): las portadas se quedan para
-    -- que volver a la pestaña sea rápido; se liberan al cerrar el explorador
-    -- (abrir un libro). Mientras tanto, la caché LRU (covers.lua) desaloja las
-    -- menos recientes al pasar de su límite.
+    -- When leaving grid views or closing FileManager.
+    -- keep_covers (going to Home / Stats): covers stay cached so
+    -- returning to the tab is fast; freed when closing file browser
+    -- (opening a book). Meanwhile, LRU cache (covers.lua) evicts
+    -- least recently used past its limit.
     function Aire:closeGridViews(keep_covers)
         if self._gv_poll then UIManager:unschedule(self._gv_poll) end
         if self._gv then

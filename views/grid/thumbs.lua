@@ -1,18 +1,18 @@
 --[[
     aire.koplugin/views/grid/thumbs.lua
-    Miniaturas de portadas en disco, ya escaladas al tamaño de la celda de
-    Librería / Colecciones / Historial. La primera vez se hace como siempre
-    (leer la portada de CoverBrowser, descomprimirla y escalarla) y se guarda
-    aquí; las siguientes solo se lee un archivo pequeño.
+    On-disk cover thumbnails, already scaled to cell size for
+    Library / Collections / History. First time works as usual
+    (read cover from CoverBrowser, decompress, and scale) and saves
+    here; subsequent loads just read a small file.
 
-    Carpeta: <datos de KOReader>/cache/aire-thumbs/
-    Nombre:  md5(ruta | tamaño del archivo | fecha | ancho×alto)  -> si el libro
-             cambia o la celda cambia de tamaño, es otra miniatura.
-    Formato: "AIRE1 w h tipo stride\n" + datos del Blitbuffer comprimidos con
-             zstd (lo mismo que usa CoverBrowser para sus portadas).
+    Folder: <KOReader data>/cache/aire-thumbs/
+    Name:   md5(path | file size | mtime | width×height) -> if book
+             changes or cell resizes, it becomes a different thumbnail.
+    Format: "AIRE1 w h type stride\n" + Blitbuffer data compressed with
+             zstd (same as CoverBrowser uses for its covers).
 
-    Todo va protegido: si algo falla, se devuelve nil y la portada se hace
-    como antes.
+    All protected: if anything fails, returns nil and cover is built
+    as before.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -27,10 +27,10 @@ local ok_z, zstd = pcall(require, "ffi/zstd")
 if not ok_z then zstd = nil end
 
 local DIR = DataStorage:getDataDir() .. "/cache/aire-thumbs"
-local MAX_FILES = 600 -- al pasar de aquí se borran las más antiguas
-local TRIM_EVERY = 40 -- recortar tras N escrituras (evita recorrer la caché en cada prefetch)
--- Empieza "lleno": el primer maybeTrim() de cada sesión recorta. Si no, con
--- sesiones de menos de TRIM_EVERY escrituras la caché crecería sin límite.
+local MAX_FILES = 600 -- past this limit oldest ones are deleted
+local TRIM_EVERY = 40 -- trim after N writes (avoids scanning cache on every prefetch)
+-- Starts "full": first maybeTrim() each session trims. Otherwise, with
+-- sessions under TRIM_EVERY writes the cache would grow unbounded.
 local puts_since_trim = TRIM_EVERY
 
 local M = {}
@@ -51,8 +51,8 @@ local function fileFor(path, w, h)
     return DIR .. "/" .. md5(table.concat({ path, attr.size or 0, attr.modification or 0, w .. "x" .. h }, "|")) .. ".thumb"
 end
 
---- Miniatura guardada de path para una caja de w×h, o nil.
--- El Blitbuffer devuelto es del que llama (hay que liberarlo).
+--- Saved thumbnail of path for a w×h box, or nil.
+-- Returned Blitbuffer belongs to caller (must be freed).
 function M.get(path, w, h)
     if not zstd or not path then return nil end
     local ok, res = pcall(function()
@@ -80,7 +80,7 @@ function M.get(path, w, h)
     return nil
 end
 
---- Guarda bb (ya escalado) como miniatura de path para una caja de w×h.
+--- Saves bb (already scaled) as thumbnail of path for a w×h box.
 function M.put(path, w, h, bb)
     if not zstd or not path or not bb or not ensureDir() then return end
     local wrote = false
@@ -108,7 +108,7 @@ function M.put(path, w, h, bb)
     end
 end
 
---- Si hay demasiadas, borrar las más antiguas (por fecha de acceso/cambio).
+--- If too many, delete the oldest ones (by access/change time).
 function M.trim()
     if not ensureDir() then return end
     pcall(function()
@@ -128,14 +128,14 @@ function M.trim()
     end)
 end
 
---- Recorta la caché solo cuando se han acumulado suficientes escrituras nuevas.
+--- Trims cache only when enough new writes have accumulated.
 function M.maybeTrim()
     if puts_since_trim < TRIM_EVERY then return end
     puts_since_trim = 0
     M.trim()
 end
 
---- Borrar todas (p. ej. desde el menú de pruebas).
+--- Delete all (e.g. from tests menu).
 function M.clear()
     puts_since_trim = 0
     if lfs.attributes(DIR, "mode") ~= "directory" then return end

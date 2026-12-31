@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/reader/bookmap.lua
-    Rediseño moderno (Opción A) de BookMapWidget ("Mapa del libro"):
-      - Cabecera unificada de pantalla completa (barra de estado + ‹ Mapa del libro + subtítulo)
-      - Tarjeta resumen del capítulo actual (título, páginas restantes, marcadores)
-      - Mapa de capítulos/páginas debajo con el ancho y separación del plugin
+    Modern redesign (Option A) of BookMapWidget ("Book map"):
+      - Unified full-screen header (status bar + ‹ Book map + subtitle)
+      - Summary card for current chapter (title, pages left, bookmarks)
+      - Chapter/page map below with the plugin's width and spacing
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -26,7 +26,7 @@ local _ = require("gettext")
 local N_ = _.ngettext
 local T = require("ffi/util").template
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/BookMap"
 local AireUI = package.loaded.aire_ui
@@ -44,7 +44,7 @@ do
         BookMapRow.toc_span_border = Size.border.thin
         safeWrap(BookMapRow, "init", function(orig_row_init, self, ...)
             orig_row_init(self, ...)
-            -- Cajas de capítulos y marco de páginas siempre redondeados y con bordes suaves
+            -- Chapter boxes and page frame always rounded with soft borders
             if self.pages_frame then
                 self.pages_frame.radius = S(6)
                 self.pages_frame.color = Blitbuffer.COLOR_GRAY
@@ -153,9 +153,9 @@ safeWrap(BookMapWidget, "init", function(orig_init, self)
         and string.format("%s · %d %% (%d / %d)", title_str, pct, cur, total)
         or string.format("%d %% (%d / %d)", pct, cur, total)
 
-    -- KOReader termina init() construyendo todo el mapa (update). Se aplaza
-    -- hasta tener el alto y el ancho de Aire, para construirlo una sola vez.
-    -- Cabecera de Aire (ui/screen.lua): ‹, ≡ (su menú) y subtítulo
+    -- KOReader finishes init() by building the whole map (update). Deferred
+    -- until we have Aire's height and width, to build it only once.
+    -- Aire header (ui/screen.lua): ‹, ≡ (its menu), and subtitle
     local had_own_update = rawget(self, "update")
     self.update = function() end
     local ok, err = pcall(package.loaded.aire_screen.withTitleBar, {
@@ -184,7 +184,7 @@ safeWrap(BookMapWidget, "init", function(orig_init, self)
         self.cropping_widget.dimen.w = dock_w + sb_w
         self.cropping_widget.dimen.h = self.crop_height
         if self.cropping_widget.resetLayout then self.cropping_widget:resetLayout() end
-        -- Alinear row_width con dock_w (deja la scrollbar fuera, en el margen derecho)
+        -- Align row_width with dock_w (leaves scrollbar outside, in the right margin)
         local vg_main = self[1][1]
         for i, child in ipairs(vg_main) do
             if child == self.cropping_widget then
@@ -202,15 +202,15 @@ safeWrap(BookMapWidget, "init", function(orig_init, self)
     elseif not ok_c then
         logger.warn("Aire/BookMap:", card)
     end
-    -- La única construcción del mapa (con o sin la tarjeta de Aire)
+    -- Single build of the map (with or without Aire's card)
     self:update()
 end, TAG)
 
--- Ocultar barras indicadoras de swipe lateral e inferior en Mapa del libro
+-- Hide side and bottom swipe indicator bars in Book map
 function BookMapWidget:paintBottomHorizontalSwipeHint() end
 function BookMapWidget:paintLeftVerticalSwipeHint() end
 
--- Corregir onTap para usar la posición real de cropping_widget (desplazada por la tarjeta y márgenes)
+-- Fix onTap to use real cropping_widget position (shifted by card and margins)
 safeWrap(BookMapWidget, "onTap", function(_orig, self, arg, ges)
     if not self.cropping_widget or not self.cropping_widget.dimen or ges.pos:notIntersectWith(self.cropping_widget.dimen) then
         return true
@@ -247,7 +247,7 @@ safeWrap(BookMapWidget, "onTap", function(_orig, self, arg, ges)
     return true
 end, TAG)
 
--- Convertir el menú flotante del mapa en bottom sheet unificada
+-- Turn the map's floating menu into a unified bottom sheet
 safeWrap(BookMapWidget, "onShowBookMapMenu", function(orig_bm_menu, self)
     local ButtonDialog = require("ui/widget/buttondialog")
     local own_bd_new, orig_bd_new = rawget(ButtonDialog, "new"), ButtonDialog.new

@@ -1,12 +1,12 @@
 --[[
     aire.koplugin/dev/devtools.lua
-    Herramientas SOLO PARA PRUEBAS de las vistas Librería / Colecciones /
-    Historial. Si este archivo no está, el plugin funciona igual y las opciones
-    de "Pruebas" no aparecen en el menú.
+    Tools ONLY FOR TESTING the Library / Collections / History
+    views. If this file is missing, the plugin works the same and the
+    "Tests" options do not appear in the menu.
 
-    Datos inventados (Avanzado -> Pruebas): libros, sagas, colecciones, leídos,
-    widgets y estadísticas, sin tocar los de verdad. Y las galerías: todas las
-    pantallas de Aire, una detrás de otra.
+    Fake data (Advanced -> Tests): books, series, collections, finished,
+    widgets, and stats, without touching real data. Plus galleries: all
+    Aire screens, one after another.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -14,12 +14,12 @@ local Blitbuffer = require("ffi/blitbuffer")
 local M = {}
 
 ---------------------------------------------------------------------------
--- Datos de prueba
+-- Test data
 ---------------------------------------------------------------------------
 local DEMO_STATUS = { "new", "reading", "complete", "new", "abandoned", "complete", "new", "complete" }
 local DEMO_AUTHORS = { "Ana García", "Luis Pérez", "Marta Ruiz", "Jorge Sanz", "Elena Vidal" }
 
--- h = { RANK = tabla de rangos, groupRank = función } (los da grid.lua)
+-- h = { RANK = rank table, groupRank = function } (provided by grid.lua)
 function M.addDemoData(kind, L, h)
     local n = 0
     local function nextBook(title, extra)
@@ -86,9 +86,9 @@ function M.addDemoData(kind, L, h)
 end
 
 ---------------------------------------------------------------------------
--- Estadísticas de prueba (opción "Estadísticas de prueba"): el panel, el
--- calendario y el detalle de cada día usan estos datos en vez de
--- statistics.sqlite3. Son siempre los mismos para el mismo día (no aleatorios).
+-- Test stats ("Test stats" option): the dashboard, calendar,
+-- and daily detail use this data instead of
+-- statistics.sqlite3. Always the same for a given day (not random).
 ---------------------------------------------------------------------------
 local FAKE_TITLES = {
     "El camino de los reyes", "Palabras radiantes", "Juramentada", "El ritmo de la guerra",
@@ -96,7 +96,7 @@ local FAKE_TITLES = {
     "La voz de las espadas", "Fundación",
 }
 
--- Número "aleatorio" fijo para una fecha y una semilla (0..1)
+-- Fixed "random" number for a date and seed (0..1)
 local function noise(y, m, d, seed)
     local x = (y * 372 + m * 31 + d) * 9301 + (seed or 0) * 49297
     x = (x * 233280 + 12345) % 2147483647
@@ -104,8 +104,8 @@ local function noise(y, m, d, seed)
 end
 
 local function fakeDaySecs(y, m, d)
-    if noise(y, m, d, 1) < 0.18 then return 0 end -- algunos días sin leer
-    return math.floor(600 + noise(y, m, d, 2) * 6600) -- de 10 min a ~2 h
+    if noise(y, m, d, 1) < 0.18 then return 0 end -- some days without reading
+    return math.floor(600 + noise(y, m, d, 2) * 6600) -- from 10 min to ~2 h
 end
 
 local function secsToPages(secs) return math.floor(secs / 60 * 0.8 + 0.5) end
@@ -115,7 +115,7 @@ local function isToday(y, m, d)
     return now.year == y and now.month == m and now.day == d
 end
 
--- Libros de un día: hoy 6 (para ver el "+N más"), otros días de 1 a 3
+-- Books for a day: 6 today (to see "+N more"), 1 to 3 on other days
 function M.fakeDay(y, m, d)
     local total = isToday(y, m, d) and 5400 or fakeDaySecs(y, m, d)
     if total == 0 then return {} end
@@ -132,7 +132,7 @@ function M.fakeDay(y, m, d)
     return list
 end
 
--- Un mes: days[d] = { secs, pages } (sin días futuros)
+-- One month: days[d] = { secs, pages } (no future days)
 function M.fakeMonth(y, m)
     local res = { days = {}, secs = 0, pages = 0, read_days = 0, max = 0 }
     local now = os.date("*t")
@@ -155,7 +155,7 @@ function M.fakeMonth(y, m)
     return res
 end
 
--- Géneros y hábitos de prueba (localizados vía core/genres.lua)
+-- Test genres and habits (localized via core/genres.lua)
 local function fakeTopGenres(scale)
     local Genres = package.loaded.aire_genres
     local raw = {
@@ -208,7 +208,7 @@ local function fakeWeekdays(total_secs)
     return out, 6
 end
 
--- Panel: hoy, semana, racha, mes, géneros y hábitos
+-- Dashboard: today, week, streak, month, genres, and habits
 function M.fakeStats(st)
     local now = os.time()
     local today = os.date("*t", now)
@@ -240,7 +240,7 @@ function M.fakeStats(st)
     st.time_slots, st.fav_slot = fakeTimeSlots(st.year_secs)
     st.weekdays, st.fav_weekday = fakeWeekdays(st.year_secs)
     st.ok = true
-    -- Libro actual: tiempo inventado (el libro es el real, si hay)
+    -- Current book: fake time (book itself is real, if any)
     local file = G_reader_settings:readSetting("lastfile")
     if file then
         st.current = { file = file, read_secs = 3 * 3600 + 20 * 60, read_pages = 160 }
@@ -291,7 +291,7 @@ function M.fakeRecap(mode, year, month)
         weekdays = {}, fav_weekday = nil,
         finished_books = {},
     }
-    -- (capturas del README: libros y autor de los libros libres de derechos)
+    -- (README screenshots: books and author from public-domain books)
     if M._fake_books and #M._fake_books >= 3 then
         for i = 1, 3 do
             res.top_books[i].title = M._fake_books[i].title
@@ -388,8 +388,8 @@ function M.fakeRecap(mode, year, month)
 end
 
 ---------------------------------------------------------------------------
--- Widgets de prueba: datos inventados para que todos muestren algo.
--- books = rutas de libros reales (para las portadas); puede estar vacía.
+-- Test widgets: fake data so all of them show something.
+-- books = paths of real books (for covers); may be empty.
 ---------------------------------------------------------------------------
 function M.fakeWidgetData(id, books)
     local function book(i)
@@ -438,13 +438,13 @@ function M.fakeWidgetData(id, books)
         for _i, c in ipairs(d.covers) do if c.path then table.insert(list, c) end end
         d.covers = list
     end
-    return d -- nil: el widget usa sus datos reales (Buscar, Diccionario…)
+    return d -- nil: widget uses its real data (Search, Dictionary…)
 end
 
 ---------------------------------------------------------------------------
--- Galería de hojas: abre una a una todas las ventanas que ahora salen como
--- hoja inferior, con datos del último libro (o inventados si no hay).
--- Deslizar ← / → pasa a la siguiente / anterior; tocar fuera la cierra.
+-- Sheet gallery: opens one by one all windows that now appear as a
+-- bottom sheet, with data from the last book (or fake data if none).
+-- Swipe ← / → goes to next / previous; tapping outside closes it.
 ---------------------------------------------------------------------------
 local function runSwipeGallery(pages, tag, on_finish)
     local UIManager = require("ui/uimanager")
@@ -461,7 +461,7 @@ local function runSwipeGallery(pages, tag, on_finish)
     local swiping = false
     local function hook(w, i)
         local orig = w.handleEvent
-        -- Al cerrarse sin deslizar (tocar fuera, cerrar…): fin de la galería
+        -- When closed without swiping (tap outside, close…): end of gallery
         local orig_cw = w.onCloseWidget
         w.onCloseWidget = function(...)
             if not swiping then
@@ -509,9 +509,9 @@ local function runSwipeGallery(pages, tag, on_finish)
     show_page(1, 1)
 end
 
--- Página a pantalla completa: muestra "content" y se cierra al tocar. Los
--- toques no llegan a lo de dentro (una vista de prueba no debe abrir libros ni
--- cambiar la vista del explorador). on_close: liberar portadas, etc.
+-- Full-screen page: shows "content" and closes on tap. Taps
+-- do not reach inside (a test view must not open books or
+-- change the file browser view). on_close: free covers, etc.
 local function galleryPage(content, on_close)
     local UIManager = require("ui/uimanager")
     local InputContainer = require("ui/widget/container/inputcontainer")
@@ -543,10 +543,10 @@ local function galleryPage(content, on_close)
     UIManager:show(page, "full")
     return page
 end
-M.galleryPage = galleryPage -- también lo usan los tests automáticos (dev/tests/widgets.lua)
+M.galleryPage = galleryPage -- also used by automated tests (dev/tests/widgets.lua)
 
 ---------------------------------------------------------------------------
--- Galería de widgets de Inicio: todos, en grande, pequeño e invertido
+-- Home widget gallery: all of them, large, small, and inverted
 ---------------------------------------------------------------------------
 function M.showWidgetGallery(aire)
     local logger = require("logger")
@@ -568,7 +568,7 @@ function M.showWidgetGallery(aire)
 end
 
 ---------------------------------------------------------------------------
--- Galería de ventanas flotantes (las que no pasan a hoja inferior)
+-- Floating window gallery (those not turned into a bottom sheet)
 ---------------------------------------------------------------------------
 function M.showFloatingGallery(aire)
     local UIManager = require("ui/uimanager")
@@ -586,8 +586,8 @@ function M.showFloatingGallery(aire)
             { text = t.ok_text or _("OK"), is_enter_default = true, callback = function() UIManager:close(dlg) end },
         } }
         t.multi, t.ok_text = nil, nil
-        -- Sin teclado: es otra ventana encima y el deslizar de la galería la
-        -- cerraría a ella en vez del diálogo
+        -- No keyboard: it is another window on top and swiping the gallery would
+        -- close it instead of the dialog
         t.keyboard_visible = false
         dlg = InputDialog:new(t)
         UIManager:show(dlg)
@@ -666,7 +666,7 @@ function M.showSheetGallery(aire)
     local fm = aire.ui
     local noop = function() end
 
-    -- Datos reales: el último libro abierto
+    -- Real data: last opened book
     local file = G_reader_settings:readSetting("lastfile")
     if file and require("libs/libkoreader-lfs").attributes(file, "mode") ~= "file" then file = nil end
     local title, synopsis = _("The Name of the Wind"), nil
@@ -811,7 +811,7 @@ function M.showSheetGallery(aire)
         { _("3-button confirmation"), function()
             UIManager:show(require("ui/widget/multiconfirmbox"):new{
                 text = _("What do you want to do with this book?"),
-                aire_bold_text = title, -- el libro, en negrita
+                aire_bold_text = title, -- book title in bold
                 choice1_text = _("Delete"), choice1_callback = noop,
                 choice2_text = _("Move"), choice2_callback = noop,
                 cancel_callback = noop,
@@ -837,8 +837,8 @@ function M.showSheetGallery(aire)
 end
 
 ---------------------------------------------------------------------------
--- Galería de pantallas completas: abre una a una todas las vistas a pantalla
--- completa rediseñadas. Deslizar ← / → pasa a la siguiente / anterior.
+-- Full-screen gallery: opens one by one all redesigned full-screen
+-- views. Swipe ← / → goes to next / previous.
 ---------------------------------------------------------------------------
 function M.showFullscreenGallery(aire)
     local UIManager = require("ui/uimanager")
@@ -941,7 +941,7 @@ function M.showFullscreenGallery(aire)
             })
         end },
         { _("Folder shortcuts (with data)"), function()
-            local sc = fm and (fm.folder_shortcuts or fm.shortcuts) -- KOReader lo registra como folder_shortcuts
+            local sc = fm and (fm.folder_shortcuts or fm.shortcuts) -- KOReader registers it as folder_shortcuts
             if not (sc and sc.onShowFolderShortcutsDialog) then return end
             local orig = sc.folder_shortcuts
             sc.folder_shortcuts = {
@@ -954,7 +954,7 @@ function M.showFullscreenGallery(aire)
             restoreOnClose(sc.shortcuts_menu, function() sc.folder_shortcuts = orig end)
         end },
         { _("Folder shortcuts (empty)"), function()
-            local sc = fm and (fm.folder_shortcuts or fm.shortcuts) -- KOReader lo registra como folder_shortcuts
+            local sc = fm and (fm.folder_shortcuts or fm.shortcuts) -- KOReader registers it as folder_shortcuts
             if not (sc and sc.onShowFolderShortcutsDialog) then return end
             local orig = sc.folder_shortcuts
             sc.folder_shortcuts = {}
@@ -971,8 +971,8 @@ function M.showFullscreenGallery(aire)
                 local out = {}
                 for d, info in pairs(fm_data.days) do
                     local key = string.format("%04d-%02d-%02d", y, m, d)
-                    -- Misma forma que ReaderStatistics:getReadBookByDay: el calendario
-                    -- de KOReader necesita id (elige el tono de cada libro con id % n)
+                    -- Same shape as ReaderStatistics:getReadBookByDay: KOReader's calendar
+                    -- needs id (picks each book's shade with id % n)
                     out[key] = { { id = 1, title = title, duration = info.secs, time = info.secs, pages = info.pages } }
                 end
                 return out

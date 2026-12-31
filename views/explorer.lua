@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/views/explorer.lua
-    Modo Explorador: franjas superior (ruta, ordenar) e inferior (dock)
-    alrededor del explorador de archivos de KOReader.
-    Se carga desde main.lua como "mixin" (añade métodos a Aire).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Explorer mode: top strip (path, sort) and bottom strip (dock)
+    around KOReader's file browser.
+    Loaded from main.lua as a mixin (adds methods to Aire).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx)
-    -- Módulos y valores compartidos declarados aquí dentro: así no cuentan
-    -- como upvalues de esta función (LuaJIT admite 60).
+    -- Shared modules and values declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60).
     local BD = require("ui/bidi")
     local Device = require("device")
     local Geom = require("ui/geometry")
@@ -25,7 +25,7 @@ return function(Aire, ctx)
     local TOP_GAP_BELOW = ctx.TOP_GAP_BELOW
     local SIDE_PAD = ctx.SIDE_PAD
 
-    -- Ruta de la carpeta actual (como la mostraba la barra de KOReader)
+    -- Current folder path (as shown by KOReader's bar)
     function Aire:pathText(path)
         local fm = self.ui
         path = path or self._last_path or (fm.file_chooser and fm.file_chooser.path)
@@ -34,7 +34,7 @@ return function(Aire, ctx)
             or BD.directory(filemanagerutil.abbreviate(path))
     end
 
-    -- ¿Puede subir de carpeta el explorador?
+    -- Can the file browser go up a folder?
     function Aire:canExplorerGoUp(path)
         local fc = self.ui and self.ui.file_chooser
         path = path or self._last_path or (fc and fc.path) or filemanagerutil.getHomeFolder()
@@ -51,7 +51,7 @@ return function(Aire, ctx)
         end))
     end
 
-    -- Franja superior del explorador: barra de estado + título (Inicio / ‹ Carpeta) + ruta/Ordenar
+    -- Explorer top strip: status bar + title (Home / ‹ Folder) + path/Sort
     function Aire:buildTopArea(sw)
         local fm = self.ui
         local w = sw - 2 * S(SIDE_PAD)
@@ -68,9 +68,9 @@ return function(Aire, ctx)
                 sort_label = capFirst(col.text)
             end
         end
-        -- Hoja para elegir el orden (ui/sheet.lua), la misma que la de la
-        -- Librería: el orden actual relleno y debajo invertir / mezclar carpetas.
-        -- (El botón con el orden actual va en la cabecera.)
+        -- Sort picker sheet (ui/sheet.lua), same as Library's:
+        -- current sort filled, with reverse / mix folders below.
+        -- (Button with current sort goes in the header.)
         local function openSort()
             if not (fc and fc.collates) then return end
             local cur_col, cur_id = fc:getCollate()
@@ -117,8 +117,8 @@ return function(Aire, ctx)
         local folder_name = at_home and _("Home")
             or (cur_path == "/" and "/")
             or BD.directory((cur_path and cur_path:match("([^/]+)/*$")) or self:pathText(cur_path))
-        -- Cabecera común (ui/screen.lua): en subcarpetas, "‹ Carpeta" sube un
-        -- nivel; a la derecha, el orden actual ▾
+        -- Shared header (ui/screen.lua): in subfolders, "‹ Folder" goes up one
+        -- level; on the right, current sort ▾
         local AireScreen = package.loaded.aire_screen
         local title_w = AireScreen.header(w, {
             title = folder_name,
@@ -134,7 +134,7 @@ return function(Aire, ctx)
         table.insert(vg, title_w)
         table.insert(vg, VerticalSpan:new{ width = S(AireScreen.METRICS.SUB_GAP) })
 
-        -- Ruta como subtítulo (cortada por la izquierda si no cabe)
+        -- Path as subtitle (truncated on the left if it does not fit)
         local path_str = at_home and BD.directory(cur_path) or self:pathText(cur_path)
         local path_row
         path_row, self._path_w = AireScreen.subtitle(w, path_str, { truncate_left = true })
@@ -147,11 +147,11 @@ return function(Aire, ctx)
         }
     end
 
-    -- Alto que ocupan nuestras franjas en el explorador (se mide construyéndolas)
+    -- Height taken by our strips in the file browser (measured by building them)
     function Aire:chromeHeight()
         local sw = Screen:getWidth()
-        -- Medir sin pisar los widgets vivos (reloj, estado, ruta) de la vista
-        -- actual: se construyen copias y se restauran las referencias
+        -- Measure without overwriting live widgets (clock, status, path) of the current
+        -- view: build copies and restore references
         local saved = {}
         local KEYS = { "_explorer_can_up", "_path_w", "_status_group", "_status_update", "_status_w", "_top_clock_hidden", "_top_clock_w" }
         for _i, k in ipairs(KEYS) do saved[k] = self[k] end
@@ -178,7 +178,7 @@ return function(Aire, ctx)
         }, dock)
     end
 
-    -- ¿Está el explorador en la carpeta de inicio?
+    -- Is the file browser in the home folder?
     function Aire:isAtHomeFolder(path)
         local fc = self.ui and self.ui.file_chooser
         path = path or self._last_path or (fc and fc.path)
@@ -193,16 +193,16 @@ return function(Aire, ctx)
         local at_home = self:isAtHomeFolder(path)
         local can_up = self:canExplorerGoUp(path)
         if at_home ~= self._dock_at_home or can_up ~= self._explorer_can_up or can_up then
-            -- Cambia el marcado de Home en el dock o el nombre de la carpeta en cabecera
+            -- Updates Home highlight in dock or folder name in header
             self._dock_at_home = at_home
             self._explorer_can_up = can_up
             self:apply()
             UIManager:setDirty(self.ui, "ui")
             return
         end
-        if not self._path_w then return end -- (ruta oculta en el menú Explorador)
+        if not self._path_w then return end -- (path hidden in Explorer menu)
         self._path_w:setText(self:pathText(path))
         UIManager:setDirty(self.ui, "ui", Geom:new{ x = 0, y = 0, w = Screen:getWidth(), h = self._header_h or S(80) })
-        -- sin return true: FileManager también tiene que recibir el evento
+        -- no return true: FileManager must also receive the event
     end
 end

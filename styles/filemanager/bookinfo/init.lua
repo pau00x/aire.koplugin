@@ -1,41 +1,41 @@
 --[[
     aire.koplugin/styles/filemanager/bookinfo/init.lua
-    Se carga una vez desde main.lua.
+    Loaded once from main.lua.
 
-    "Información del libro" y demás pantallas de datos (KeyValuePage).
+    "Book information" and other data screens (KeyValuePage).
 
-    A) Jerarquía visual en todas las KeyValuePage (Información del libro,
-       Estadísticas, Estado del sistema…): nombres de campo en texto normal y
-       gris oscuro, valores en negro, líneas separadoras finas en gris.
+    A) Visual hierarchy across all KeyValuePage (Book information,
+       Stats, System status…): field names in regular dark gray
+       text, values in black, thin gray separator lines.
 
-    B) Información del libro reorganizada:
-         ┌───────┐ Título del libro
-         │portada│ Autor
-         │       │ Serie #2.5
-         │       │ Español
-         └───────┘ Palabras clave
-         Sinopsis en gris, 3 líneas…            (toca: texto completo)
-         LECTURA  Leyendo · 42 % · pág. 215 de 512
-                  Última lectura: hace 2 días
-                  Subrayados: 12 subrayados · 3 notas
-                  Tiempo de lectura: 3 h 25 min   (plugin Estadísticas)
-                  Páginas · Página actual · Reseña (si la hay)
-         ARCHIVO  Nombre · Formato · Tamaño "1,2 MB" · Fecha "15 nov 2026" ·
-                  Carpeta · Cuaderno
-       - Cabecera: tocar la portada la abre y tocar la sinopsis la muestra entera;
-         mantener pulsado título, autor, serie, idioma, palabras clave, sinopsis
-         o portada permite editarlos, como en las filas originales.
-       - Serie e índice en una sola fila (mantener pulsado: editar cualquiera).
-       - Se ocultan las filas sin dato ("N/D"), la reseña vacía y la valoración.
+    B) Reorganized Book information:
+         ┌───────┐ Book title
+         │cover  │ Author
+         │       │ Series #2.5
+         │       │ English
+         └───────┘ Keywords
+         Synopsis in gray, 3 lines…             (tap: full text)
+         READING  Reading · 42 % · p. 215 of 512
+                  Last read: 2 days ago
+                  Highlights: 12 highlights · 3 notes
+                  Reading time: 3 h 25 min        (Stats plugin)
+                  Pages · Current page · Review (if any)
+         FILE     Name · Format · Size "1.2 MB" · Date "15 Nov 2026" ·
+                  Folder · Notebook
+       - Header: tapping the cover opens it and tapping the synopsis shows it in full;
+         holding title, author, series, language, keywords, synopsis,
+         or cover lets you edit them, as in the original rows.
+       - Series and index in a single row (hold: edit either).
+       - Empty rows ("N/A"), empty review, and rating are hidden.
 
-    Piezas, en este orden:
-      rows     A), para todas las KeyValuePage
-      data     datos y filas de Información del libro
-      header   su cabecera con portada
+    Pieces, in this order:
+      rows     A), for all KeyValuePage
+      data     Book information data and rows
+      header   its header with cover
 
-    La paginación por puntos de estas pantallas está en styles/ui/pagination.lua.
-    Este archivo se carga antes que styles/ui/init.lua (ver main.lua), así que lee
-    KeyValueItem de la función original de KeyValuePage, sin envolver.
+    Dot pagination for these screens is in styles/ui/pagination.lua.
+    This file loads before styles/ui/init.lua (see main.lua), so it reads
+    KeyValueItem from KeyValuePage's original function, unwrapped.
 --]]
 
 local KeyValuePage = require("ui/widget/keyvaluepage")

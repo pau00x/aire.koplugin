@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/styles/ui/network.lua
-    Lista de redes wifi (NetworkSetting) como hoja de Aire: título, una fila por
-    red con su icono de señal y, a la derecha, qué hacer ("Desconectar",
-    "Editar"). KOReader usaba una ventana de alto fijo con franjas grises.
-    Conectar, guardar la contraseña y olvidar siguen siendo de KOReader.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    Wi-Fi network list (NetworkSetting) as an Aire sheet: title, one row per
+    network with its signal icon, and action on the right ("Disconnect",
+    "Edit"). KOReader used a fixed-height window with gray stripes.
+    Connecting, saving password, and forgetting remain KOReader's.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -57,7 +57,7 @@ safeWrap(NetworkItem, "init", function(_orig, self)
     self.display_ssid = util.fixUtf8(self.info.ssid, "�")
     self.btn_disconnect, self.btn_edit_nw = nil, nil
 
-    -- Zona de la derecha: un poco más alta y ancha que su texto, para el dedo
+    -- Right zone: slightly taller and wider than its text, for touch
     local function action(text)
         return FrameContainer:new{ bordersize = 0, padding = 0, padding_left = S(16),
             padding_top = S(12), padding_bottom = S(12),
@@ -83,7 +83,7 @@ safeWrap(NetworkItem, "init", function(_orig, self)
                 max_width = self.width - icon_w - S(L.ICON_GAP) - (right and right:getSize().w or 0) },
         } },
     }
-    -- (KOReader quita este elemento, el 2, al olvidar una red)
+    -- (KOReader removes this item, #2, when forgetting a network)
     if right then
         table.insert(self.content_container, RightContainer:new{ dimen = self.dimen:copy(), right })
     end
@@ -93,8 +93,8 @@ safeWrap(NetworkItem, "init", function(_orig, self)
 end, TAG)
 
 safeWrap(NetworkSetting, "init", function(orig, self, ...)
-    -- init de KOReader: el cierre al tocar fuera y la conexión automática. Las
-    -- filas se rehacen aquí con el ancho de la hoja
+    -- KOReader init: tap-outside close and auto-connect. Rows
+    -- are rebuilt here at sheet width
     local Sheet = package.loaded.aire_sheet
     local inner = AireScreen.sheetInnerWidth()
     self.width = inner

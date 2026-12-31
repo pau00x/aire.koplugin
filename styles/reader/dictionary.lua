@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/styles/reader/dictionary.lua
-    Ventana del diccionario y de Wikipedia (DictQuickLookup) como hoja. Se carga
-    una vez desde main.lua, después de styles/ui/floating.lua (que la coloca abajo).
+    Dictionary and Wikipedia popup (DictQuickLookup) as a sheet. Loaded
+    once from main.lua, after styles/ui/floating.lua (which places it at the bottom).
 
-      - El alto se ajusta a la definición; como máximo, el de KOReader.
-      - Sin los botones ◁◁ ▷▷: con varios resultados se cambia deslizando el dedo
-        (KOReader ya lo hacía) y los puntos de Aire, junto a la palabra, dicen en
-        cuál se está. En los aparatos sin pantalla táctil los botones se quedan.
-      - "(consulta: …)" solo si la palabra encontrada no es la buscada.
-    La ventana grande (ajuste de KOReader o artículo entero) no se toca.
+      - Height adjusts to the definition; at most KOReader's height.
+      - Without ◁◁ ▷▷ buttons: with multiple results you switch by swiping
+        (KOReader already supported it) and Aire's dots, next to the word, show
+        which one you are on. On non-touch devices the buttons stay.
+      - "(query: …)" only if the found word differs from the searched one.
+    The large window (KOReader setting or full article) is untouched.
 --]]
 
 local Device = require("device")
@@ -24,7 +24,7 @@ local TAG = "Aire/Dictionary"
 if DictQuickLookup._aire_compact_class then return end
 DictQuickLookup._aire_compact_class = true
 
-local ROW_MAX = 3 -- botones por fila al juntar las que se quedan con hueco
+local ROW_MAX = 3 -- buttons per row when merging rows that end up with room
 
 local function sameWord(a, b)
     if type(a) ~= "string" or type(b) ~= "string" then return false end
@@ -39,11 +39,11 @@ safeWrap(DictQuickLookup, "addQueryWordToResult", function(orig, self, ...)
     return orig(self, ...)
 end, TAG)
 
--- Quitar ◁◁ ▷▷ y juntar el botón que queda solo con la fila siguiente
+-- Remove ◁◁ ▷▷ and merge the lone button with the next row
 safeWrap(DictQuickLookup, "buildButtonLayout", function(orig, self, ...)
     local rows = orig(self, ...)
     if not self._aire_compact or not Device:isTouchDevice() or type(rows) ~= "table" then return rows end
-    local function visible(row) -- "Cerrar" se quita después (styles/ui/sheet_buttons.lua)
+    local function visible(row) -- "Close" is removed later (styles/ui/sheet_buttons.lua)
         local n = 0
         for _i, b in ipairs(row) do if b.id ~= "close" then n = n + 1 end end
         return n
@@ -76,7 +76,7 @@ safeWrap(DictQuickLookup, "buildButtonLayout", function(orig, self, ...)
     return out
 end, TAG)
 
--- Alto que necesita la definición ya montada (nil: no se sabe o no cabe entera)
+-- Height needed by the built definition (nil: unknown or does not fit whole)
 local function neededHeight(self)
     if self.is_html then
         local box = self.shw_widget and self.shw_widget.htmlbox_widget
@@ -97,8 +97,8 @@ safeWrap(DictQuickLookup, "_instantiateScrollWidget", function(orig, self, ...)
     orig(self, ...)
     local ok, h = pcall(neededHeight, self)
     if not ok or not h then return end
-    -- El HTML puede partirse en dos páginas justo con su alto medido (márgenes):
-    -- línea a línea hasta que quepa en una
+    -- HTML can split across two pages right at its measured height (margins):
+    -- line by line until it fits on one
     while h < self._aire_max_def_h do
         if self.text_widget.free then self.text_widget:free() end
         self.definition_height = h
@@ -114,9 +114,9 @@ safeWrap(DictQuickLookup, "_instantiateScrollWidget", function(orig, self, ...)
     end
 end, TAG)
 
--- Al pasar a otro resultado: volver a medir y ajustar la ventana
+-- When moving to another result: re-measure and resize the window
 safeWrap(DictQuickLookup, "update", function(orig, self, ...)
-    -- (antes de orig: al pasar de texto a HTML, KOReader ya cambia la definición)
+    -- (before orig: when switching from text to HTML, KOReader already changes the definition)
     local old_h = self._aire_compact and self.definition_widget and self.definition_widget:getSize().h
     orig(self, ...)
     if not old_h or not self.dict_frame then return end
@@ -132,8 +132,8 @@ safeWrap(DictQuickLookup, "update", function(orig, self, ...)
     self.height = self.height + new_h - old_h
     if new_h == old_h then return end
     local old = self.dict_frame.dimen and self.dict_frame.dimen:copy()
-    -- Los dos guardan su tamaño al pintarse: sin esto no se recolocaba abajo y
-    -- tocar fuera para cerrar miraba el marco anterior
+    -- Both cache their size on paint: without this it did not reposition at the bottom and
+    -- tapping outside to close checked the old frame
     self.movable.dimen = nil
     if old then
         self.dict_frame.dimen.h = old.h + new_h - old_h
@@ -145,7 +145,7 @@ safeWrap(DictQuickLookup, "update", function(orig, self, ...)
     end)
 end, TAG)
 
--- KOReader solo mira la definición; con dos líneas quedaba muy poco sitio
+-- KOReader only checks the definition; with two lines there was very little room
 safeWrap(DictQuickLookup, "onSwipe", function(orig, self, arg, ges)
     if self._aire_compact and self.results and #self.results > 1
             and self.dict_frame and self.dict_frame.dimen and ges.pos:intersectWith(self.dict_frame.dimen) then
@@ -161,7 +161,7 @@ safeWrap(DictQuickLookup, "onSwipe", function(orig, self, arg, ges)
     return orig(self, arg, ges)
 end, TAG)
 
--- "1 / 3" -> puntos (y nada con un solo resultado)
+-- "1 / 3" -> dots (and nothing with a single result)
 local function headerDots(self)
     local nb = self.displaynb_text
     if not nb or not self.dict_frame or not self.dict_frame[1] then return end

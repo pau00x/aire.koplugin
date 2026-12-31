@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/styles/ui/progress.lua
-    Barras de progreso (ProgressWidget) en forma de cápsula y sin borde.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    Capsule-shaped, borderless progress bars (ProgressWidget).
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -17,12 +17,12 @@ local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 
 -- stylua: ignore start
-local ROUNDED_PROGRESS_BARS     = uiOpt("rounded_bars")   -- barras de progreso en forma de cápsula
-local BORDERLESS_PROGRESS_BARS  = true   -- sin borde; si la pista es blanca se pinta en gris claro
+local ROUNDED_PROGRESS_BARS     = uiOpt("rounded_bars")   -- capsule-shaped progress bars
+local BORDERLESS_PROGRESS_BARS  = true   -- borderless; white track is painted light gray
 -- stylua: ignore end
 
 --===========================================================================
--- 10) BARRAS DE PROGRESO REDONDEADAS (PROGRESSWIDGET)
+-- 10) ROUNDED PROGRESS BARS (PROGRESSWIDGET)
 --===========================================================================
 if ROUNDED_PROGRESS_BARS and not ProgressWidget._rounded_capsule_patched then
     ProgressWidget._rounded_capsule_patched = true
@@ -32,8 +32,8 @@ if ROUNDED_PROGRESS_BARS and not ProgressWidget._rounded_capsule_patched then
         if not my_size or my_size.w == 0 or my_size.h == 0 then
             return orig_ProgressWidget_paintTo(self, bb, x, y)
         end
-        -- Si la barra ocupa todo el ancho de la pantalla y no tiene borde (pie de
-        -- lectura a sangre), mantener el dibujo recto original.
+        -- If the bar spans the full screen width and has no border (edge-to-edge
+        -- reading footer), keep the original straight drawing.
         if (not self.bordersize or self.bordersize == 0) and my_size.w >= Screen:getWidth() then
             return orig_ProgressWidget_paintTo(self, bb, x, y)
         end
@@ -50,7 +50,7 @@ if ROUNDED_PROGRESS_BARS and not ProgressWidget._rounded_capsule_patched then
 
         local bw = BORDERLESS_PROGRESS_BARS and 0 or (self.bordersize or 0)
         local mh = self.margin_h or 0
-        -- Sin borde, una pista blanca no se vería sobre fondo blanco: gris claro
+        -- Without a border, a white track would be invisible on white: light gray
         local track = self.bgcolor
         if BORDERLESS_PROGRESS_BARS then
             local ok, v = pcall(function() return self.bgcolor:getColor8().a end)
@@ -86,8 +86,8 @@ if ROUNDED_PROGRESS_BARS and not ProgressWidget._rounded_capsule_patched then
             end
         end
 
-        -- Relleno: si no llega a medio círculo no se dibuja (al 0 % salía una
-        -- raya vertical al principio); si llega, como mínimo un círculo
+        -- Fill: if under half a circle do not draw (at 0 % a vertical
+        -- line appeared at the start); otherwise at least a circle
         local min_fw = math.ceil(fill_height)
         local raw_fw = fill_width * (self.percentage or 0)
         if self.percentage and self.percentage > 0 and self.percentage <= 1 and raw_fw >= min_fw / 2 then

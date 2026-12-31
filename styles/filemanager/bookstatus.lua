@@ -1,11 +1,11 @@
 --[[
     aire.koplugin/styles/filemanager/bookstatus.lua
-    Rediseño moderno (Opción A) de BookStatusWidget ("Estado del libro"):
-      - Cabecera unificada de pantalla completa (barra de estado + ‹ Estado del libro + archivo)
-      - Hero compacto: portada redondeada + título + autor + barra de progreso + resumen
-      - Tarjeta gris "ESTADO DE LECTURA" con 3 píldoras (Leyendo / En pausa / Terminado)
-      - Tarjeta gris "VALORACIÓN" con etiqueta dinámica ("X de 5 estrellas") y 5 estrellas
-      - Tarjeta blanca redondeada "RESEÑA / NOTAS" que ocupa el resto del alto disponible
+    Modern redesign (Option A) of BookStatusWidget ("Book status"):
+      - Unified full-screen header (status bar + ‹ Book status + file)
+      - Compact hero: rounded cover + title + author + progress bar + summary
+      - Gray card "READING STATUS" with 3 pills (Reading / On hold / Finished)
+      - Gray card "RATING" with dynamic label ("X of 5 stars") and 5 stars
+      - Rounded white card "REVIEW / NOTES" taking the remaining available height
 --]]
 
 local BookList = require("ui/widget/booklist")
@@ -38,7 +38,7 @@ local TAG = "Aire/BookStatus"
 local C_ = _.pgettext
 local T = require("ffi/util").template
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local AireUI = package.loaded.aire_ui
 local S, face, BLACK, WHITE, GRAY_DARK, GRAY_CARD, GRAY_BORDER = AireUI.S, AireUI.face, AireUI.BLACK, AireUI.WHITE, AireUI.GRAY_DARK, AireUI.GRAY_CARD, AireUI.GRAY_BORDER
 
@@ -193,7 +193,7 @@ function BookStatusWidget:_aireBuildHero(inner_w)
         last = nil,
     })
     table.insert(meta, VerticalSpan:new{ width = S(6) })
-    -- (sin estadísticas del libro KOReader da "N/A": entonces, nada)
+    -- (without book stats KOReader gives "N/A": then nothing)
     local hours = self.getStatHours and tostring(self:getStatHours() or "") or ""
     hours = hours:match("%d") and " · " .. package.loaded.aire_ui.prettyDurations(hours) or ""
     table.insert(meta, TextBoxWidget:new{
@@ -252,8 +252,8 @@ function BookStatusWidget:_aireBuildStatusCard(inner_w)
             }
             if not self.readonly then
                 pill = AireUI.tappable(pill, function()
-                    -- KOReader espera (lista_de_opciones, índice): option_name[option_value].
-                    -- Con (clave, i) el estado se guardaba vacío (("reading")[1] == nil).
+                    -- KOReader expects (options_list, index): option_name[option_value].
+                    -- With (key, i) status was saved empty (("reading")[1] == nil).
                     self:onChangeBookStatus({ opt.key }, 1)
                     rebuildPills()
                     UIManager:setDirty(self, "ui")
@@ -422,8 +422,8 @@ safeWrap(BookStatusWidget, "getStatusContent", function(_orig, self, width)
     return top_group
 end, TAG)
 
--- Los mismos nombres de estado en todas partes (diálogo de un libro, Historial y
--- Colecciones de KOReader…): Leyendo / En pausa / Terminado, como en Aire
+-- Same status names everywhere (book dialog, KOReader's History and
+-- Collections…): Reading / On hold / Finished, as in Aire
 for _i, name in ipairs({ "status_strings", "status_strings_singular" }) do
     local names = package.loaded.aire_ui.getUpValue(BookList.getBookStatusString, name)
     if type(names) == "table" then

@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/dev/menu.lua
-    Menú Avanzado -> Pruebas. Solo va en la versión de desarrollo; menu.lua lo
-    carga si están las herramientas de prueba.
-    dofile(...)(self, Aire, ctx) -> entrada de menú
+    Advanced -> Tests menu. Only included in the dev build; menu.lua
+    loads it if test tools are present.
+    dofile(...)(self, Aire, ctx) -> menu entry
 --]]
 
 return function(self, Aire, ctx)
@@ -11,7 +11,7 @@ return function(self, Aire, ctx)
     local _ = require("gettext")
     local config = ctx.config
 
-    -- (una sola vez por sesión: sabe si ya hay pruebas en marcha)
+    -- (once per session: knows if tests are already running)
     local function getRunner()
         local runner = package.loaded.aire_test_runner
         if not runner then
@@ -28,7 +28,7 @@ return function(self, Aire, ctx)
         if runner then runner.showMenu(self, config, ctx.PLUGIN_DIR) end
     end
 
-    -- Tiempos de cada pantalla con los libros y estadísticas de verdad (speed.lua)
+    -- Timings for each screen with real books and stats (speed.lua)
     local function measureSpeed()
         local runner = getRunner()
         if not runner then return end
@@ -44,19 +44,19 @@ return function(self, Aire, ctx)
             end)
     end
 
-    -- Libros, widgets y estadísticas inventados, todo a la vez
+    -- Fake books, widgets, and stats, all at once
     local function hasDemo() return config.demo or config.demo_widgets or config.demo_stats end
     local function toggleDemo()
         local on = not hasDemo()
         config.demo, config.demo_widgets, config.demo_stats = on, on, on
         ctx.saveConfig()
         if self.closeGridViews then self:closeGridViews() end
-        self._gv = nil -- volver a cargar las vistas
+        self._gv = nil -- reload views
         self:apply()
         UIManager:setDirty(self.ui, "ui")
     end
 
-    -- Todo lo que dibuja Aire, con datos inventados: deslizar pasa de una a otra
+    -- Everything Aire draws, with fake data: swipe moves from one to the next
     local function showGalleries()
         local function item(text, fn_name)
             return { text = text, callback = function()
@@ -75,8 +75,8 @@ return function(self, Aire, ctx)
         }
     end
 
-    -- Lo que Aire ha apuntado en crash.log (avisos y errores), sin tener que
-    -- pasar el archivo al ordenador
+    -- What Aire logged in crash.log (warnings and errors), without having to
+    -- copy the file to a computer
     local function showWarnings()
         local lines = {}
         local fh = io.open(require("datastorage"):getDataDir() .. "/crash.log", "r")
@@ -105,8 +105,8 @@ return function(self, Aire, ctx)
             { text = "Galería de pantallas…", callback = function() UIManager:nextTick(showGalleries) end },
             { text = "Avisos de Aire (crash.log)", callback = showWarnings },
             {
-                -- Actualizaciones (views/update_sheet.lua): con esto la versión publicada
-                -- cuenta como nueva y se puede probar todo, también instalarla
+                -- Updates (views/update_sheet.lua): makes the published version
+                -- count as newer so everything can be tested, including installing it
                 text = "Probar una actualización",
                 checked_func = function() return ctx.update and ctx.update.fakeVersion() ~= nil end,
                 callback = function()

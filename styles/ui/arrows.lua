@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/ui/arrows.lua
-    Flechas de los botones de KOReader (◁ ▷ △ ▽ ⇱ ⇲…: búsqueda en el libro, visor
-    y editor de texto) con los iconos aire.chevron.*.
-    El botón sigue siendo de texto para KOReader (activar, desactivar, resaltar):
-    solo cambia lo que se pinta.
+    KOReader button arrows (◁ ▷ △ ▽ ⇱ ⇲…: in-book search, viewer,
+    and text editor) with aire.chevron.* icons.
+    The button stays a text button to KOReader (enable, disable, highlight):
+    only what is painted changes.
 --]]
 
 local BD = require("ui/bidi")
@@ -26,10 +26,10 @@ local ICONS = {
     ["▕◁"] = "aire.chevron.first", ["▷▏"] = "aire.chevron.last",
 }
 for glyph, icon in pairs({ ["▕◁"] = "aire.chevron.first", ["▷▏"] = "aire.chevron.last" }) do
-    ICONS[BD.ltr(glyph)] = icon -- (así llegan con la interfaz de derecha a izquierda)
+    ICONS[BD.ltr(glyph)] = icon -- (how they arrive in right-to-left UI)
 end
 
--- Icono que obedece a fgcolor, como un TextWidget: negro, blanco o desactivado
+-- Icon obeying fgcolor, like a TextWidget: black, white, or disabled
 local ArrowIcon = Widget:extend{ icon = nil, size = nil, fgcolor = nil }
 
 function ArrowIcon:init()
@@ -42,7 +42,7 @@ function ArrowIcon:paintTo(bb, x, y)
     local tone = self.fgcolor and self.fgcolor:getColor8().a or 0
     self.img.dim = tone > 0x40 and tone < 0xC0 or nil
     if tone >= 0xC0 then
-        -- Blanco sobre negro: se pinta sobre blanco y se invierte su recuadro
+        -- White on black: painted on white and its box inverted
         bb:paintRect(x, y, self.size, self.size, Blitbuffer.COLOR_WHITE)
         self.img:paintTo(bb, x, y)
         bb:invertRect(x, y, self.size, self.size)
@@ -53,7 +53,7 @@ end
 
 function ArrowIcon:free() self.img:free() end
 
-B.ToneIcon = ArrowIcon -- (también las teclas: keyboard.lua)
+B.ToneIcon = ArrowIcon -- (keys too: keyboard.lua)
 
 AireUI.safeWrap(Button, "init", function(orig, self, ...)
     orig(self, ...)

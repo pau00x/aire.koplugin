@@ -1,20 +1,20 @@
 --[[
     aire.koplugin/views/widgets/init.lua
-    Zona de widgets de Inicio (debajo de "Leyendo ahora").
+    Home widgets area (below "Currently reading").
 
-    Cuadrícula de 4 columnas por fila; cada widget ocupa 1 celda (pequeño) o
-    2 (grande, si la celda de la derecha está libre). El nº de filas depende del
-    espacio entre la tarjeta y el dock (hasta MAX_ROWS); el alto se ajusta.
+    4-column grid per row; each widget takes 1 cell (small) or
+    2 (large, if right cell is free). Row count depends on
+    space between card and dock (up to MAX_ROWS); height adjusts.
 
-    Submódulos en views/widgets/:
-      parts.lua    formatos, utilidades y piezas (OptionSheet, WidgetSlot, WidgetCell)
-      catalog.lua  catálogo de definiciones de widgets (W, ORDER)
-      picker.lua   presets, galería de pruebas, selector, opciones y modo edición
+    Submodules in views/widgets/:
+      parts.lua    formats, utilities, and pieces (OptionSheet, WidgetSlot, WidgetCell)
+      catalog.lua  widget definitions catalog (W, ORDER)
+      picker.lua   presets, test gallery, picker, options, and edit mode
 
-    Se guarda en config.home_widgets["fila:columna"] =
+    Saved in config.home_widgets["row:col"] =
         { id, span, invert, swap, hold_tap, period }
 
-    Se carga desde main.lua como "mixin". OJO: no usar "_" como variable.
+    Loaded from main.lua as a mixin. NOTE: do not use "_" as a variable.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -26,16 +26,16 @@ local GRAY_TEXT = Blitbuffer.COLOR_DARK_GRAY
 
 local COLS = 4
 local MAX_ROWS = 3
-local MIN_CELL_H = 84   -- por debajo de esto no se añade otra fila
-local MAX_CELL_H = 150  -- las celdas no crecen más
-local MIN_CELL_H_LAND = 68 -- en horizontal, junto a la tarjeta (dos columnas)
+local MIN_CELL_H = 84   -- below this no extra row is added
+local MAX_CELL_H = 150  -- cells do not grow taller
+local MIN_CELL_H_LAND = 68 -- in landscape, next to the card (two columns)
 
--- Colores: normal y con "Colores invertidos"
+-- Colors: normal and with "Inverted colors"
 local THEME_NORMAL = { bg = WHITE, fg = BLACK, fg2 = GRAY_TEXT, border = BLACK, inverted = false }
 local THEME_INVERTED = { bg = BLACK, fg = WHITE, fg2 = Blitbuffer.COLOR_GRAY_B, border = BLACK, inverted = true }
 
 local WIDGETS_DIR = (debug.getinfo(1, "S").source or ""):match("^@(.*)/[^/]*$") or "plugins/aire.koplugin/views/widgets"
--- Formatos, utilidades y piezas (hoja de opciones, hueco, celda)
+-- Formats, utilities, and pieces (option sheet, slot, cell)
 local Parts = dofile(WIDGETS_DIR .. "/parts.lua")
 local fileExists = Parts.fileExists
 local themedIcon, OptionSheet, WidgetSlot, WidgetCell = Parts.themedIcon, Parts.OptionSheet, Parts.WidgetSlot, Parts.WidgetCell
@@ -43,9 +43,9 @@ local CatalogFactory = dofile(WIDGETS_DIR .. "/catalog.lua")
 local PickerFactory = dofile(WIDGETS_DIR .. "/picker.lua")
 
 return function(Aire, ctx)
-    -- Módulos que usa el mixin, declarados aquí dentro: así no cuentan como
-    -- upvalues de esta función (LuaJIT admite 60). require devuelve el
-    -- mismo módulo que arriba.
+    -- Modules used by the mixin, declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60). require returns the
+    -- same module as above.
     local Blitbuffer = require("ffi/blitbuffer") -- luacheck: ignore 431
     local CenterContainer = require("ui/widget/container/centercontainer")
     local Font = require("ui/font")
@@ -79,12 +79,12 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------
-    -- Caché de los widgets costosos (cache = true: estadísticas, serie,
-    -- historial) y de sus portadas. Inicio se redibuja a menudo (wifi,
-    -- cargador, luz…) sin que esos datos cambien. La caché se vacía:
-    --   · al volver a Inicio desde otra pestaña (showHome),
-    --   · tras una acción que cambia datos (refreshSoon con invalidate),
-    --   · al cambiar de día, y al volver de un libro (FileManager nuevo).
+    -- Cache for expensive widgets (cache = true: stats, series,
+    -- history) and their covers. Home redraws often (wifi,
+    -- charger, frontlight…) without that data changing. Cache is cleared:
+    --   · when returning to Home from another tab (showHome),
+    --   · after an action that changes data (refreshSoon with invalidate),
+    --   · on day change, and returning from a book (new FileManager).
     ---------------------------------------------------------------------
     function Aire:invalidateWidgetData()
         self._w_cache = nil
@@ -102,16 +102,16 @@ return function(Aire, ctx)
         local key = w.id .. "|" .. tostring(opts.period or "") .. (config.demo_stats and "|demo" or "")
         if c[key] == nil then
             local ok, d = pcall(w.data, self, opts)
-            if not ok then return false, d end -- los errores no se guardan: se reintenta
+            if not ok then return false, d end -- errors are not cached: retry next time
             c[key] = d or false
         end
         return true, c[key] or nil
     end
 
-    -- Refrescar Inicio. invalidate = true tras una acción que cambia los datos
-    -- (estado de un libro…); sin él (wifi, luz, cargador) se reutiliza la caché.
-    -- Varios avisos seguidos con la misma espera son un solo refresco; con otra
-    -- espera no se juntan (el del wifi a los 2 s no puede salir antes).
+    -- Refresh Home. invalidate = true after an action that changes data
+    -- (book status…); without it (wifi, frontlight, charger) cache is reused.
+    -- Consecutive notices with the same delay collapse into one refresh; different
+    -- delays do not merge (the 2 s wifi one cannot fire early).
     local function refreshSoon(self, delay, invalidate)
         delay = delay or 0.5
         self._w_refresh = self._w_refresh or {}
@@ -133,7 +133,7 @@ return function(Aire, ctx)
         UIManager:scheduleIn(delay, pending.run)
     end
 
-    -- Al cerrar el explorador (main.lua)
+    -- When closing file browser (main.lua)
     function Aire:cancelWidgetRefresh()
         for _delay, pending in pairs(self._w_refresh or {}) do UIManager:unschedule(pending.run) end
         self._w_refresh = nil
@@ -153,7 +153,7 @@ return function(Aire, ctx)
         if fileExists(file) then filemanagerutil.openFile(self.ui, file) end
     end
 
-    -- Ficha del libro (booksheet.lua) o, si no está, la información del libro
+    -- Book sheet (booksheet.lua) or, if absent, book information
     local function bookSheet(self, file)
         if not fileExists(file) then return end
         local show = require("apps/filemanager/filemanager").aire_showBookSheetFor
@@ -163,7 +163,7 @@ return function(Aire, ctx)
                 item = { path = file, is_file = true, text = file:match("([^/]+)$") },
                 on_status = function() refreshSoon(self, 0, true) end,
                 on_refresh = function() refreshSoon(self, 0, true) end,
-                -- "Más opciones…": el menú completo de KOReader (el del explorador)
+                -- "More options…": full KOReader menu (file browser's)
                 more = function()
                     local fc = self.ui.file_chooser
                     if fc and fc._aire_orig_showFileDialog then
@@ -178,10 +178,10 @@ return function(Aire, ctx)
         if self.ui.bookinfo then self.ui.bookinfo:show(file) end
     end
 
-    -- Menú del libro (el mismo que al mantener un libro en la Librería)
+    -- Book menu (same as holding a book in Library)
     function Aire:showBookMenu(file) return bookSheet(self, file) end
 
-    -- Catálogo de widgets (views/widgets/catalog.lua)
+    -- Widget catalog (views/widgets/catalog.lua)
     local Catalog = CatalogFactory({
         config = config, saveConfig = saveConfig, Parts = Parts,
         refreshSoon = refreshSoon, docProps = docProps, openBook = openBook, bookSheet = bookSheet,
@@ -210,7 +210,7 @@ return function(Aire, ctx)
     local function buildContent(self, w, size, d, cw, ch, theme)
         local pad = S(10)
         local iw, ih = cw - 2 * pad, ch - 2 * pad
-        -- Pequeño con libro: portada + etiqueta corta debajo
+        -- Small with book: cover + short label below
         if size == "S" and d.file then
             local lbl = TextWidget:new{ text = d.small_sub or d.label or "", face = face(false, 11),
                 fgcolor = theme.fg2, max_width = iw, padding = 0 }
@@ -225,7 +225,7 @@ return function(Aire, ctx)
                 VerticalGroup:new{ align = "center", cover, VerticalSpan:new{ width = S(4) }, lbl },
             }
         end
-        -- Pequeño: icono, valor y etiqueta
+        -- Small: icon, value, and label
         if size == "S" then
             local vg = VerticalGroup:new{ align = "center" }
             table.insert(vg, themedIcon(theme, w.icon, S(24)))
@@ -240,7 +240,7 @@ return function(Aire, ctx)
             end
             return CenterContainer:new{ dimen = Geom:new{ w = cw, h = ch }, vg }
         end
-        -- Grande con cita
+        -- Large with quote
         if d.quote then
             local src = TextWidget:new{ text = "— " .. (d.sub or ""), face = face(false, 11), fgcolor = theme.fg2, max_width = iw, padding = 0 }
             local box = TextBoxWidget:new{
@@ -253,7 +253,7 @@ return function(Aire, ctx)
                 VerticalGroup:new{ align = "left", box, VerticalSpan:new{ width = S(4) }, src },
             }
         end
-        -- Grande: portada (libros) o icono, y textos a la derecha
+        -- Large: cover (books) or icon, and text on the right
         local left
         if d.file then left = coverThumb(self, d.file, math.floor(ih * 0.7), ih, theme.bg) end
         if not left and d.covers and #d.covers > 0 then
@@ -288,7 +288,7 @@ return function(Aire, ctx)
         }
     end
 
-    -- Acciones efectivas según las opciones (Mantener = tocar / Intercambiar)
+    -- Effective actions based on options (Hold = tap / Swap)
     local function actionsFor(w, opts)
         local tap, hold = w.tap, w.hold
         if opts.hold_tap and not w.hold then hold = w.tap end
@@ -303,7 +303,7 @@ return function(Aire, ctx)
             logger.warn("Aire/Widgets: error en", opts.id, d)
             d = { value = "—", label = w.title }
         end
-        -- Pruebas: datos inventados (devtools.lua, "Widgets de prueba")
+        -- Tests: fake data (devtools.lua, "Test widgets")
         if self._demo_widget_data then
             local ok_f, fd = pcall(self._demo_widget_data, opts.id)
             if ok_f and fd then d = fd end
@@ -344,12 +344,12 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------
-    -- Zona de widgets
+    -- Widgets area
     ---------------------------------------------------------------------
     local Picker
     local function placed()
         if config.home_widgets == nil then
-            -- Primera instalación: preset por defecto (se guarda para que no cambie)
+            -- First install: default preset (saved so it does not change)
             config.home_widgets = Picker.presetWidgets(Picker.DEFAULT_PRESET) or {}
             saveConfig()
         elseif type(config.home_widgets) ~= "table" then
@@ -363,7 +363,7 @@ return function(Aire, ctx)
         return true
     end
 
-    -- Presets, galería, selector, opciones y edición (views/widgets/picker.lua)
+    -- Presets, gallery, picker, options, and edit mode (views/widgets/picker.lua)
     Picker = PickerFactory({
         W = W, ORDER = ORDER, COLS = COLS,
         config = config, saveConfig = saveConfig, ctx = ctx,
@@ -372,7 +372,7 @@ return function(Aire, ctx)
     Picker.install(Aire)
 
     function Aire:buildWidgetArea(w, avail_h)
-        -- (Las portadas no se liberan aquí: se reutilizan entre redibujos; ver
+        -- (Covers are not freed here: reused across redraws; see
         -- invalidateWidgetData)
         local editing = self._widgets_edit
         local area = VerticalGroup:new{ align = "left" }
@@ -385,7 +385,7 @@ return function(Aire, ctx)
             table.insert(area, VerticalSpan:new{ width = S(8) })
             avail_h = avail_h - bar_h - S(8)
         end
-        -- Horizontal: cada fila de cuatro celdas se reparte en dos filas de dos
+        -- Landscape: each 4-cell row splits into two 2-cell rows
         local land = Screen:getWidth() > Screen:getHeight()
         local gap = S(land and 10 or ctx.WIDGET_GAP or 14)
         local ncols = land and COLS / 2 or COLS
@@ -398,7 +398,7 @@ return function(Aire, ctx)
         local rows = land and MAX_ROWS or math.min(MAX_ROWS, fit)
 
         local P = placed()
-        -- Pruebas: rellenar las celdas libres con widgets y datos inventados
+        -- Tests: fill free cells with fake widgets and data
         self._demo_widget_data = nil
         local TEST = self.getTestTools and self:getTestTools()
         if config.demo_widgets and TEST and TEST.fakeWidgetData then
@@ -430,7 +430,7 @@ return function(Aire, ctx)
                         if wd.needs_large and not free_right then
                             id = ids[next_i]; next_i = next_i % n + 1; wd = W[id]
                         end
-                        -- alternar: en las filas pares, widgets grandes si caben
+                        -- alternate: on even rows, large widgets if they fit
                         local span = (wd.needs_large or (r % 2 == 1 and free_right and c % 2 == 1)) and free_right and 2 or 1
                         demo[key] = { id = id, span = span }
                         c = c + span
@@ -439,7 +439,7 @@ return function(Aire, ctx)
             end
             P = demo
         end
-        -- Celdas en orden: { key, opts (o nil si está vacía), span }
+        -- Cells in order: { key, opts (or nil if empty), span }
         local lines = {}
         for r = 1, rows do
             local line, c, any = {}, 1, false
@@ -456,7 +456,7 @@ return function(Aire, ctx)
             if not land then
                 table.insert(lines, line)
             elseif any or editing then
-                -- Los grandes, en su propia fila; los pequeños, de dos en dos
+                -- Large ones on their own row; small ones two by two
                 local pair
                 for _i, cell in ipairs(line) do
                     if cell.span == 2 then
@@ -496,7 +496,7 @@ return function(Aire, ctx)
         return area
     end
 
-    -- La luz cambió (gesto, botón, diálogo): actualizar los widgets
+    -- Frontlight changed (gesture, button, dialog): update widgets
     function Aire:refreshWidgets()
         if self:isHomeVisible() then refreshSoon(self, 0.3) end
     end

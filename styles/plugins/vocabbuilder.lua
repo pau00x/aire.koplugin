@@ -1,12 +1,12 @@
 --[[
     aire.koplugin/styles/plugins/vocabbuilder.lua
-    Rediseño moderno (Opción C) de VocabularyBuilderWidget ("Constructor de vocabulario"):
-      - Primera palabra pendiente destacada arriba como tarjeta "SIGUIENTE REPASO"
-        con botones grandes Olvidada / La sé
-      - Resto de palabras en tarjetas con los mismos márgenes y separación que
-        las listas de Aire (Índice, Marcadores…)
-      - Cabecera unificada con subtítulo dinámico (número de palabras)
-    La paginación por puntos la pone styles/ui/pagination.lua, como en el resto de listas.
+    Modern redesign (Option C) of VocabularyBuilderWidget ("Vocabulary builder"):
+      - First due word highlighted at the top as a "NEXT REVIEW" card
+        with large Forgot / Got it buttons
+      - Remaining words in cards with the same margins and spacing as
+        Aire's lists (Table of contents, Bookmarks…)
+      - Unified header with dynamic subtitle (word count)
+    Dot pagination is added by styles/ui/pagination.lua, like other lists.
 --]]
 
 local BottomContainer = require("ui/widget/container/bottomcontainer")
@@ -32,21 +32,21 @@ local AireUI = package.loaded.aire_ui
 local S, face, BLACK, WHITE, GRAY_DARK, GRAY_CARD, GRAY_BORDER, GRAY_LINE = AireUI.S, AireUI.face, AireUI.BLACK, AireUI.WHITE, AireUI.GRAY_DARK, AireUI.GRAY_CARD, AireUI.GRAY_BORDER, AireUI.GRAY_LINE
 
 
--- Mismos espacios que las listas de Aire: el margen lateral común
--- (ui/screen.lua), S(8) entre tarjetas, la primera pegada al título y lo
--- que sobra, abajo (KOReader repartía el sobrante entre las filas y dejaba
--- medio margen arriba).
+-- Same spacing as Aire's lists: shared side margin
+-- (ui/screen.lua), S(8) between cards, first flush with title, and
+-- leftover space at the bottom (KOReader spread leftover space between rows and left
+-- half a margin at the top).
 local SIDE_PAD, GAP = package.loaded.aire_screen.METRICS.SIDE, 8
 
 
--- En español y catalán KOReader dice "Descartar" / "Listo", que no es lo que
--- hacen (la palabra vuelve pronto o se da por sabida). En los demás idiomas, lo
--- que diga KOReader.
+-- In Spanish and Catalan KOReader says "Descartar" / "Listo", which is not what
+-- they do (the word returns soon or is marked known). In other languages, use
+-- whatever KOReader says.
 local C_ = _.pgettext
 local orKOReader = package.loaded.aire_ui.orKOReader
 local FORGOT, GOT_IT = orKOReader(C_("aire", "Forgot"), "Forgot"), orKOReader(C_("aire", "Got it"), "Got it")
 
--- Ancho de los dos botones: el que pida el texto más largo ("Vergessen", "Dimenticato")
+-- Width of both buttons: whatever the longest text needs ("Vergessen", "Dimenticato")
 local pill_w
 local function pillWidth()
     if pill_w then return pill_w end
@@ -83,7 +83,7 @@ local function makePill(w, h, label, black, on_tap)
     return AireUI.tappable(pill, on_tap)
 end
 
-local getUpValue = package.loaded.aire_ui.getUpValue -- (seguro: comprueba el tipo)
+local getUpValue = package.loaded.aire_ui.getUpValue -- (safe: checks type)
 
 local function showEmptyVocab(vb)
     if not (vb and vb.main_content) then return end
@@ -116,7 +116,7 @@ local function patchItemClass(VocabItemWidget)
             and self.has_review_buttons)
         local card_w = self.width
         local card_h = self.height
-        local pad = S(package.loaded.aire_screen.LIST.CARD_PAD) -- (tamaños de las tarjetas de lista)
+        local pad = S(package.loaded.aire_screen.LIST.CARD_PAD) -- (list card sizes)
         local in_w = card_w - 2 * pad - 2 * Size.border.thin
         local gap = S(8)
         local btn_w, btn_h = pillWidth(), S(30)
@@ -132,7 +132,7 @@ local function patchItemClass(VocabItemWidget)
             })
         end
         table.insert(text_col, TextWidget:new{
-            -- (la palabra en normal: es un elemento final, como en las demás listas)
+            -- (word in regular weight: it is a leaf item, like in other lists)
             text = self.item.word or "", face = face(false, package.loaded.aire_screen.LIST.TITLE), fgcolor = BLACK,
             max_width = text_w, padding = 0,
         })
@@ -151,7 +151,7 @@ local function patchItemClass(VocabItemWidget)
             table.insert(row_hg, HorizontalSpan:new{ width = gap })
             table.insert(row_hg, makePill(btn_w, btn_h, FORGOT, false, function() self:onForgot() end))
             table.insert(row_hg, HorizontalSpan:new{ width = gap })
-            -- (en negro solo la que toca repasar ahora)
+            -- (black only for the one due for review now)
             table.insert(row_hg, makePill(btn_w, btn_h, GOT_IT, is_hero, function() self:onGotIt() end))
         end
 
@@ -161,7 +161,7 @@ local function patchItemClass(VocabItemWidget)
             bordersize = Size.border.thin,
             color = is_hero and GRAY_BORDER or GRAY_LINE,
             background = is_hero and GRAY_CARD or WHITE,
-            radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (tarjeta de lista: ui/screen.lua)
+            radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (list card: ui/screen.lua)
             padding = 0,
             padding_left = pad,
             padding_right = pad,
@@ -192,9 +192,9 @@ local function patchMenuDialog(MenuDialog)
     end, TAG)
 end
 
--- Pie del widget (frame → OverlapGroup → BottomContainer → VerticalGroup
--- {línea, page_info}): sin la línea gruesa encima de la paginación y con el
--- tamaño recalculado si page_info ha cambiado
+-- Widget footer (frame → OverlapGroup → BottomContainer → VerticalGroup
+-- {line, page_info}): without the thick line above pagination and with
+-- recalculated size if page_info changed
 local function fixFooter(vb)
     local og = vb[1] and vb[1][1]
     local bc = og and og[#og]
@@ -205,15 +205,15 @@ local function fixFooter(vb)
     end
 end
 
--- La clase del widget se parchea al cargar el plugin, antes de abrirlo: así
--- init, alturas y filas usan los espacios de Aire desde la primera vez.
+-- The widget class is patched when loading the plugin, before opening it: so
+-- init, heights, and rows use Aire's spacing from the first time.
 local function patchWidgetClass(VBW)
     if not VBW or VBW._aire_vb_layout then return end
     VBW._aire_vb_layout = true
 
     safeWrap(VBW, "refreshFooter", function(orig_rf, self, ...)
         local r = orig_rf(self, ...)
-        -- KOReader vuelve a poner aquí el ancho de las filas
+        -- KOReader resets row width here
         if self.dimen then self.item_width = self.dimen.w - 2 * S(SIDE_PAD) end
         return r
     end, TAG)
@@ -236,7 +236,7 @@ local function patchWidgetClass(VBW)
     patchItemClass(getUpValue(orig_pop, "VocabItemWidget"))
     safeWrap(VBW, "_populateItems", function(orig, self, ...)
         local r = orig(self, ...)
-        -- Sin el medio margen que KOReader pone antes de la primera fila
+        -- Without the half margin KOReader puts before the first row
         local mc = self.main_content
         local first = mc and mc[1]
         if first and #mc > 1 and first.width and first.width > 0 and first[1] == nil then
@@ -248,7 +248,7 @@ local function patchWidgetClass(VBW)
     end, TAG)
 
     safeWrap(VBW, "init", function(orig_init, self, ...)
-        -- Dock en el explorador, como las demás listas a pantalla completa
+        -- Dock in the file browser, like other full-screen lists
         local AireScreen = package.loaded.aire_screen
         local dock, reserve = AireScreen.fullscreenDock(self)
         if dock then
@@ -262,8 +262,8 @@ local function patchWidgetClass(VBW)
 
     patchMenuDialog(getUpValue(VBW.onShowMenu, "MenuDialog"))
 
-    -- Paginación por puntos (styles/ui/pagination.lua; se carga después, pero
-    -- este parche se ejecuta más tarde, al crear el plugin)
+    -- Dot pagination (styles/ui/pagination.lua; loaded later, but
+    -- this patch runs later, when creating the plugin)
     local Menu = require("ui/widget/menu")
     if Menu._aire_patch_vocab_footer then Menu._aire_patch_vocab_footer(VBW) end
 end
@@ -287,20 +287,20 @@ local function patchPlugin(VocabBuilder)
         local res = orig(self, ...)
         local w = self.widget
         if w and not VBW then
-            -- Plan B: parchear la clase al abrirlo la primera vez y rehacer la lista
+            -- Plan B: patch the class on first open and rebuild the list
             local mt = getmetatable(w)
             local cls = mt and mt.__index
             if type(cls) == "table" and not cls._aire_vb_layout then
                 local ok, err = pcall(patchWidgetClass, cls)
                 if ok then
-                    -- Con la clase ya parcheada, se vuelve a abrir entera: rehacer
-                    -- solo la lista dejaba el resto con las medidas de KOReader
-                    -- (márgenes mal la primera vez, bien a partir de la segunda).
-                    -- Es antes de que se pinte nada, así que no se ve el cambio.
-                    -- Se reabre por self:onShowVocabBuilder (no orig) para pasar
-                    -- también por lo que envuelve a esta función por fuera (la
-                    -- cabecera de Aire, styles/ui/titlebar.lua, que solo ajusta
-                    -- la primera barra de título que se crea).
+                    -- With the class already patched, reopen it completely: rebuilding
+                    -- only the list left the rest with KOReader's metrics
+                    -- (wrong margins on first open, right from the second onward).
+                    -- Happens before anything paints, so the change is invisible.
+                    -- Reopened via self:onShowVocabBuilder (not orig) so it also
+                    -- goes through outer wrappers of this function (Aire's
+                    -- header, styles/ui/titlebar.lua, which only adjusts
+                    -- the first title bar created).
                     local UIManager = require("ui/uimanager")
                     UIManager:close(w)
                     self.widget = nil
@@ -320,8 +320,8 @@ local function patchPlugin(VocabBuilder)
     logger.dbg("Aire/VocabBuilder: aplicado desde el plugin")
 end
 
--- Protegido: este parche se ejecuta dentro de FileManager:init; si falla sin
--- pcall, KOReader no llega a arrancar
+-- Protected: this patch runs inside FileManager:init; if it fails without
+-- pcall, KOReader cannot start
 userpatch.registerPatchPluginFunc("vocabbuilder", function(VocabBuilder)
     local ok, err = pcall(patchPlugin, VocabBuilder)
     if not ok then logger.warn("Aire/VocabBuilder: no se pudo aplicar:", err) end

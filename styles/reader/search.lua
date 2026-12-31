@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/styles/reader/search.lua
-    Rediseño moderno (Opción A + resumen arriba) de ReaderSearch ("Resultados de búsqueda"):
-      - Tarjeta fija superior "BÚSQUEDA ACTIVA" con el término y total de coincidencias
-      - Cada resultado en tarjeta blanca redondeada con "COINCIDENCIA N", página limpia
-        a la derecha y fragmento de texto debajo
-      - Subtítulo con Título · Autor
+    Modern redesign (Option A + summary on top) of ReaderSearch ("Search results"):
+      - Fixed top card "ACTIVE SEARCH" with the term and total matches
+      - Each result in a rounded white card with "MATCH N", clean page number
+        on the right, and text snippet below
+      - Subtitle with Title · Author
 --]]
 
 local Device = require("device")
@@ -20,7 +20,7 @@ local _ = require("gettext")
 local N_ = _.ngettext
 local T = require("ffi/util").template
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/Search"
 local AireUI = package.loaded.aire_ui
@@ -35,7 +35,7 @@ local function buildSummaryCard(rs, avail_w, pad_h)
     local query = rs.last_search_text or ""
     local total = rs.findall_results and #rs.findall_results or 0
     local card_w = avail_w - 2 * pad_h
-    local pad = S(package.loaded.aire_screen.LIST.CARD_PAD) -- (como las tarjetas de la lista)
+    local pad = S(package.loaded.aire_screen.LIST.CARD_PAD) -- (like list cards)
     local in_w = card_w - 2 * pad - 2 * Size.border.thin
 
     local card = FrameContainer:new{
@@ -43,7 +43,7 @@ local function buildSummaryCard(rs, avail_w, pad_h)
         bordersize = Size.border.thin,
         color = GRAY_BORDER,
         background = GRAY_CARD,
-        radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (tarjeta de lista: ui/screen.lua)
+        radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (list card: ui/screen.lua)
         padding = pad,
         VerticalGroup:new{
             align = "left",
@@ -76,15 +76,15 @@ local function buildSummaryCard(rs, avail_w, pad_h)
     }
 end
 
--- Tarjeta con el alto de su contenido (fragmento hasta 3 líneas, sin pasar de
--- item_h): el MenuItem se encoge a ese alto (su dimen es también la zona táctil)
+-- Card sized to its content (snippet up to 3 lines, not exceeding
+-- item_h): MenuItem shrinks to that height (its dimen is also the touch zone)
 local function styleSearchItem(item, item_w, item_h, pad_h)
     local entry = item.entry
     if not entry or item._aire_search_card_done then return end
     item._aire_search_card_done = true
-    -- Tarjeta común (ui/list.lua): "COINCIDENCIA N" arriba con la página a
-    -- la derecha y el fragmento (hasta 3 líneas, normal: es un elemento final;
-    -- KOReader da la palabra buscada en negrita) con el alto que necesite
+    -- Shared card (ui/list.lua): "MATCH N" at top with page on the
+    -- right and snippet (up to 3 lines, regular: leaf item;
+    -- KOReader bolds the matched word) with whatever height it needs
     local Lst = package.loaded.aire_list
     local card_w, max_card_h, gap_b = Lst.geometry(item_w, item_h, pad_h)
     local dim = false
@@ -96,7 +96,7 @@ local function styleSearchItem(item, item_w, item_h, pad_h)
     local card = Lst.card({
         meta = entry.idx and string.format(_("MATCH %d"), entry.idx) or _("MATCH"),
         right = page_str ~= "" and { text = page_str, strong = not dim } or nil,
-        -- (sin saltos: al empezar un párrafo se cortaba antes de la palabra)
+        -- (no newlines: starting a paragraph cut off before the word)
         title = (entry.text or ""):gsub("%s*\n%s*", " "), title_lines = "fill", title_max = 3,
         h = max_card_h, fit = true,
     }, card_w)
@@ -128,11 +128,11 @@ safeWrap(ReaderSearch, "onShowFindAllResults", function(orig_show, self, not_cac
         rm.items_per_page = 7
         rm.items_max_lines = nil
 
-        -- Reservar el alto de la tarjeta superior. Solo cuando Menu ha
-        -- recalculado de verdad (si no, available_height ya está descontado y
-        -- se encogería en cada llamada). Con "máx. líneas por elemento"
-        -- (items_max_lines) las páginas se reparten con available_height, así
-        -- que se vuelven a calcular con el alto ya descontado.
+        -- Reserve top card height. Only when Menu actually
+        -- recalculated (otherwise available_height is already subtracted and
+        -- would shrink on every call). With "max lines per item"
+        -- (items_max_lines) pages are split using available_height, so
+        -- recalculate them with the height already subtracted.
         safeWrap(rm, "_recalculateDimen", function(orig_recalc, self, ...)
             orig_recalc(self, ...)
             if not (self.available_height and self.perpage and self.perpage > 0 and self.item_dimen) then return end
@@ -153,7 +153,7 @@ safeWrap(ReaderSearch, "onShowFindAllResults", function(orig_show, self, not_cac
         safeWrap(rm, "updateItems", function(orig_update, self, select_number, ...)
             orig_update(self, select_number, ...)
             if not self.item_group then return end
-            -- Filas con el margen común (ui/list.lua); arriba, la tarjeta fija
+            -- Rows with shared margin (ui/list.lua); fixed card at top
             local avail_w, pad_h = package.loaded.aire_list.eachItem(self, function(child, aw, ih, ph)
                 styleSearchItem(child, aw, ih, ph)
             end, S(84))

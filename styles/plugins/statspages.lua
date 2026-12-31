@@ -1,17 +1,17 @@
 --[[
     aire.koplugin/styles/plugins/statspages.lua
-    Pantallas del plugin Estadísticas rehechas con las piezas de ui/pages.lua
-    (mismos datos y mismas acciones que KOReader; si algo falla, la de KOReader):
+    Stats plugin screens rebuilt with ui/pages.lua pieces
+    (same data and actions as KOReader; if anything fails, KOReader's):
 
-      Estadísticas libro actual (opción A): tarjeta de progreso con barra y
-        fecha estimada, 4 casillas (tiempo leído, por página, días, páginas de
-        hoy) y debajo el resto de datos en filas.
-      Intervalo de tiempo (opción A): tres tarjetas con su resumen (todo / esta
-        semana / este mes); cada lista (libros, semanas, meses) en tarjetas con
-        una barra proporcional.
-      Línea de tiempo de un día (hoy, o el que se toca en el calendario): horas seguidas de la primera a la
-        última lectura, los libros en una tarjeta-leyenda y flechas para
-        cambiar de día.
+      Current book stats (option A): progress card with bar and
+        estimated finish date, 4 cells (time read, per page, days, today's
+        pages), and the rest of the data in rows below.
+      Time range (option A): three cards with their summary (all / this
+        week / this month); each list (books, weeks, months) in cards with
+        a proportional bar.
+      Day timeline (today, or the one tapped in the calendar): consecutive hours from first to
+        last reading, books in a legend card, and arrows to
+        switch days.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -38,18 +38,18 @@ local T = require("ffi/util").template
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/Stats"
 
--- Pantallas comunes (ui/pages.lua, cargado una vez en main.lua)
+-- Shared screens (ui/pages.lua, loaded once in main.lua)
 local function getP() return package.loaded.aire_pages end
 
--- Tiempos como en el resto de Aire ("1 h 06 min"), también los que ya vienen
--- escritos por KOReader ("01:06:26")
+-- Times formatted like the rest of Aire ("1 h 06 min"), including those already
+-- formatted by KOReader ("01:06:26")
 local fmtDuration = package.loaded.aire_ui.duration
 local function pretty(text)
     local UI = package.loaded.aire_ui
     return (UI.prettyDate(UI.prettyDurations(text)):gsub("(%d)%%", "%1 %%"))
 end
 
--- Segundos aproximados de un texto de duración de KOReader ("1:05:00", "1h 05m", "1 h 05 min"…)
+-- Approximate seconds from a KOReader duration string ("1:05:00", "1h 05m", "1 h 05 min"…)
 local function parseDuration(str)
     str = tostring(str or "")
     local h, m, s = str:match("(%d+):(%d+):(%d+)")
@@ -68,13 +68,13 @@ local function parseDuration(str)
     return found and total or nil
 end
 
--- Quita "▸", "◂" y "ⓘ" del final de las claves de KOReader
+-- Strip "▸", "◂", and "ⓘ" from the end of KOReader keys
 local function plainKey(k)
     return (tostring(k or ""):gsub("%s*[\226][\150\151][\130\182\184]%s*$", ""):gsub("%s*\226\147\152%s*$", ""))
 end
 
 --===========================================================================
--- Estadísticas libro actual
+-- Current book stats
 --===========================================================================
 local CUR = {
     session_time = _("Time spent reading this session"), session_pages = _("Pages read this session"),
@@ -87,7 +87,7 @@ local CUR = {
     avg_page = _("Average time per page"),
 }
 
--- Tarjeta unificada estilo Estadísticas / Recap (blanca con borde fino negro y ancho exacto)
+-- Unified Stats / Recap style card (white with thin black border and exact width)
 local function statsCard(P, vg, w, pad)
     local p = pad or P.S(10)
     local in_w = math.max(10, w - 2 * (p + Size.border.thin))
@@ -130,7 +130,7 @@ local function buildCurrentStats(kv_pairs)
             local gap = S(10)
             local in_w = w - 2 * (pad + Size.border.thin)
 
-            -- 1. Tarjeta Progreso (blanca, borde fino negro, % a la derecha)
+            -- 1. Progress card (white, thin black border, % on the right)
             local cur = by.current and tostring(by.current[2]) or ""
             local pct = tonumber(cur:match("%((%d+)%%%)")) or 0
             local pages_txt = cur:gsub("%s*%(.-%)%s*$", "")
@@ -142,7 +142,7 @@ local function buildCurrentStats(kv_pairs)
             local prog_head = package.loaded.aire_ui.sides(in_w, ph, p_lbl, p_pct)
             local prog_foot
             if fin_txt and fin_txt ~= "" then
-                -- Qué fecha es: la prevista para acabarlo o la de cuando se acabó
+                -- Which date it is: estimated finish date or date finished
                 fin_txt = T(by.finish and _("Expected finish: %1") or _("Finished on: %1"), fin_txt)
                 local pl = TextWidget:new{ text = pages_txt, face = P.face(false, 12), fgcolor = P.GRAY_DARK, padding = 0 }
                 local pr = TextWidget:new{ text = fin_txt, face = P.face(false, 12), fgcolor = P.GRAY_DARK,
@@ -164,7 +164,7 @@ local function buildCurrentStats(kv_pairs)
             prog_card._aire_gap = gap
             table.insert(widgets, prog_card)
 
-            -- 2. 4 casillas KPI 2x2 (estilo Hitos de Recap)
+            -- 2. 4 2x2 KPI cells (Recap Milestones style)
             local tw = math.floor((w - gap) / 2)
             local tw2 = w - tw - gap
             local function kpiTile(id, cw)
@@ -185,7 +185,7 @@ local function buildCurrentStats(kv_pairs)
             table.insert(widgets, r1)
             table.insert(widgets, r2)
 
-            -- 3. Resto de métricas agrupadas en tarjeta DETALLES
+            -- 3. Remaining metrics grouped in DETAILS card
             local used = { current = true, read_time = true, avg_page = true, days = true, today_pages = true,
                 finish = true, finished = true }
             local rest = {}
@@ -207,7 +207,7 @@ local function buildCurrentStats(kv_pairs)
 end
 
 --===========================================================================
--- Intervalo de tiempo
+-- Time range
 --===========================================================================
 local function dbSummary(stats)
     pcall(stats.insertDB, stats)
@@ -219,8 +219,8 @@ local function dbSummary(stats)
         local wday = (t.wday + 5) % 7 -- lunes = 0
         local week_start = os.time{ year = t.year, month = t.month, day = t.day - wday, hour = 0 }
         local month_start = os.time{ year = t.year, month = t.month, day = 1, hour = 0 }
-        -- (page_stat, como las listas de KOReader que abre cada tarjeta: con
-        -- page_stat_data los totales no cuadrarían por el redondeo)
+        -- (page_stat, like KOReader's lists opened by each card: with
+        -- page_stat_data totals would not match due to rounding)
         local total, books, week, month = conn:rowexec(string.format([[
             SELECT sum(duration), count(DISTINCT id_book),
                    sum(CASE WHEN start_time >= %d THEN duration END),
@@ -234,7 +234,7 @@ local function dbSummary(stats)
     return res
 end
 
--- Lista en tarjetas con barra (semanas, meses, libros)
+-- Card list with bar (weeks, months, books)
 local function showListPage(stats, title, subtitle, kv_pairs, metric)
     local P = getP()
     local page
@@ -249,8 +249,8 @@ local function showListPage(stats, title, subtitle, kv_pairs, metric)
                 if v > maxv then maxv = v end
             end
             local widgets = {}
-            -- Tarjeta común (ui/list.lua): nombre (negrita si abre su
-            -- detalle), el dato a la derecha y la barra proporcional debajo
+            -- Shared card (ui/list.lua): name (bold if it opens its
+            -- detail), value on the right, and proportional bar below
             local Lst = package.loaded.aire_list
             for _i, e in ipairs(kv_pairs) do
                 if type(e) == "table" and e[1] then
@@ -286,7 +286,7 @@ local function showTimeRange(stats)
         _aire_dock_tab = "stats",
         title = _("Time range statistics"),
         build = function(_pg, w, h)
-            -- Tarjeta común (ui/list.lua): abre otra lista, en negrita y con ›
+            -- Shared card (ui/list.lua): opens another list, bold and with ›
             local function navCard(title, sub, on_tap)
                 return P.tappable(package.loaded.aire_list.card({
                     title = title, bold = true, sub = sub, right = { chevron = true }, fit = true,
@@ -314,12 +314,12 @@ local function showTimeRange(stats)
 end
 
 --===========================================================================
--- Línea de tiempo de hoy
+-- Today's timeline
 --===========================================================================
 local SHADES = { 0x00, 0x66, 0x99, 0x33, 0xBB, 0x55 }
 local function shade(i) return Blitbuffer.Color8(SHADES[((i - 1) % #SHADES) + 1]) end
 
--- Pista de una hora: línea fina y los ratos de lectura como barras redondeadas
+-- One-hour track: thin line and reading sessions as rounded bars
 local HourTrack = Widget:extend{ width = 0, height = 0, spans = nil }
 function HourTrack:getSize() return Geom:new{ w = self.width, h = self.height } end
 function HourTrack:paintTo(bb, x, y)
@@ -334,7 +334,7 @@ function HourTrack:paintTo(bb, x, y)
     end
 end
 
--- Ratos seguidos (menos de 3 minutos entre uno y otro), en una sola barra
+-- Back-to-back sessions (under 3 minutes apart) merged into one bar
 local function joined(periods)
     local list, res = {}, {}
     for _i, p in ipairs(periods or {}) do
@@ -352,7 +352,7 @@ local function joined(periods)
     return res
 end
 
--- Página de un día. date = { year, month, day } (nil: hoy); on_close(month), al volver
+-- Day page. date = { year, month, day } (nil: today); on_close(month), on return
 local function showTimeline(stats, date, on_close)
     local P = getP()
     local S = P.S
@@ -397,7 +397,7 @@ local function showTimeline(stats, date, on_close)
             local widgets = {}
             local pad = S(10)
             local gap = S(10)
-            -- En horizontal, las horas y los libros en dos columnas
+            -- In landscape, hours and books in two columns
             local Screen = require("device").screen
             local two_cols = Screen:getWidth() > Screen:getHeight() and #books > 0
             local card_w = two_cols and math.floor((w - gap) / 2) or w
@@ -405,7 +405,7 @@ local function showTimeline(stats, date, on_close)
             local colors = {}
             for i, b in ipairs(books) do colors[b.book_id] = shade(i) end
 
-            -- 1. Navegador de fecha arriba (idéntico a Calendario y Resumen)
+            -- 1. Date navigator at the top (identical to Calendar and Recap)
             local function goDay(delta)
                 day_ts = dayStart(os.date("*t", day_ts), delta)
                 load()
@@ -420,7 +420,7 @@ local function showTimeline(stats, date, on_close)
             nav_row._aire_gap = gap
             table.insert(widgets, nav_row)
 
-            -- Horas seguidas, de la primera a la última con lectura
+            -- Consecutive hours, from first to last with reading
             local by_hour, first_h, last_h = {}, nil, nil
             for hr = 0, 23 do
                 local a0, a1 = hr * 3600, (hr + 1) * 3600
@@ -440,7 +440,7 @@ local function showTimeline(stats, date, on_close)
                 end
             end
 
-            -- 3. Libros del día: tarjeta leyenda (la montamos antes para medir el espacio libre)
+            -- 3. Day's books: legend card (built first to measure free space)
             local legend_card
             if #books > 0 then
                 local list = VerticalGroup:new{
@@ -466,8 +466,8 @@ local function showTimeline(stats, date, on_close)
                     if i > 1 then table.insert(list, P.line(in_w)) end
                     local row = package.loaded.aire_ui.sides(in_w, lh,
                         HorizontalGroup:new{ align = "center", Sq:new{}, HorizontalSpan:new{ width = S(10) }, name }, tm)
-                    -- Como en KOReader: tocar, estadísticas del libro (y vuelve
-                    -- aquí); mantener, borrar su tiempo de este día
+                    -- Same as KOReader: tap for book stats (and return
+                    -- here); hold to delete its time for this day
                     table.insert(list, P.tappable(row, b.callback and function()
                         stats.kv = page
                         b.callback()
@@ -483,12 +483,12 @@ local function showTimeline(stats, date, on_close)
                 legend_card._aire_gap = gap
             end
 
-            -- 2. Tarjeta Actividad por horas (altura dinámica para que quepa todo en 1 página)
+            -- 2. Hourly activity card (dynamic height so everything fits on 1 page)
             if first_h then
                 local act_lbl = P.label(_("HOURLY ACTIVITY"))
                 local used_h = nav_row:getSize().h + gap + (legend_card and not two_cols and (legend_card:getSize().h + gap) or 0)
                     + 2 * (pad + Size.border.thin) + act_lbl:getSize().h + S(8)
-                -- Horas seguidas; si no caben, solo las que tienen lectura
+                -- Consecutive hours; if they do not fit, only those with reading
                 local hours = {}
                 for hr = first_h, last_h do table.insert(hours, hr) end
                 if #hours * S(20) > h - used_h then
@@ -547,8 +547,8 @@ local function patchStats(ReaderStatistics)
     if not ReaderStatistics or ReaderStatistics._aire_stat_pages then return end
     ReaderStatistics._aire_stat_pages = true
 
-    -- Estadísticas libro actual: KOReader crea un KeyValuePage con este título
-    -- (desde el menú y desde la acción de gestos): se devuelve la pantalla de Aire
+    -- Current book stats: KOReader creates a KeyValuePage with this title
+    -- (from the menu and from gesture action): return Aire's screen
     if not KeyValuePage._aire_current_stats then
         KeyValuePage._aire_current_stats = true
         local title_cur = _("Current statistics")
@@ -584,7 +584,7 @@ local function patchStats(ReaderStatistics)
     end
 end
 
--- Protegido: los parches de plugins se ejecutan dentro de FileManager:init
+-- Protected: plugin patches run inside FileManager:init
 userpatch.registerPatchPluginFunc("statistics", function(plugin)
     local ok, err = pcall(patchStats, plugin)
     if not ok then logger.warn("Aire/Stats: no se pudo aplicar:", err) end

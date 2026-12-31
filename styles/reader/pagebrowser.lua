@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/reader/pagebrowser.lua
-    Rediseño moderno (Opción C) de PageBrowserWidget ("Explorador de páginas"):
-      - Cabecera unificada de pantalla completa (barra de estado + ‹ Explorador de páginas + menú + subtítulo)
-      - Cuadrícula de 4 columnas × 3 filas (estilo Librería) por defecto en vertical
-      - Miniaturas con esquinas redondeadas cuando está activa la opción
+    Modern redesign (Option C) of PageBrowserWidget ("Page browser"):
+      - Unified full-screen header (status bar + ‹ Page browser + menu + subtitle)
+      - 4 columns × 3 rows grid (Library style) by default in portrait
+      - Thumbnails with rounded corners when the setting is enabled
 --]]
 
 local Device = require("device")
@@ -22,14 +22,14 @@ local VerticalSpan = require("ui/widget/verticalspan")
 local Widget = require("ui/widget/widget")
 local logger = require("logger")
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local AireUI = package.loaded.aire_ui
 local safeWrap, withTemporaryNew = AireUI.safeWrap, AireUI.withTemporaryNew
 local TAG = "Aire/PageBrowser"
 
--- Miniaturas (explorador de páginas, mapa del libro): sin el dobladillo del
--- lector dentro de la imagen (la marca de marcador la pone el marco: cinta
--- negra, styles/ui/dialogs.lua)
+-- Thumbnails (page browser, book map): without the reader's dog-ear
+-- inside the image (bookmark mark is drawn by the frame: black
+-- ribbon, styles/ui/dialogs.lua)
 local ok_rt, ReaderThumbnail = pcall(require, "apps/reader/modules/readerthumbnail")
 if ok_rt and type(ReaderThumbnail) == "table" and ReaderThumbnail._getPageImage and not ReaderThumbnail._aire_ribbon then
     ReaderThumbnail._aire_ribbon = true
@@ -97,7 +97,7 @@ safeWrap(PageBrowserWidget, "init", function(orig_init, self)
         and (title_str .. " · " .. T(_("p. %1 / %2"), cur, total))
         or T(_("p. %1 / %2"), cur, total)
 
-    -- Cabecera de Aire (ui/screen.lua): ‹, ≡ (su menú) y subtítulo
+    -- Aire header (ui/screen.lua): ‹, ≡ (its menu), and subtitle
     return package.loaded.aire_screen.withTitleBar({
         only_fullscreen = true,
         back = function() self:onClose() end,
@@ -117,23 +117,23 @@ safeWrap(PageBrowserWidget, "updateLayout", function(orig_updateLayout, self)
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     local side = Screen:scaleBySize(SIDE)
     local bottom_pad = Screen:scaleBySize(12)
-    -- Si no hay preferencia guardada en vertical, usar 4×3 estilo Librería
+    -- If no portrait preference is saved, use Library-style 4×3
     if sw <= sh and self.ui and self.ui.doc_settings then
         local has_cols = self.ui.doc_settings:readSetting("page_browser_nb_cols")
             or G_reader_settings:readSetting("page_browser_nb_cols")
         local has_rows = self.ui.doc_settings:readSetting("page_browser_nb_rows")
             or G_reader_settings:readSetting("page_browser_nb_rows")
-        -- 4×3 solo mientras se calcula el diseño: se quita después para no
-        -- escribirlo en el .sdr de cada libro (si cambias filas o columnas
-        -- desde el menú, KOReader ya lo guarda él, también como global)
+        -- 4×3 only while computing layout: removed afterward so it is not
+        -- written to each book's .sdr (if you change rows or columns
+        -- from the menu, KOReader saves it itself, including globally)
         if not has_cols then self.ui.doc_settings:saveSetting("page_browser_nb_cols", 4) end
         if not has_rows then self.ui.doc_settings:saveSetting("page_browser_nb_rows", 3) end
         self._aire_tmp_cols, self._aire_tmp_rows = not has_cols, not has_rows
     end
-    -- Reservar margen inferior S(12) y márgenes laterales S(SIDE) para la cinta inferior
+    -- Reserve S(12) bottom margin and S(SIDE) side margins for the bottom strip
     self.dimen.h = sh - bottom_pad
-    -- updateLayout termina llamando a update(): se aplaza hasta haber puesto
-    -- nuestro ancho de cinta, para que la primera pintura ya salga con él
+    -- updateLayout ends by calling update(): deferred until we set
+    -- our strip width, so the first paint already uses it
     local had_own_update = rawget(self, "update")
     self.update = function() end
     local ok_l, err_l = pcall(orig_updateLayout, self)
@@ -154,9 +154,9 @@ safeWrap(PageBrowserWidget, "updateLayout", function(orig_updateLayout, self)
     self:update()
 end, TAG)
 
--- La cinta inferior es más estrecha que la pantalla y va centrada, pero
--- KOReader calcula el visor como si empezara en x = 0 (cinta más ancha que la
--- pantalla, bordes fuera): desplazar visor y líneas lo que se ha movido la cinta
+-- The bottom strip is narrower than the screen and centered, but
+-- KOReader computes the viewport as if it started at x = 0 (strip wider than
+-- screen, edges outside): shift viewport and lines by the strip offset
 local PB_BookMapRow = require("ui/widget/bookmapwidget").BookMapRow
 safeWrap(PageBrowserWidget, "update", function(orig_pb_update, self, ...)
     local res = orig_pb_update(self, ...)
@@ -234,7 +234,7 @@ local function applyCellThumbStyle(pb, cell)
     end
 end
 
--- (el método de KOReader es showTile; onShowTile no existe y nunca se llamaba)
+-- (KOReader's method is showTile; onShowTile does not exist and was never called)
 safeWrap(PageBrowserWidget, "showTile", function(orig_pb_showTile, self, grid_idx, page, ...)
     local res = orig_pb_showTile(self, grid_idx, page, ...)
     if self.grid then
@@ -268,7 +268,7 @@ safeWrap(PageBrowserWidget, "paintTo", function(orig_pb_paintTo, self, bb, x, y)
     return orig_pb_paintTo(self, bb, x, y)
 end, TAG)
 
--- Convertir el menú flotante del explorador de páginas en bottom sheet unificada
+-- Turn the page browser's floating menu into a unified bottom sheet
 safeWrap(PageBrowserWidget, "onShowMenu", function(orig_pb_menu, self)
     local ButtonDialog = require("ui/widget/buttondialog")
     return withTemporaryNew(ButtonDialog, function(base_new, cls, o)

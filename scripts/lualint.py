@@ -410,7 +410,7 @@ if __name__ == "__main__":
     unused = "-u" in args
     top = "-t" in args
     args = [a for a in args if a not in ("-u", "-t")]
-    if not args:  # sin archivos: todos los del plugin
+    if not args:  # no files: all plugin files
         root = Path(__file__).resolve().parent.parent
         args = [str(p) for p in sorted(root.rglob("*.lua"))]
     bad = 0

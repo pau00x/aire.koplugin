@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/ui/sheet_widgets.lua
-    Piezas de las hojas (zona tocable, barra con bolita, escalones, botón redondo) y
-    la franja de la barra de estado del lector, que las hojas tapan.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua
-    y lo que exportan las piezas anteriores).
+    Sheet pieces (touch zone, slider bar, steps, round button) and
+    the reader status bar strip, which sheets cover.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua
+    and what previous pieces export).
 --]]
 
 local B = ...
@@ -25,12 +25,12 @@ local S_ = function(n) return Screen:scaleBySize(n) end
 local AireScreen = package.loaded.aire_screen
 
 --===========================================================================
--- Hojas en el lector: tapan entera la barra de estado del libro (antes asomaba
--- un trozo de "177 / 312" por el hueco de debajo de la hoja)
+-- Sheets in the reader: cover the entire book status bar (previously a
+-- piece of "177 / 312" peeked through the gap below the sheet)
 --===========================================================================
 do
     local BottomContainer = require("ui/widget/container/bottomcontainer")
-    -- Franja de la barra de estado del lector, si se ve
+    -- Reader status bar strip, if visible
     local function footerStrip()
         local RUI = package.loaded["apps/reader/readerui"]
         local ui = RUI and RUI.instance
@@ -40,7 +40,7 @@ do
         if not h or h <= 0 then return nil end
         return Geom:new{ x = 0, y = Screen:getHeight() - h, w = Screen:getWidth(), h = h }
     end
-    -- container: el que lleva la hoja (la ventana lo tiene en [1])
+    -- container: the one holding the sheet (window has it at [1])
     local function coverFooter(container, bb)
         local strip = footerStrip()
         if not strip then return end
@@ -57,8 +57,8 @@ do
         end
         return orig(self, bb, x, y)
     end, TAG)
-    B.coverReaderFooter = coverFooter -- (el diccionario usa otro contenedor: floating.lua)
-    -- Al cerrarla, esa franja vuelve a pintarse
+    B.coverReaderFooter = coverFooter -- (dictionary uses another container: floating.lua)
+    -- On close, that strip is repainted
     safeWrap(UIManager, "close", function(orig, self, widget, ...)
         local root = type(widget) == "table" and widget[1]
         local strip = type(root) == "table" and rawget(root, "_aire_strip")
@@ -72,11 +72,11 @@ do
 end
 
 --===========================================================================
--- Componentes de las hojas (antes al principio de la sección 13): zona
--- tocable, barra con bolita, escalones y botón redondo
+-- Sheet components (previously at start of section 13): touch
+-- zone, slider bar, steps, and round button
 --===========================================================================
 
--- Zona tocable genérica: callback(ges)
+-- Generic touch zone: callback(ges)
 local Tap = InputContainer:extend{ callback = nil }
 function Tap:init()
     local s = self[1]:getSize()
@@ -90,7 +90,7 @@ function Tap:onAireTap(_args, ges)
     return true
 end
 
--- Barra fina redondeada con bolita (valor entre 0 y 1)
+-- Thin rounded bar with knob (value between 0 and 1)
 local SliderBar = Widget:extend{ width = 0, height = 0, ratio = 0 }
 function SliderBar:getSize() return Geom:new{ w = self.width, h = self.height } end
 function SliderBar:paintTo(bb, x, y)
@@ -108,7 +108,7 @@ function SliderBar:paintTo(bb, x, y)
     bb:paintCircle(kx, y + math.floor(self.height / 2), kr, BLACK, S_(2))
 end
 
--- Escalones tocables: n escalones, los k primeros rellenos
+-- Tappable steps: n steps, first k filled
 local StepBar = Widget:extend{ width = 0, height = 0, n = 1, k = 0 }
 function StepBar:getSize() return Geom:new{ w = self.width, h = self.height } end
 function StepBar:stepAt(px)
@@ -132,7 +132,7 @@ function StepBar:paintTo(bb, x, y)
     end
 end
 
--- Botón redondo con texto (− / +)
+-- Round button with text (− / +)
 local function roundButton(text, size, cb, hold_cb, show_parent, enabled)
     return Button:new{
         text = text, text_font_size = 22, text_font_bold = false,

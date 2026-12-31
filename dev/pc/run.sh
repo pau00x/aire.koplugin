@@ -1,11 +1,11 @@
 #!/bin/bash
-# KOReader con Aire en el PC (Ubuntu/WSL). Se lanza con scripts/pc.py.
-#   run.sh library <biblioteca>                 crea de cero una biblioteca de prueba
-#   run.sh open <biblioteca>                    ventana normal, a mitad de tamaño
-#   run.sh test <biblioteca> <pruebas> <salida> sin ventana, con informe y capturas
-#   run.sh readme <biblioteca> <libros> <salida> capturas del README con esos libros
-# Bibliotecas: vacia, media, llena (dev/pc/library.py), en ~/aire-bibliotecas.
-# Pantalla del Paperwhite 6: 1272x1696 a 300 ppp.
+# KOReader with Aire on PC (Ubuntu/WSL). Run via scripts/pc.py.
+#   run.sh library <library>                    creates a test library from scratch
+#   run.sh open <library>                       normal window, half size
+#   run.sh test <library> <tests> <output>      headless, with report and screenshots
+#   run.sh readme <library> <books> <output>    README screenshots with those books
+# Libraries: vacia, media, llena (dev/pc/library.py), in ~/aire-bibliotecas.
+# Paperwhite 6 screen: 1272x1696 at 300 dpi.
 set -eu
 mode="$1"
 lib="$2"
@@ -17,9 +17,9 @@ export KO_HOME="$root/koreader" LC_ALL=C.UTF-8
 case "$lib" in vacia|media|llena) ;; *) echo "Biblioteca desconocida: $lib"; exit 2 ;; esac
 [ -x "$app/luajit" ] || { echo "Falta KOReader en $app"; exit 2; }
 
-# Las pruebas usan una copia de la biblioteca, puesta en su misma ruta solo para
-# ellas (así pueden ir varias a la vez y la biblioteca no cambia). Abrirla o
-# crearla, de una en una.
+# Tests use a copy of the library, placed at the same path only for
+# them (so several can run in parallel and the library does not change). Open or
+# create it one at a time.
 mkdir -p "$HOME/aire-bibliotecas"
 exec 9> "$HOME/aire-bibliotecas/.$lib.lock"
 if { [ "$mode" = test ] || [ "$mode" = readme ]; } && [ -f "$root/biblioteca.json" ]; then
@@ -55,7 +55,7 @@ create() {
     rm -rf "$root"
     python3 "$src/dev/pc/library.py" files "$lib" "$root"
     plugin
-    # Primer arranque: KOReader crea sus bases de datos y lee portadas y series
+    # First run: KOReader creates its databases and reads covers and series
     AIRE_INDEX=1 AIRE_REPORT="$KO_HOME/informe.txt" hidden || true
     cat "$KO_HOME/informe.txt"
     python3 "$src/dev/pc/library.py" stats "$lib" "$root"
@@ -76,23 +76,23 @@ fi
 out="$4"
 mkdir -p "$out"
 export AIRE_TMP="$root/tmp" AIRE_REPORT="$KO_HOME/informe.txt"
-# (un enlace, como /tmp en el Kindle)
+# (a symlink, like /tmp on Kindle)
 rm -rf "$AIRE_TMP"
 mkdir -p "$root/tmp-real"
 ln -s "$root/tmp-real" "$AIRE_TMP"
-# "kindle": como allí, todas seguidas y sin nada de lo que es solo del PC
+# "kindle": like there, all in a row without PC-only tests
 [ "$3" = kindle ] && unset AIRE_TMP
 rm -rf "$AIRE_REPORT" "$KO_HOME/screenshots/aire_tests" "$KO_HOME/screenshots/aire_readme"
 if [ "$mode" = readme ]; then
-    # En inglés y con los libros en una ruta sin nada personal (sale en una
-    # captura); es una carpeta en memoria que solo ve este proceso
+    # In English and with books at a path with no personal info (appears in a
+    # screenshot); it is an in-memory folder visible only to this process
     export AIRE_README=/media/Books
     mount -t tmpfs tmpfs /media
     cp -r "$3" "$AIRE_README"
     sed -i 's/\["language"\] = "es"/["language"] = "en"/' "$KO_HOME/settings.reader.lua"
 else
     export AIRE_TESTS="$3"
-    # AIRE_LANG=de: la interfaz en otro idioma, para ver si los textos caben
+    # AIRE_LANG=de: UI in another language, to check if texts fit
     [ -z "${AIRE_LANG:-}" ] || sed -i "s/\[\"language\"\] = \"es\"/[\"language\"] = \"$AIRE_LANG\"/" "$KO_HOME/settings.reader.lua"
 fi
 code=0
