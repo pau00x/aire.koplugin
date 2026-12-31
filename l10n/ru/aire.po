@@ -1,0 +1,3576 @@
+# ru translations for aire.koplugin.
+# Entries marked '#, koreader' are translated by KOReader itself and are
+# NOT compiled into the plugin's .mo (it would override KOReader everywhere).
+msgid ""
+msgstr ""
+"Project-Id-Version: aire.koplugin\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+
+#: styles/reader/search.lua:59
+msgid "\"%1\" · %2 match"
+msgid_plural "\"%1\" · %2 matches"
+msgstr[0] "«%1» · %2 совпадение"
+msgstr[1] "«%1» · %2 совпадения"
+msgstr[2] "«%1» · %2 совпадений"
+msgstr[3] "«%1» · %2 совпадения"
+
+#: menu.lua:349
+msgid "\"Reading now\" card with light background"
+msgstr "Карточка «Сейчас читаю» на светлом фоне"
+
+#: views/booksheet.lua:167
+msgid "%1 % (%2 / %3 pp.)"
+msgstr "%1 % (%2 / %3 стр.)"
+
+#: views/booksheet.lua:159
+msgid "%1 % (on hold)"
+msgstr "%1 % (отложено)"
+
+#: views/home.lua:310
+msgid "%1 % read"
+msgstr "%1 % прочитано"
+
+#: views/grid/providers.lua:412
+msgctxt "aire"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: styles/plugins/statspages.lua:296 styles/plugins/statspages.lua:383 views/booksheet.lua:322 views/grid/books.lua:305 views/grid/providers.lua:97
+msgid "%1 book"
+msgid_plural "%1 books"
+msgstr[0] "%1 книга"
+msgstr[1] "%1 книги"
+msgstr[2] "%1 книг"
+msgstr[3] "%1 книги"
+
+#: views/stats/goals.lua:93
+msgid "%1 book/year"
+msgid_plural "%1 books/year"
+msgstr[0] "%1 книга/год"
+msgstr[1] "%1 книги/год"
+msgstr[2] "%1 книг/год"
+msgstr[3] "%1 книги/год"
+
+#: styles/reader/bookmap.lua:100
+msgid "%1 bookmark"
+msgid_plural "%1 bookmarks"
+msgstr[0] "%1 закладка"
+msgstr[1] "%1 закладки"
+msgstr[2] "%1 закладок"
+msgstr[3] "%1 закладки"
+
+#: views/grid/providers.lua:327 views/grid/providers.lua:328
+msgid "%1 collection"
+msgid_plural "%1 collections"
+msgstr[0] "%1 подборка"
+msgstr[1] "%1 подборки"
+msgstr[2] "%1 подборок"
+msgstr[3] "%1 подборки"
+
+#: menu.lua:239 views/stats/init.lua:357 views/stats/recap.lua:160 views/stats/recap.lua:655
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] "%1 день"
+msgstr[1] "%1 дня"
+msgstr[2] "%1 дней"
+msgstr[3] "%1 дня"
+
+#: styles/filemanager/bookinfo/data.lua:65 views/widgets/catalog.lua:398
+msgid "%1 day ago"
+msgid_plural "%1 days ago"
+msgstr[0] "%1 день назад"
+msgstr[1] "%1 дня назад"
+msgstr[2] "%1 дней назад"
+msgstr[3] "%1 дня назад"
+
+#: views/widgets/catalog.lua:427
+msgid "%1 day of reading"
+msgid_plural "%1 days of reading"
+msgstr[0] "%1 день чтения"
+msgstr[1] "%1 дня чтения"
+msgstr[2] "%1 дней чтения"
+msgstr[3] "%1 дня чтения"
+
+#: styles/plugins/calendar.lua:263 views/stats/calendar.lua:61 views/stats/recap.lua:434
+msgid "%1 day reading"
+msgid_plural "%1 days reading"
+msgstr[0] "%1 день чтения"
+msgstr[1] "%1 дня чтения"
+msgstr[2] "%1 дней чтения"
+msgstr[3] "%1 дня чтения"
+
+#: views/booksheet.lua:328 views/grid/books.lua:305 views/grid/providers.lua:99
+msgid "%1 finished"
+msgid_plural "%1 finished"
+msgstr[0] "завершено: %1"
+msgstr[1] "завершено: %1"
+msgstr[2] "завершено: %1"
+msgstr[3] "завершено: %1"
+
+#: views/grid/providers.lua:419
+msgid "%1 finished book"
+msgid_plural "%1 finished books"
+msgstr[0] "%1 завершённая книга"
+msgstr[1] "%1 завершённые книги"
+msgstr[2] "%1 завершённых книг"
+msgstr[3] "%1 завершённой книги"
+
+#: styles/ui/menulists.lua:98 styles/ui/menulists.lua:103
+msgid "%1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1 элемент"
+msgstr[1] "%1 элемента"
+msgstr[2] "%1 элементов"
+msgstr[3] "%1 элемента"
+
+#: views/widgets/catalog.lua:348
+msgid "%1 left"
+msgid_plural "%1 left"
+msgstr[0] "осталось %1"
+msgstr[1] "осталось %1"
+msgstr[2] "осталось %1"
+msgstr[3] "осталось %1"
+
+#: styles/reader/search.lua:60
+msgid "%1 match"
+msgid_plural "%1 matches"
+msgstr[0] "%1 совпадение"
+msgstr[1] "%1 совпадения"
+msgstr[2] "%1 совпадений"
+msgstr[3] "%1 совпадения"
+
+#: views/stats/goals.lua:92
+msgid "%1 min/day"
+msgstr "%1 мин/день"
+
+#: styles/filemanager/bookinfo/data.lua:72
+msgid "%1 month ago"
+msgid_plural "%1 months ago"
+msgstr[0] "%1 месяц назад"
+msgstr[1] "%1 месяца назад"
+msgstr[2] "%1 месяцев назад"
+msgstr[3] "%1 месяца назад"
+
+#: views/stats/recap.lua:439
+msgid "%1 of %2 days reading"
+msgstr "Чтение: %1 из %2 дней"
+
+#: styles/plugins/readerprogress.lua:133
+msgid "%1 page"
+msgid_plural "%1 pages"
+msgstr[0] "%1 страница"
+msgstr[1] "%1 страницы"
+msgstr[2] "%1 страниц"
+msgstr[3] "%1 страницы"
+
+#: styles/reader/bookmap.lua:98
+msgid "%1 page left"
+msgid_plural "%1 pages left"
+msgstr[0] "Осталась %1 стр."
+msgstr[1] "Осталось %1 стр."
+msgstr[2] "Осталось %1 стр."
+msgstr[3] "Осталось %1 стр."
+
+#: styles/plugins/readerprogress.lua:163
+msgid "%1 page read"
+msgid_plural "%1 pages read"
+msgstr[0] "прочитана %1 стр."
+msgstr[1] "прочитано %1 стр."
+msgstr[2] "прочитано %1 стр."
+msgstr[3] "прочитано %1 стр."
+
+#: styles/filemanager/bookinfo/data.lua:404 styles/filemanager/bookinfo/data.lua:408 styles/plugins/calendar.lua:262 styles/plugins/statspages.lua:460 views/booksheet.lua:175
+msgid "%1 pp."
+msgstr "%1 стр."
+
+#: styles/plugins/readerprogress.lua:154 views/stats/init.lua:199 views/stats/recap.lua:118 views/stats/recap.lua:436 views/stats/recap.lua:651
+msgid "%1 pp./h"
+msgstr "%1 стр./ч"
+
+#: styles/filemanager/shortcuts.lua:96
+msgid "%1 saved shortcut"
+msgid_plural "%1 saved shortcuts"
+msgstr[0] "%1 сохранённый ярлык"
+msgstr[1] "%1 сохранённых ярлыка"
+msgstr[2] "%1 сохранённых ярлыков"
+msgstr[3] "%1 сохранённого ярлыка"
+
+#: views/grid/providers.lua:98
+msgid "%1 series"
+msgid_plural "%1 series"
+msgstr[0] "%1 серия"
+msgstr[1] "%1 серии"
+msgstr[2] "%1 серий"
+msgstr[3] "%1 серии"
+
+#: views/stats/init.lua:598
+msgid "%1 started book"
+msgid_plural "%1 started books"
+msgstr[0] "%1 начатая книга"
+msgstr[1] "%1 начатые книги"
+msgstr[2] "%1 начатых книг"
+msgstr[3] "%1 начатой книги"
+
+#: views/stats/parts.lua:45
+msgid "%1 vs. the previous 7 days"
+msgstr "%1 по сравнению с предыдущими 7 днями"
+
+#: views/stats/parts.lua:46
+msgid "%1 vs. the previous month"
+msgstr "%1 по сравнению с предыдущим месяцем"
+
+#: views/stats/parts.lua:47
+msgid "%1 vs. the previous year"
+msgstr "%1 по сравнению с предыдущим годом"
+
+#: styles/filemanager/bookinfo/data.lua:68 views/widgets/catalog.lua:401
+msgid "%1 week ago"
+msgid_plural "%1 weeks ago"
+msgstr[0] "%1 неделю назад"
+msgstr[1] "%1 недели назад"
+msgstr[2] "%1 недель назад"
+msgstr[3] "%1 недели назад"
+
+#: styles/filemanager/bookinfo/data.lua:433
+msgid "%1 with note"
+msgid_plural "%1 with notes"
+msgstr[0] "%1 с заметкой"
+msgstr[1] "%1 с заметками"
+msgstr[2] "%1 с заметками"
+msgstr[3] "%1 с заметками"
+
+#: views/topbar.lua:127 views/topbar.lua:135
+msgid "%1, %2 %3"
+msgstr "%1, %3 %2"
+
+#: styles/plugins/readerprogress.lua:135
+msgid "%1/7 days"
+msgstr "%1/7 дней"
+
+#: views/stats/init.lua:405 views/stats/init.lua:408 views/stats/recap.lua:122
+msgid "%1/day"
+msgstr "%1/день"
+
+#: menu.lua:245
+#, koreader
+msgid "%1: %2"
+msgstr ""
+
+#: styles/reader/toc.lua:45
+msgid "%d %% of book"
+msgstr "%d %% книги"
+
+#: styles/reader/toc.lua:44
+msgid "%d %% of book · %d pp. left in chapter"
+msgstr "%d %% книги · до конца главы %d стр."
+
+#: dev/tests/regressions.lua:279 dev/tests/regressions.lua:280
+msgid "%d book"
+msgid_plural "%d books"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#: styles/filemanager/bookinfo/header.lua:244 styles/filemanager/bookstatus.lua:60
+msgid "%d of 5 stars"
+msgstr "%d из 5 звёзд"
+
+#: styles/ui/lightsheet.lua:160
+msgid "+ Brightness"
+msgstr "+ Яркость"
+
+#: views/stats/calendar.lua:193
+msgid "+%1 more"
+msgstr "+ещё %1"
+
+#: styles/filemanager/bookinfo/header.lua:243 styles/filemanager/bookstatus.lua:59
+msgid "1 of 5 stars"
+msgstr "1 из 5 звёзд"
+
+#: dev/devtools.lua:652
+msgid "12 of 30"
+msgstr ""
+
+#: menu.lua:464
+msgid "3 columns (large covers)"
+msgstr "3 столбца (крупные обложки)"
+
+#: dev/devtools.lua:811
+msgid "3-button confirmation"
+msgstr ""
+
+#: menu.lua:464
+msgid "4 columns"
+msgstr "4 столбца"
+
+#: menu.lua:465
+msgid "5 columns (large covers)"
+msgstr "5 столбцов (крупные обложки)"
+
+#: menu.lua:465
+msgid "6 columns"
+msgstr "6 столбцов"
+
+#: styles/plugins/readerprogress.lua:134
+msgid "7 days"
+msgstr "7 дней"
+
+#: views/update_sheet.lua:315
+msgid "A new version is available"
+msgstr "Доступна новая версия"
+
+#: dev/devtools.lua:1044
+msgid "A very entertaining short story within the Archive."
+msgstr ""
+
+#: styles/reader/search.lua:51
+msgid "ACTIVE SEARCH"
+msgstr "АКТИВНЫЙ ПОИСК"
+
+#: views/widgets/catalog.lua:232
+msgid "ADDED"
+msgstr "ДОБАВЛЕНО"
+
+#: views/stats/recap.lua:197
+msgid "ANNUAL RHYTHM"
+msgstr "РИТМ ЗА ГОД"
+
+#: views/widgets/catalog.lua:717
+msgid "Active"
+msgstr "Активен"
+
+#: views/stats/init.lua:304
+msgid "Activity summary"
+msgstr "Сводка активности"
+
+#: styles/reader/bookmark.lua:254
+#, koreader
+msgid "Add note"
+msgstr ""
+
+#: dev/devtools.lua:693
+msgid "Add to collection…"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:24 styles/filemanager/plusmenu.lua:29 styles/filemanager/shortcuts.lua:53
+#, koreader
+msgid "Add to folder shortcuts"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:24
+msgctxt "aire"
+msgid "Add to shortcuts"
+msgstr "Добавить в ярлыки"
+
+#: dev/devtools.lua:728 views/widgets/picker.lua:268
+msgid "Add widget"
+msgstr "Добавить виджет"
+
+#: menu.lua:698
+msgid "Advanced"
+msgstr "Дополнительно"
+
+#: core/genres.lua:107
+msgctxt "aire"
+msgid "Adventure"
+msgstr "Приключения"
+
+#: views/stats/recap.lua:41
+msgctxt "aire"
+msgid "Afternoon"
+msgstr "День"
+
+#: _meta.lua:9
+msgid "Aire"
+msgstr "Aire"
+
+#: views/update_sheet.lua:251 views/update_sheet.lua:308
+msgid "Aire %1"
+msgstr "Aire %1"
+
+#: views/power.lua:131 views/update_sheet.lua:535
+msgid "Aire %1 available"
+msgstr "Доступна Aire %1"
+
+#: views/update_sheet.lua:149
+msgid "Aire %1 installed"
+msgstr "Aire %1 установлена"
+
+#: dev/devtools.lua:796
+#, koreader
+msgid "Alarm"
+msgstr ""
+
+#: dev/devtools.lua:742 views/grid/init.lua:47 views/grid/init.lua:54
+#, koreader
+msgid "All"
+msgstr ""
+
+#: styles/plugins/statspages.lua:296 styles/plugins/statspages.lua:299
+#, koreader
+msgid "All books"
+msgstr ""
+
+#: views/booksheet.lua:326
+msgid "All finished"
+msgstr "Все завершены"
+
+#: views/grid/providers.lua:413 views/stats/init.lua:386 views/stats/init.lua:394 views/stats/recap.lua:431 views/stats/recap.lua:483
+msgid "All time"
+msgstr "За всё время"
+
+#: views/grid/providers.lua:421 views/widgets/catalog.lua:300
+#, koreader
+msgid "Always"
+msgstr ""
+
+#: views/stats/init.lua:392 views/stats/recap.lua:481
+msgid "Annual"
+msgstr "За год"
+
+#: views/stats/goals.lua:137
+msgid "Annual goal"
+msgstr "Годовая цель"
+
+#: views/stats/goals.lua:60
+msgid "Annual reading goal"
+msgstr "Годовая цель чтения"
+
+#: dev/devtools.lua:896
+msgid "Annual recap (test data)"
+msgstr ""
+
+#: dev/devtools.lua:775 menu.lua:379 styles/filemanager/sortwidget.lua:125 styles/filemanager/sortwidget.lua:138
+#, koreader
+msgid "Apply"
+msgstr ""
+
+#: views/topbar.lua:118
+msgctxt "aire"
+msgid "April"
+msgstr "апреля"
+
+#: menu.lua:417 menu.lua:438
+#, koreader
+msgid "Arrange items"
+msgstr ""
+
+#: views/widgets/catalog.lua:388
+msgid "At your pace, about %1 day"
+msgid_plural "At your pace, about %1 days"
+msgstr[0] "В вашем темпе, около %1 дня"
+msgstr[1] "В вашем темпе, около %1 дней"
+msgstr[2] "В вашем темпе, около %1 дней"
+msgstr[3] "В вашем темпе, около %1 дня"
+
+#: views/topbar.lua:119
+msgctxt "aire"
+msgid "August"
+msgstr "августа"
+
+#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:912 views/grid/init.lua:62
+msgid "Author"
+msgstr "Автор"
+
+#: menu.lua:226
+msgid "Auto power off"
+msgstr "Автовыключение"
+
+#: menu.lua:227
+msgid "Auto standby"
+msgstr "Авторежим ожидания"
+
+#: menu.lua:225
+msgid "Auto suspend"
+msgstr "Автоприостановка"
+
+#: menu.lua:539
+msgid "Automatic collections by author"
+msgstr "Автоматические подборки по автору"
+
+#: menu.lua:547
+msgid "Automatic collections by genre (keyword)"
+msgstr "Автоматические подборки по жанру (ключевому слову)"
+
+#: menu.lua:555
+msgid "Automatic collections by language"
+msgstr "Автоматические подборки по языку"
+
+#: views/grid/actions.lua:172
+msgid "Automatic: books by this author"
+msgstr "Автоматическая: книги этого автора"
+
+#: views/grid/actions.lua:175
+msgid "Automatic: books in this genre"
+msgstr "Автоматическая: книги этого жанра"
+
+#: views/grid/actions.lua:177
+msgid "Automatic: books in this language"
+msgstr "Автоматическая: книги на этом языке"
+
+#: dev/devtools.lua:915
+msgid "Average speed"
+msgstr ""
+
+#: styles/plugins/statspages.lua:84
+#, koreader
+msgid "Average time per day"
+msgstr ""
+
+#: styles/plugins/statspages.lua:87
+#, koreader
+msgid "Average time per page"
+msgstr ""
+
+#: styles/plugins/readerprogress.lua:137
+msgid "Avg. / day"
+msgstr "Ср. / день"
+
+#: styles/filemanager/bookinfo/data.lua:177
+msgid "BOOK"
+msgstr "КНИГА"
+
+#: styles/reader/bookmark.lua:32
+msgid "BOOKMARK"
+msgstr "ЗАКЛАДКА"
+
+#: styles/plugins/statspages.lua:448
+msgid "BOOKS TODAY"
+msgstr "КНИГИ СЕГОДНЯ"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Basque"
+msgstr ""
+
+#: views/topbar.lua:42 views/widgets/catalog.lua:622
+msgid "Battery"
+msgstr "Батарея"
+
+#: views/stats/recap.lua:157
+msgid "Best day"
+msgstr "Лучший день"
+
+#: views/stats/recap.lua:140
+msgid "Best month"
+msgstr "Лучший месяц"
+
+#: views/stats/recap.lua:160
+msgid "Best streak"
+msgstr "Максимум дней подряд"
+
+#: views/stats/recap.lua:654
+msgid "Best streak: %1"
+msgstr "Максимум дней подряд: %1"
+
+#: views/stats/recap.lua:146
+msgid "Best week"
+msgstr "Лучшая неделя"
+
+#: views/stats/recap.lua:138
+msgid "Best year"
+msgstr "Лучший год"
+
+#: core/genres.lua:114
+msgctxt "aire"
+msgid "Biography"
+msgstr "Биография"
+
+#: styles/filemanager/bookstatus.lua:164
+msgid "Book"
+msgstr "Книга"
+
+#: dev/devtools.lua:695 dev/devtools.lua:921
+#, koreader
+msgid "Book information"
+msgstr ""
+
+#: dev/devtools.lua:1053 styles/reader/bookmap.lua:259
+#, koreader
+msgid "Book map"
+msgstr ""
+
+#: styles/plugins/statspages.lua:85
+#, koreader
+msgid "Book marked as finished"
+msgstr ""
+
+#: dev/devtools.lua:710
+msgid "Book sheet"
+msgstr ""
+
+#: styles/plugins/statspages.lua:84
+#, koreader
+msgid "Book start date"
+msgstr ""
+
+#: dev/devtools.lua:910
+msgid "Book stats"
+msgstr ""
+
+#: styles/filemanager/bookstatus.lua:332
+#, koreader
+msgid "Book status"
+msgstr ""
+
+#: dev/devtools.lua:1046
+msgid "Book status (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1039
+msgid "Book status (with data)"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:437 styles/ui/menulists.lua:223 views/widgets/catalog.lua:670
+#, koreader
+msgid "Bookmarks"
+msgstr ""
+
+#: dev/devtools.lua:1086
+msgid "Bookmarks (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1069
+msgid "Bookmarks (with data)"
+msgstr ""
+
+#: views/widgets/catalog.lua:669
+msgid "Bookmarks and highlights"
+msgstr "Закладки и выделения"
+
+#: dev/devtools.lua:951
+#, koreader
+msgid "Books"
+msgstr ""
+
+#: styles/plugins/calendar.lua:153 views/stats/calendar.lua:33 views/widgets/picker.lua:81
+msgctxt "aire"
+msgid "Books"
+msgstr "Книги"
+
+#: views/grid/actions.lua:134
+msgid "Books are not deleted, only the collection."
+msgstr "Книги не удаляются, только подборка."
+
+#: styles/plugins/statspages.lua:304 styles/plugins/statspages.lua:305
+#, koreader
+msgid "Books by month"
+msgstr ""
+
+#: styles/plugins/statspages.lua:301 styles/plugins/statspages.lua:302
+#, koreader
+msgid "Books by week"
+msgstr ""
+
+#: core/genres.lua:120
+msgctxt "aire"
+msgid "Business"
+msgstr "Бизнес"
+
+#: styles/reader/toc.lua:61
+msgid "CURRENT BOOK · PAGE %d"
+msgstr "ТЕКУЩАЯ КНИГА · СТР. %d"
+
+#: styles/reader/bookmap.lua:105
+msgid "CURRENT CHAPTER"
+msgstr "ТЕКУЩАЯ ГЛАВА"
+
+#: styles/reader/toc.lua:61
+msgid "CURRENT CHAPTER · PAGE %d"
+msgstr "ТЕКУЩАЯ ГЛАВА · СТР. %d"
+
+#: styles/plugins/readerprogress.lua:151
+msgid "CURRENT SESSION"
+msgstr "ТЕКУЩИЙ СЕАНС"
+
+#: views/home.lua:423
+msgid "CURRENTLY READING"
+msgstr "СЕЙЧАС ЧИТАЮ"
+
+#: styles/plugins/calendar.lua:152 styles/plugins/calendar.lua:256 views/stats/calendar.lua:30 views/stats/calendar.lua:50 views/widgets/catalog.lua:422
+msgid "Calendar"
+msgstr "Календарь"
+
+#: dev/devtools.lua:986
+msgid "Calendar (empty)"
+msgstr ""
+
+#: dev/devtools.lua:897
+msgid "Calendar (test data)"
+msgstr ""
+
+#: dev/devtools.lua:967
+msgid "Calendar (with data)"
+msgstr ""
+
+#: dev/devtools.lua:585 dev/devtools.lua:827 styles/filemanager/sortwidget.lua:132 styles/ui/sheet_buttons.lua:142 views/stats/calendar.lua:136
+#, koreader
+msgid "Cancel"
+msgstr ""
+
+#: views/widgets/catalog.lua:616
+msgid "Capture"
+msgstr "Снимок"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Catalan"
+msgstr ""
+
+#: views/widgets/catalog.lua:510
+msgid "Catalog"
+msgstr "Каталог"
+
+#: views/widgets/picker.lua:345
+msgid "Change"
+msgstr "Изменить"
+
+#: styles/reader/toc.lua:145
+#, koreader
+msgid "Chapter"
+msgstr ""
+
+#: styles/reader/skim.lua:81
+msgid "Chapter %1 of %2"
+msgstr "Глава %1 из %2"
+
+#: dev/devtools.lua:1075
+msgid "Chapter 1"
+msgstr ""
+
+#: dev/devtools.lua:1077
+msgid "Chapter 7"
+msgstr ""
+
+#: dev/devtools.lua:1079
+msgid "Chapter 8"
+msgstr ""
+
+#: views/widgets/catalog.lua:627
+msgid "Charged"
+msgstr "Заряжена"
+
+#: views/widgets/catalog.lua:627
+msgid "Charging"
+msgstr "Заряжается"
+
+#: styles/plugins/devicestats.lua:62
+msgctxt "aire"
+msgid "Charging"
+msgstr "Зарядка"
+
+#: views/update_sheet.lua:484
+msgid "Check every week"
+msgstr "Проверять каждую неделю"
+
+#: views/update_sheet.lua:477
+#, koreader
+msgid "Check for updates"
+msgstr ""
+
+#: menu.lua:664
+msgid "Check patches and plugins on startup"
+msgstr "Проверять патчи и плагины при запуске"
+
+#: core/genres.lua:111
+msgctxt "aire"
+msgid "Children"
+msgstr "Детская"
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Chinese"
+msgstr ""
+
+#: styles/ui/menulists.lua:170
+msgid "Choose a file"
+msgstr "Выбрать файл"
+
+#: styles/ui/menulists.lua:171
+msgid "Choose a file or folder"
+msgstr "Выбрать файл или папку"
+
+#: styles/ui/menulists.lua:169
+msgid "Choose a folder"
+msgstr "Выбрать папку"
+
+#: dev/devtools.lua:901
+msgid "Classics"
+msgstr ""
+
+#: core/genres.lua:108
+msgctxt "aire"
+msgid "Classics"
+msgstr "Классика"
+
+#: menu.lua:673
+msgid "Clear cover thumbnails"
+msgstr "Очистить миниатюры обложек"
+
+#: dev/devtools.lua:696 styles/filemanager/sortwidget.lua:116 styles/filemanager/sortwidget.lua:123 styles/filemanager/sortwidget.lua:132 styles/ui/sheet_buttons.lua:121
+#, koreader
+msgid "Close"
+msgstr ""
+
+#: views/widgets/catalog.lua:501 views/widgets/catalog.lua:529
+msgid "Cloud"
+msgstr "Облако"
+
+#: views/widgets/catalog.lua:525
+msgid "Cloud and catalogs"
+msgstr "Облако и каталоги"
+
+#: menu.lua:214
+#, koreader
+msgid "Cloud storage"
+msgstr ""
+
+#: views/grid/init.lua:68
+msgid "Collection"
+msgstr "Подборка"
+
+#: dev/devtools.lua:609
+msgid "Collection name"
+msgstr ""
+
+#: views/grid/init.lua:68
+msgid "Collection order"
+msgstr "Порядок подборки"
+
+#: views/dock.lua:40 views/grid/init.lua:77 views/grid/init.lua:676
+#, koreader
+msgid "Collections"
+msgstr ""
+
+#: dev/devtools.lua:892
+msgid "Collections (test data)"
+msgstr ""
+
+#: views/grid/init.lua:77
+msgid "Collections order"
+msgstr "Порядок подборок"
+
+#: core/genres.lua:123
+msgctxt "aire"
+msgid "Comics"
+msgstr "Комиксы"
+
+#: core/compat.lua:161
+msgid "Compatibility"
+msgstr "Совместимость"
+
+#: dev/devtools.lua:733
+msgid "Confirmation"
+msgstr ""
+
+#: views/widgets/catalog.lua:590
+msgid "Connected"
+msgstr "Подключено"
+
+#: core/genres.lua:109
+msgctxt "aire"
+msgid "Contemporary"
+msgstr "Современная проза"
+
+#: views/booksheet.lua:350
+#, koreader
+msgid "Continue"
+msgstr ""
+
+#: dev/devtools.lua:692
+msgid "Continue reading"
+msgstr ""
+
+#: styles/ui/readermenu.lua:59
+#, koreader
+msgid "Contrast"
+msgstr ""
+
+#: dev/devtools.lua:628
+#, koreader
+msgid "Copy"
+msgstr ""
+
+#: views/update_sheet.lua:379
+msgid "Could not check for updates. Try again later."
+msgstr "Не удалось проверить обновления. Попробуйте позже."
+
+#: dev/devtools.lua:602
+msgid ""
+"Could not connect to the network.\n"
+"\n"
+"Check that Wi-Fi is on and the password is correct, and try again."
+msgstr ""
+
+#: views/update_sheet.lua:234
+msgid "Could not install the update. Aire %1 is still installed."
+msgstr "Не удалось установить обновление. Aire %1 остаётся установленной."
+
+#: views/widgets/catalog.lua:60
+msgid "Could not read database"
+msgstr "Не удалось прочитать базу данных"
+
+#: views/widgets/catalog.lua:301
+msgid "Count: %1"
+msgstr "Подсчёт: %1"
+
+#: styles/plugins/devicestats.lua:40
+#, koreader
+msgid "Counters"
+msgstr ""
+
+#: menu.lua:682
+msgid "Cover thumbnails cleared"
+msgstr "Миниатюры обложек очищены"
+
+#: styles/filemanager/plusmenu.lua:18
+msgctxt "aire"
+msgid "Create folder"
+msgstr "Создать папку"
+
+#: styles/plugins/statspages.lua:86
+#, koreader
+msgid "Current page/Total pages"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:157
+#, koreader
+msgid "Current page:"
+msgstr ""
+
+#: styles/plugins/statspages.lua:124 styles/plugins/statspages.lua:554
+#, koreader
+msgid "Current statistics"
+msgstr ""
+
+#: views/home.lua:214
+msgid "Currently reading"
+msgstr "Сейчас читаю"
+
+#: views/stats/recap.lua:193
+msgid "DAILY RHYTHM"
+msgstr "РИТМ ПО ДНЯМ"
+
+#: views/stats/recap.lua:348
+msgid "DAYS OF THE WEEK"
+msgstr "ДНИ НЕДЕЛИ"
+
+#: styles/plugins/statspages.lua:200
+msgid "DETAILS"
+msgstr "ПОДРОБНОСТИ"
+
+#: views/stats/goals.lua:124
+msgid "Daily goal"
+msgstr "Дневная цель"
+
+#: views/stats/goals.lua:30
+msgid "Daily reading goal"
+msgstr "Дневная цель чтения"
+
+#: dev/devtools.lua:908
+msgid "Data page"
+msgstr ""
+
+#: dev/devtools.lua:786 views/grid/init.lua:82
+msgid "Date"
+msgstr "Дата"
+
+#: dev/devtools.lua:789 views/grid/init.lua:82
+msgid "Date finished"
+msgstr "Дата завершения"
+
+#: views/stats/recap.lua:144 views/stats/recap.lua:151
+msgid "Day %1"
+msgstr "День %1"
+
+#: views/stats/calendar.lua:32 views/stats/calendar.lua:53
+msgctxt "aire"
+msgid "Days"
+msgstr "Дни"
+
+#: views/stats/recap.lua:145
+msgid "Days %1–%2"
+msgstr "Дни %1–%2"
+
+#: dev/devtools.lua:915
+msgid "Days reading"
+msgstr ""
+
+#: styles/plugins/statspages.lua:83
+#, koreader
+msgid "Days reading this book"
+msgstr ""
+
+#: views/topbar.lua:120
+msgctxt "aire"
+msgid "December"
+msgstr "декабря"
+
+#: dev/devtools.lua:736 dev/devtools.lua:815 views/booksheet.lua:226 views/grid/actions.lua:135 views/stats/calendar.lua:151
+#, koreader
+msgid "Delete"
+msgstr ""
+
+#: views/stats/calendar.lua:162
+msgid "Delete all book stats"
+msgstr "Удалить всю статистику книги"
+
+#: views/stats/calendar.lua:166
+msgid "Delete all stats?"
+msgstr "Удалить всю статистику?"
+
+#: styles/reader/highlight.lua:63
+#, koreader
+msgid "Delete highlight"
+msgstr ""
+
+#: views/stats/calendar.lua:149
+msgid "Delete minutes for this day?"
+msgstr "Удалить минуты за этот день?"
+
+#: views/stats/calendar.lua:145
+msgid "Delete minutes from this day"
+msgstr "Удалить минуты за этот день"
+
+#: views/grid/actions.lua:133
+msgid "Delete the collection?"
+msgstr "Удалить подборку?"
+
+#: dev/devtools.lua:735
+msgid "Delete this book? This cannot be undone."
+msgstr ""
+
+#: views/grid/actions.lua:192
+msgid "Delete…"
+msgstr "Удалить…"
+
+#: styles/ui/sheet_dialogs.lua:298
+#, koreader
+msgid "Description"
+msgstr ""
+
+#: views/widgets/picker.lua:83
+#, koreader
+msgid "Device"
+msgstr ""
+
+#: dev/devtools.lua:629 dev/devtools.lua:635 views/widgets/catalog.lua:655 views/widgets/catalog.lua:656
+#, koreader
+msgid "Dictionary"
+msgstr ""
+
+#: views/stats/goals.lua:40 views/stats/goals.lua:70
+#, koreader
+msgid "Disable"
+msgstr ""
+
+#: views/stats/goals.lua:92 views/stats/goals.lua:93 views/widgets/catalog.lua:601
+msgid "Disabled"
+msgstr "Отключено"
+
+#: core/compat.lua:155
+msgid "Disabled due to incompatibility with the Home screen:"
+msgstr "Отключены из-за несовместимости с главным экраном:"
+
+#: dev/devtools.lua:722
+msgid "Disabled option"
+msgstr ""
+
+#: styles/ui/network.lua:68
+#, koreader
+msgid "Disconnect"
+msgstr ""
+
+#: menu.lua:650
+msgid "Dock"
+msgstr "Док"
+
+#: dev/devtools.lua:954
+msgid "Documents"
+msgstr ""
+
+#: dev/devtools.lua:726 views/home.lua:222 views/widgets/init.lua:381 views/widgets/picker.lua:351
+#, koreader
+msgid "Done"
+msgstr ""
+
+#: dev/devtools.lua:652
+msgid "Downloading covers"
+msgstr ""
+
+#: views/update_sheet.lua:169
+#, koreader
+msgid "Downloading…"
+msgstr ""
+
+#: views/update_sheet.lua:194
+msgid "Downloading… %1 of %2"
+msgstr "Загрузка… %1 из %2"
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "Dutch"
+msgstr ""
+
+#: views/widgets/init.lua:383
+msgid "EDITING WIDGETS"
+msgstr "РЕДАКТИРОВАНИЕ ВИДЖЕТОВ"
+
+#: dev/devtools.lua:614 dev/devtools.lua:852
+msgid "Edgedancer"
+msgstr ""
+
+#: styles/ui/network.lua:72
+#, koreader
+msgid "Edit"
+msgstr ""
+
+#: menu.lua:361
+msgid "Edit Home widgets"
+msgstr "Изменить виджеты главного экрана"
+
+#: dev/devtools.lua:612
+msgid "Edit metadata"
+msgstr ""
+
+#: styles/reader/bookmark.lua:254
+#, koreader
+msgid "Edit note"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:193
+msgid "Edit series"
+msgstr "Изменить серию"
+
+#: styles/reader/bookmark.lua:258
+#, koreader
+msgid "Edit text"
+msgstr ""
+
+#: views/booksheet.lua:322
+msgid "Empty"
+msgstr "Пусто"
+
+#: views/widgets/picker.lua:73
+msgctxt "aire"
+msgid "Empty"
+msgstr "Без виджетов"
+
+#: views/grid/providers.lua:301
+msgid "Empty collection"
+msgstr "Подборка пуста"
+
+#: styles/ui/pagination.lua:107
+msgid "Empty folder"
+msgstr "Папка пуста"
+
+#: views/grid/providers.lua:77
+msgid "Empty series"
+msgstr "Серия пуста"
+
+#: views/widgets/catalog.lua:601
+#, koreader
+msgid "Enabled"
+msgstr ""
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "End ›"
+msgstr "Конец ›"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "English"
+msgstr ""
+
+#: dev/devtools.lua:609
+msgid "Epic fantasy"
+msgstr ""
+
+#: styles/plugins/statspages.lua:85
+#, koreader
+msgid "Estimated finish date"
+msgstr ""
+
+#: styles/plugins/statspages.lua:83
+#, koreader
+msgid "Estimated reading time left"
+msgstr ""
+
+#: views/stats/recap.lua:42
+msgctxt "aire"
+msgid "Evening"
+msgstr "Вечер"
+
+#: views/power.lua:187
+#, koreader
+msgid "Exit"
+msgstr ""
+
+#: styles/plugins/statspages.lua:146
+msgid "Expected finish: %1"
+msgstr "Ожидаемое окончание: %1"
+
+#: styles/filemanager/bookinfo/data.lua:179 styles/filemanager/bookinfo/header.lua:315
+msgid "FILE"
+msgstr "ФАЙЛ"
+
+#: views/grid/actions.lua:42
+msgid "FILTER"
+msgstr "ФИЛЬТР"
+
+#: dev/devtools.lua:901 dev/devtools.lua:952
+#, koreader
+msgid "Fantasy"
+msgstr ""
+
+#: core/genres.lua:100
+msgctxt "aire"
+msgid "Fantasy"
+msgstr "Фэнтези"
+
+#: views/widgets/catalog.lua:676
+msgid "Favorite folders"
+msgstr "Избранные папки"
+
+#: dev/devtools.lua:901 views/grid/providers.lua:121 views/widgets/catalog.lua:252
+#, koreader
+msgid "Favorites"
+msgstr ""
+
+#: views/topbar.lua:117
+msgctxt "aire"
+msgid "February"
+msgstr "февраля"
+
+#: core/genres.lua:289
+msgctxt "aire"
+msgid "Fiction"
+msgstr "Фикшн"
+
+#: menu.lua:629 views/dock.lua:252
+#, koreader
+msgid "File browser"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:154
+#, koreader
+msgid "File date:"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:151
+#, koreader
+msgid "Filename:"
+msgstr ""
+
+#: views/grid/actions.lua:60
+msgid "Filter"
+msgstr "Фильтр"
+
+#: dev/devtools.lua:739 views/grid/actions.lua:60
+msgid "Filter and sort"
+msgstr "Фильтр и сортировка"
+
+#: views/widgets/picker.lua:85
+msgctxt "aire"
+msgid "Find and open"
+msgstr "Найти и открыть"
+
+#: dev/devtools.lua:743
+#, koreader
+msgid "Finished"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:97 styles/filemanager/bookinfo/data.lua:404 styles/filemanager/bookstatus.lua:53 styles/filemanager/covers.lua:354 views/booksheet.lua:156
+msgctxt "aire"
+msgid "Finished"
+msgstr "Завершено"
+
+#: views/stats/recap.lua:126
+msgctxt "aire"
+msgid "Finished (books)"
+msgstr "Завершённые"
+
+#: dev/devtools.lua:898
+msgid "Finished (test data)"
+msgstr ""
+
+#: views/grid/providers.lua:410 views/stats/init.lua:342 views/widgets/catalog.lua:275
+msgid "Finished books"
+msgstr "Завершённые книги"
+
+#: menu.lua:533
+msgid "Finished books in gray"
+msgstr "Завершённые книги серым"
+
+#: views/stats/goals.lua:61
+msgid "Finished books per year."
+msgstr "Завершённые книги за год."
+
+#: views/grid/providers.lua:414
+msgid "Finished books · %1"
+msgstr "Завершённые книги · %1"
+
+#: styles/plugins/statspages.lua:146
+msgid "Finished on: %1"
+msgstr "Завершено: %1"
+
+#: styles/filemanager/imageviewer.lua:99
+#, koreader
+msgid "Fit"
+msgstr ""
+
+#: menu.lua:527
+msgid "Folded corner on started books"
+msgstr "Загнутый уголок у начатых книг"
+
+#: styles/filemanager/plusmenu.lua:23 styles/filemanager/plusmenu.lua:28
+#, koreader
+msgid "Folder shortcuts"
+msgstr ""
+
+#: dev/devtools.lua:959
+msgid "Folder shortcuts (empty)"
+msgstr ""
+
+#: dev/devtools.lua:946
+msgid "Folder shortcuts (with data)"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:155
+#, koreader
+msgid "Folder:"
+msgstr ""
+
+#: views/dock.lua:49 views/widgets/catalog.lua:677
+msgid "Folders"
+msgstr "Папки"
+
+#: dev/devtools.lua:759
+msgid "Font (status bar)"
+msgstr ""
+
+#: styles/ui/sheet_confirm.lua:90
+msgid "Font file"
+msgstr "Файл шрифта"
+
+#: dev/devtools.lua:773
+#, koreader
+msgid "Font size"
+msgstr ""
+
+#: styles/ui/sheet_confirm.lua:71
+msgid "Fonts"
+msgstr "Шрифты"
+
+#: styles/plugins/vocabbuilder.lua:47
+msgctxt "aire"
+msgid "Forgot"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:152 styles/filemanager/bookinfo/data.lua:333
+#, koreader
+msgid "Format:"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "French"
+msgstr ""
+
+#: styles/ui/lightsheet.lua:87
+#, koreader
+msgid "Frontlight"
+msgstr ""
+
+#: views/widgets/catalog.lua:608
+msgid "Full refresh"
+msgstr "Полное обновление"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Galician"
+msgstr ""
+
+#: views/stats/recap.lua:646
+msgid "Genres & habits"
+msgstr "Жанры и привычки"
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "German"
+msgstr ""
+
+#: styles/plugins/gestures.lua:110
+#, koreader
+msgid "Gestures in file browser"
+msgstr ""
+
+#: styles/plugins/gestures.lua:110
+#, koreader
+msgid "Gestures in reader"
+msgstr ""
+
+#: styles/plugins/gestures.lua:51
+msgid "Gestures set: %1"
+msgstr "Назначенные жесты: %1"
+
+#: styles/filemanager/plusmenu.lua:21 styles/filemanager/plusmenu.lua:28
+#, koreader
+msgid "Go to HOME folder"
+msgstr ""
+
+#: styles/reader/bookmark.lua:283
+#, koreader
+msgid "Go to bookmark"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:21
+msgctxt "aire"
+msgid "Go to home folder"
+msgstr "Перейти в домашнюю папку"
+
+#: views/dock.lua:48
+msgid "Go up"
+msgstr "Вверх"
+
+#: views/stats/init.lua:296
+msgid "Goals"
+msgstr "Цели"
+
+#: views/widgets/picker.lua:57
+msgctxt "aire"
+msgid "Goals"
+msgstr "Цели"
+
+#: core/compat.lua:164
+#, koreader
+msgid "Got it"
+msgstr ""
+
+#: styles/plugins/vocabbuilder.lua:47
+msgctxt "aire"
+msgid "Got it"
+msgstr ""
+
+#: dev/tests/screens.lua:295 menu.lua:486 menu.lua:640
+msgid "Grid: %1 columns"
+msgstr "Сетка: столбцов — %1"
+
+#: styles/reader/bookmark.lua:31
+msgid "HIGHLIGHT"
+msgstr "ВЫДЕЛЕНИЕ"
+
+#: styles/plugins/statspages.lua:488
+msgid "HOURLY ACTIVITY"
+msgstr "АКТИВНОСТЬ ПО ЧАСАМ"
+
+#: views/stats/calendar.lua:114
+msgid "Hasn't arrived yet"
+msgstr "Ещё не наступил"
+
+#: dev/devtools.lua:628
+#, koreader
+msgid "Highlight"
+msgstr ""
+
+#: styles/filemanager/bookinfo/header.lua:202
+#, koreader
+msgid "Highlights"
+msgstr ""
+
+#: core/genres.lua:106
+msgctxt "aire"
+msgid "Historical"
+msgstr "Историческая проза"
+
+#: views/dock.lua:42 views/grid/init.lua:677
+#, koreader
+msgid "History"
+msgstr ""
+
+#: core/genres.lua:113
+msgctxt "aire"
+msgid "History"
+msgstr "История"
+
+#: dev/devtools.lua:893
+msgid "History (test data)"
+msgstr ""
+
+#: views/grid/providers.lua:457
+msgid "History is empty"
+msgstr "История пуста"
+
+#: views/widgets/picker.lua:326
+msgid "Hold does the same as tap"
+msgstr "Удержание работает как касание"
+
+#: views/widgets/catalog.lua:690
+msgid "Hold to configure"
+msgstr "Удерживайте для настройки"
+
+#: dev/devtools.lua:752 views/explorer.lua:117
+#, koreader
+msgid "Home"
+msgstr ""
+
+#: views/dock.lua:34
+msgctxt "aire"
+msgid "Home"
+msgstr ""
+
+#: dev/devtools.lua:890
+msgid "Home (test data)"
+msgstr ""
+
+#: menu.lua:340
+msgid "Home and widgets"
+msgstr "Главный экран и виджеты"
+
+#: _meta.lua:12
+msgid "Home screen with the current book, widgets, library, collections, history and stats, and a bottom navigation bar."
+msgstr "Главный экран с текущей книгой, виджетами, библиотекой, подборками, историей и статистикой, а также нижней панелью навигации."
+
+#: dev/devtools.lua:804
+msgid "Horizontal"
+msgstr ""
+
+#: core/genres.lua:104
+msgctxt "aire"
+msgid "Horror"
+msgstr "Ужасы"
+
+#: core/genres.lua:112
+msgctxt "aire"
+msgid "Humor"
+msgstr "Юмор"
+
+#: dev/devtools.lua:942 styles/filemanager/imageviewer.lua:43
+msgid "Image"
+msgstr "Изображение"
+
+#: dev/devtools.lua:925
+msgid "Image / cover viewer"
+msgstr ""
+
+#: menu.lua:540
+msgid "In Collections, a collection appears for each author with 2 or more books. They update automatically and are not saved in KOReader collections."
+msgstr "В «Подборках» появляется подборка для каждого автора, у которого 2 книги или больше. Они обновляются автоматически и не сохраняются в подборках KOReader."
+
+#: menu.lua:548
+msgid "In Collections, a collection appears for each keyword with 2 or more books. They update automatically and are not saved in KOReader collections."
+msgstr "В «Подборках» появляется подборка для каждого ключевого слова, у которого 2 книги или больше. Они обновляются автоматически и не сохраняются в подборках KOReader."
+
+#: menu.lua:556
+msgid "In Collections, a collection appears for each language with 2 or more books. They update automatically and are not saved in KOReader collections."
+msgstr "В «Подборках» появляется подборка для каждого языка, у которого 2 книги или больше. Они обновляются автоматически и не сохраняются в подборках KOReader."
+
+#: views/update_sheet.lua:493
+msgid "Include beta versions"
+msgstr "Включать бета-версии"
+
+#: views/update_sheet.lua:512
+msgid "Installed version: %1"
+msgstr "Установленная версия: %1"
+
+#: views/update_sheet.lua:213
+msgid "Installing…"
+msgstr "Установка…"
+
+#: dev/devtools.lua:720 views/home.lua:217 views/widgets/picker.lua:321
+msgid "Inverted colors"
+msgstr "Инвертированные цвета"
+
+#: dev/devtools.lua:806
+msgid "Inverted horizontal"
+msgstr ""
+
+#: dev/devtools.lua:805
+msgid "Inverted portrait"
+msgstr ""
+
+#: views/update_sheet.lua:152
+msgid "It will be used after restarting KOReader. Your settings are kept."
+msgstr "Будет использоваться после перезапуска KOReader. Ваши настройки сохраняются."
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "Italian"
+msgstr ""
+
+#: views/topbar.lua:117
+msgctxt "aire"
+msgid "January"
+msgstr "января"
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Japanese"
+msgstr ""
+
+#: views/topbar.lua:119
+msgctxt "aire"
+msgid "July"
+msgstr "июля"
+
+#: views/topbar.lua:118
+msgctxt "aire"
+msgid "June"
+msgstr "июня"
+
+#: views/power.lua:186
+#, koreader
+msgid "KOReader"
+msgstr ""
+
+#: dev/devtools.lua:824
+msgid "KOReader engine (crengine)"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Korean"
+msgstr ""
+
+#: dev/devtools.lua:682
+msgid "Kvothe, now an innkeeper under another name, tells his story: his childhood in a troupe of performers, his years in the streets of Tarbean, and his arrival at the University, where he wants to learn the magic of names."
+msgstr ""
+
+#: views/stats/init.lua:422 views/stats/init.lua:434
+msgid "LAST 7 DAYS"
+msgstr "ПОСЛЕДНИЕ 7 ДНЕЙ"
+
+#: styles/ui/readermenu.lua:214
+#, koreader
+msgid "LTR"
+msgstr ""
+
+#: menu.lua:654
+msgid "Labels under icons"
+msgstr "Подписи под значками"
+
+#: views/widgets/picker.lua:315
+msgid "Large (also occupies the right cell)"
+msgstr "Большой (занимает и правую ячейку)"
+
+#: menu.lua:344
+msgid "Large clock and date"
+msgstr "Большие часы и дата"
+
+#: views/widgets/picker.lua:192
+msgid "Large · small · small inverted — swipe ← →, tap to exit"
+msgstr "Большой · малый · малый инвертированный — листайте ← →, нажмите для выхода"
+
+#: styles/filemanager/bookinfo/header.lua:203
+msgid "Last"
+msgstr "Последнее"
+
+#: styles/plugins/readerprogress.lua:101
+msgid "Last 7 days · %1"
+msgstr "Последние 7 дней · %1"
+
+#: views/update_sheet.lua:505
+msgid "Last check: %1"
+msgstr "Последняя проверка: %1"
+
+#: dev/devtools.lua:917 views/grid/init.lua:88
+msgid "Last read"
+msgstr "Последнее чтение"
+
+#: core/compat.lua:162 views/update_sheet.lua:139 views/update_sheet.lua:351
+#, koreader
+msgid "Later"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Latin"
+msgstr ""
+
+#: styles/ui/readermenu.lua:57
+msgid "Layout"
+msgstr "Макет"
+
+#: dev/devtools.lua:781
+#, koreader
+msgid "Left"
+msgstr ""
+
+#: styles/ui/readermenu.lua:214
+msgctxt "aire"
+msgid "Left → right"
+msgstr "Слева → справа"
+
+#: dev/devtools.lua:753 views/dock.lua:39 views/dock.lua:251 views/grid/init.lua:675
+msgid "Library"
+msgstr "Библиотека"
+
+#: dev/devtools.lua:891
+msgid "Library (test data)"
+msgstr ""
+
+#: menu.lua:481
+msgid "Library and covers"
+msgstr "Библиотека и обложки"
+
+#: views/widgets/catalog.lua:231
+msgid "Library is empty"
+msgstr "Библиотека пуста"
+
+#: menu.lua:674
+msgid "Library, Collections and History keep small copies of the covers to open faster. Clear them if a cover does not update."
+msgstr "Библиотека, Коллекции и История хранят маленькие копии обложек, чтобы открываться быстрее. Очистите их, если обложка не обновляется."
+
+#: dev/devtools.lua:768 views/widgets/catalog.lua:571
+msgid "Light"
+msgstr "Подсветка"
+
+#: views/topbar.lua:41
+msgid "Light level"
+msgstr "Уровень подсветки"
+
+#: menu.lua:573
+msgid "List with covers"
+msgstr "Список с обложками"
+
+#: menu.lua:575
+msgid "List with filenames"
+msgstr "Список с именами файлов"
+
+#: menu.lua:574
+msgid "List without covers"
+msgstr "Список без обложек"
+
+#: styles/plugins/calendar.lua:154
+msgid "Loading month…"
+msgstr "Загрузка месяца…"
+
+#: dev/devtools.lua:600
+msgid "Long message"
+msgstr ""
+
+#: styles/reader/search.lua:97
+msgid "MATCH"
+msgstr "СОВПАДЕНИЕ"
+
+#: styles/reader/search.lua:97
+msgid "MATCH %d"
+msgstr "СОВПАДЕНИЕ %d"
+
+#: views/stats/recap.lua:195
+msgid "MONTHLY RHYTHM"
+msgstr "РИТМ ПО МЕСЯЦАМ"
+
+#: views/stats/recap.lua:94
+msgid "MOST READ BOOKS"
+msgstr "САМЫЕ ЧИТАЕМЫЕ КНИГИ"
+
+#: views/stats/recap.lua:252
+msgid "MOST READ GENRES"
+msgstr "САМЫЕ ЧИТАЕМЫЕ ЖАНРЫ"
+
+#: views/dock.lua:249
+msgid "Main view"
+msgstr "Основной вид"
+
+#: core/genres.lua:124
+msgctxt "aire"
+msgid "Manga"
+msgstr "Манга"
+
+#: views/topbar.lua:117
+msgctxt "aire"
+msgid "March"
+msgstr "марта"
+
+#: dev/devtools.lua:780 styles/ui/readermenu.lua:55
+msgid "Margins"
+msgstr "Поля"
+
+#: views/booksheet.lua:405
+#, koreader
+msgid "Mark"
+msgstr ""
+
+#: views/booksheet.lua:404
+msgid "Mark all books in \"%1\" as reading?"
+msgstr "Отметить все книги в «%1» как «Читаю»?"
+
+#: views/grid/actions.lua:229
+msgid "Mark all books in collection \"%1\" as reading?"
+msgstr "Отметить все книги подборки «%1» как «Читаю»?"
+
+#: dev/devtools.lua:693
+msgid "Mark as read"
+msgstr ""
+
+#: views/grid/actions.lua:227
+msgid "Mark entire collection as finished"
+msgstr "Отметить всю подборку как завершённую"
+
+#: views/grid/actions.lua:228
+msgid "Mark entire collection as reading"
+msgstr "Отметить всю подборку как «Читаю»"
+
+#: views/booksheet.lua:378
+msgid "Mark entire series as finished"
+msgstr "Отметить всю серию как завершённую"
+
+#: views/booksheet.lua:399
+msgid "Mark entire series as reading"
+msgstr "Отметить всю серию как «Читаю»"
+
+#: views/topbar.lua:118
+msgctxt "aire"
+msgid "May"
+msgstr "мая"
+
+#: views/topbar.lua:39
+msgid "Memory used"
+msgstr "Использовано памяти"
+
+#: dev/devtools.lua:619
+msgid "Menu next to text"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:156
+#, koreader
+msgid "Metadata:"
+msgstr ""
+
+#: views/widgets/picker.lua:70
+msgctxt "aire"
+msgid "Minimal"
+msgstr "Минимальный"
+
+#: views/stats/goals.lua:31
+msgid "Minutes of reading per day."
+msgstr "Минут чтения в день."
+
+#: views/explorer.lua:108
+msgid "Mix folders"
+msgstr "Смешивать папки"
+
+#: views/grid/actions.lua:54
+msgid "Mix series"
+msgstr "Смешивать серии"
+
+#: views/stats/init.lua:390 views/stats/recap.lua:479
+msgid "Monthly"
+msgstr "За месяц"
+
+#: dev/devtools.lua:895
+msgid "Monthly recap (test data)"
+msgstr ""
+
+#: views/dock.lua:52
+msgid "More"
+msgstr "Ещё"
+
+#: views/booksheet.lua:233
+msgid "More options…"
+msgstr "Другие параметры…"
+
+#: styles/ui/readermenu.lua:60
+msgid "More settings"
+msgstr "Другие настройки"
+
+#: dev/devtools.lua:630
+msgid "More…"
+msgstr ""
+
+#: views/stats/recap.lua:40
+msgctxt "aire"
+msgid "Morning"
+msgstr "Утро"
+
+#: menu.lua:572
+msgid "Mosaic with covers"
+msgstr "Мозаика с обложками"
+
+#: dev/devtools.lua:816
+#, koreader
+msgid "Move"
+msgstr ""
+
+#: dev/devtools.lua:611
+msgid "Multiple fields"
+msgstr ""
+
+#: views/widgets/picker.lua:79
+msgctxt "aire"
+msgid "My reading"
+msgstr "Моё чтение"
+
+#: core/genres.lua:102
+msgctxt "aire"
+msgid "Mystery"
+msgstr "Детектив"
+
+#: styles/filemanager/bookinfo/data.lua:205 ui/theme.lua:227
+#, koreader
+msgid "N/A"
+msgstr ""
+
+#: views/widgets/catalog.lua:231
+msgid "NEW"
+msgstr "НОВАЯ"
+
+#: views/widgets/catalog.lua:171 views/widgets/catalog.lua:175
+msgid "NEXT"
+msgstr "СЛЕДУЮЩАЯ"
+
+#: styles/plugins/vocabbuilder.lua:130
+msgid "NEXT REVIEW"
+msgstr "СЛЕДУЮЩЕЕ ПОВТОРЕНИЕ"
+
+#: styles/reader/bookmark.lua:30
+msgid "NOTE"
+msgstr "ПРИМЕЧАНИЕ"
+
+#: views/grid/init.lua:79
+#, koreader
+msgid "Name"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:332
+msgid "Name:"
+msgstr "Имя:"
+
+#: dev/devtools.lua:755
+msgid "Neighbor"
+msgstr ""
+
+#: dev/devtools.lua:743 views/grid/init.lua:49 views/widgets/catalog.lua:231 views/widgets/catalog.lua:232
+#, koreader
+msgid "New"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:402
+msgctxt "aire"
+msgid "New"
+msgstr "Новый"
+
+#: views/grid/providers.lua:322
+#, koreader
+msgid "New collection"
+msgstr ""
+
+#: views/grid/actions.lua:183 views/grid/actions.lua:196
+msgid "New collection…"
+msgstr "Новая подборка…"
+
+#: styles/filemanager/plusmenu.lua:18 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "New folder"
+msgstr ""
+
+#: core/compat.lua:150
+msgid "New since last time:"
+msgstr "Новое с прошлого раза:"
+
+#: views/widgets/catalog.lua:171 views/widgets/catalog.lua:177
+msgid "Next"
+msgstr "Следующая"
+
+#: views/widgets/catalog.lua:177
+msgid "Next %1"
+msgstr "Следующая %1"
+
+#: styles/reader/skim.lua:102
+#, koreader
+msgid "Next chapter"
+msgstr ""
+
+#: views/widgets/catalog.lua:167
+msgid "Next in series"
+msgstr "Следующая в серии"
+
+#: views/stats/recap.lua:43
+msgctxt "aire"
+msgid "Night"
+msgstr "Ночь"
+
+#: views/widgets/catalog.lua:598
+#, koreader
+msgid "Night mode"
+msgstr ""
+
+#: views/widgets/catalog.lua:42
+msgid "No CoverBrowser data"
+msgstr "Нет данных CoverBrowser"
+
+#: views/home.lua:258 views/stats/init.lua:173 views/stats/init.lua:607
+msgid "No book in progress"
+msgstr "Нет читаемой книги"
+
+#: styles/ui/pagination.lua:101
+msgid "No book matches the filter"
+msgstr "Нет книг, подходящих под фильтр"
+
+#: styles/ui/pagination.lua:94
+msgid "No bookmarks in this book"
+msgstr "В этой книге нет закладок"
+
+#: views/grid/providers.lua:425
+msgid "No books finished this month"
+msgstr "В этом месяце нет завершённых книг"
+
+#: views/grid/providers.lua:425
+msgid "No books finished this year"
+msgstr "В этом году нет завершённых книг"
+
+#: views/grid/providers.lua:109
+msgid "No books in home folder"
+msgstr "В домашней папке нет книг"
+
+#: views/widgets/catalog.lua:315
+msgid "No books in progress"
+msgstr "Нет читаемых книг"
+
+#: views/widgets/catalog.lua:415
+msgid "No books on hold"
+msgstr "Нет отложенных книг"
+
+#: views/grid/providers.lua:109 views/grid/providers.lua:301 views/grid/providers.lua:457
+msgid "No books with this filter"
+msgstr "Нет книг с этим фильтром"
+
+#: styles/reader/bookmap.lua:89 styles/reader/toc.lua:41
+msgid "No chapter"
+msgstr "Без главы"
+
+#: views/grid/providers.lua:331
+msgid "No collections"
+msgstr "Нет подборок"
+
+#: views/grid/providers.lua:331
+msgid "No collections with this filter"
+msgstr "Нет подборок с этим фильтром"
+
+#: views/widgets/catalog.lua:37
+msgid "No current book"
+msgstr "Нет текущей книги"
+
+#: views/stats/init.lua:313
+msgid "No data: enable the Statistics plugin and read a bit"
+msgstr "Нет данных: включите плагин «Статистика» и немного почитайте"
+
+#: views/stats/recap.lua:269
+msgid "No genre metadata yet"
+msgstr "Пока нет метаданных жанра"
+
+#: views/widgets/catalog.lua:341
+msgid "No goal"
+msgstr "Нет цели"
+
+#: styles/filemanager/sortwidget.lua:205 styles/ui/pagination.lua:112
+#, koreader
+msgid "No items"
+msgstr ""
+
+#: styles/ui/network.lua:110
+msgid "No networks found"
+msgstr "Сети не найдены"
+
+#: views/widgets/catalog.lua:90
+msgid "No next unfinished book"
+msgstr "Нет следующей незавершённой книги"
+
+#: views/widgets/catalog.lua:192
+msgid "No previous book"
+msgstr "Нет предыдущей книги"
+
+#: styles/plugins/statspages.lua:528 views/stats/recap.lua:515
+msgid "No reading activity in this period"
+msgstr "За этот период чтения не было"
+
+#: views/widgets/catalog.lua:351
+msgid "No reading data"
+msgstr "Нет данных о чтении"
+
+#: styles/plugins/calendar.lua:259
+msgid "No reading sessions this month"
+msgstr "В этом месяце не было сеансов чтения"
+
+#: views/widgets/catalog.lua:427
+msgid "No reading this month"
+msgstr "В этом месяце не читали"
+
+#: dev/tests/screens.lua:601
+#, koreader
+msgid "No results."
+msgstr ""
+
+#: styles/filemanager/imageviewer.lua:100
+#, koreader
+msgid "No rotation"
+msgstr ""
+
+#: styles/filemanager/shortcuts.lua:95
+msgid "No saved shortcuts"
+msgstr "Нет сохранённых ярлыков"
+
+#: views/stats/init.lua:190
+msgid "No stats for this book"
+msgstr "Нет статистики по этой книге"
+
+#: views/widgets/catalog.lua:210
+msgid "No unstarted books"
+msgstr "Нет неначатых книг"
+
+#: styles/plugins/vocabbuilder.lua:99
+msgid "No vocabulary words"
+msgstr "Нет слов"
+
+#: core/genres.lua:121
+msgctxt "aire"
+msgid "Non-fiction"
+msgstr "Нон-фикшн"
+
+#: dev/tests/screens.lua:601
+#, koreader
+msgid "Not available"
+msgstr ""
+
+#: views/widgets/catalog.lua:383
+msgid "Not enough reading data"
+msgstr "Недостаточно данных о чтении"
+
+#: styles/filemanager/bookinfo/header.lua:242 styles/filemanager/bookstatus.lua:58
+msgid "Not rated"
+msgstr "Без оценки"
+
+#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:330
+msgid "Not started"
+msgstr "Не начата"
+
+#: dev/devtools.lua:628
+#, koreader
+msgid "Note"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:160
+#, koreader
+msgid "Notebook file:"
+msgstr ""
+
+#: styles/ui/floating.lua:434
+msgid "Notice"
+msgstr "Уведомление"
+
+#: core/genres.lua:288
+msgctxt "aire"
+msgid "Novel"
+msgstr "Роман"
+
+#: views/topbar.lua:120
+msgctxt "aire"
+msgid "November"
+msgstr "ноября"
+
+#: dev/devtools.lua:771
+msgid "Number"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:197
+msgid "Number in series"
+msgstr "Номер в серии"
+
+#: dev/devtools.lua:586 dev/tests/regressions.lua:277 dev/tests/regressions.lua:278
+#, koreader
+msgid "OK"
+msgstr ""
+
+#: views/widgets/catalog.lua:510
+#, koreader
+msgid "OPDS"
+msgstr ""
+
+#: views/topbar.lua:120
+msgctxt "aire"
+msgid "October"
+msgstr "октября"
+
+#: styles/reader/footer.lua:102 views/widgets/catalog.lua:576 views/widgets/catalog.lua:577 views/widgets/catalog.lua:590 views/widgets/catalog.lua:717
+#, koreader
+msgid "Off"
+msgstr ""
+
+#: dev/devtools.lua:729 views/widgets/catalog.lua:577 views/widgets/catalog.lua:590
+#, koreader
+msgid "On"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:96 styles/filemanager/bookstatus.lua:52 styles/filemanager/covers.lua:355 views/booksheet.lua:161 views/grid/init.lua:50
+msgctxt "aire"
+msgid "On hold"
+msgstr "Отложено"
+
+#: views/update_sheet.lua:485
+msgid "Only when Wi-Fi is already on: Aire never turns it on."
+msgstr "Только если Wi-Fi уже включён: Aire никогда его не включает."
+
+#: dev/devtools.lua:828
+#, koreader
+msgid "Open"
+msgstr ""
+
+#: views/grid/actions.lua:226
+msgid "Open collection"
+msgstr "Открыть подборку"
+
+#: dev/devtools.lua:723
+msgid "Open library"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:20 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "Open random document"
+msgstr ""
+
+#: views/grid/actions.lua:226
+msgid "Open series"
+msgstr "Открыть серию"
+
+#: views/booksheet.lua:366
+msgid "Open series folder"
+msgstr "Открыть папку серии"
+
+#: dev/devtools.lua:820 dev/devtools.lua:822
+#, koreader
+msgid "Open with…"
+msgstr ""
+
+#: styles/ui/dialogs.lua:389
+msgid "Opening \"%1\"…"
+msgstr "Открытие «%1»…"
+
+#: dev/devtools.lua:799
+msgid "Options list"
+msgstr ""
+
+#: dev/devtools.lua:688
+msgid "Options menu"
+msgstr ""
+
+#: dev/devtools.lua:801 styles/ui/readermenu.lua:54
+msgid "Orientation"
+msgstr "Ориентация"
+
+#: styles/filemanager/imageviewer.lua:99
+#, koreader
+msgid "Original size"
+msgstr ""
+
+#: menu.lua:350
+msgid "Otherwise, the current book card is black with white text."
+msgstr "Иначе карточка текущей книги чёрная с белым текстом."
+
+#: dev/devtools.lua:825
+msgid "PDF engine (MuPDF)"
+msgstr ""
+
+#: views/widgets/catalog.lua:192 views/widgets/catalog.lua:195
+msgid "PREVIOUS"
+msgstr "ПРЕДЫДУЩАЯ"
+
+#: views/home.lua:321
+msgctxt "aire"
+msgid "Page %1 / %2"
+msgstr "Стр. %1 / %2"
+
+#: dev/devtools.lua:1056 styles/reader/pagebrowser.lua:279
+#, koreader
+msgid "Page browser"
+msgstr ""
+
+#: styles/ui/readermenu.lua:56
+msgid "Page fit"
+msgstr "По размеру страницы"
+
+#: views/stats/recap.lua:124
+#, koreader
+msgid "Pages"
+msgstr ""
+
+#: dev/devtools.lua:914 styles/plugins/statspages.lua:86
+#, koreader
+msgid "Pages read"
+msgstr ""
+
+#: styles/plugins/statspages.lua:80
+#, koreader
+msgid "Pages read this session"
+msgstr ""
+
+#: styles/plugins/statspages.lua:81
+#, koreader
+msgid "Pages read today"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:19 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "Paste"
+msgstr ""
+
+#: core/genres.lua:117
+msgctxt "aire"
+msgid "Philosophy"
+msgstr "Философия"
+
+#: dev/devtools.lua:716
+msgid "Plugin sheet (options)"
+msgstr ""
+
+#: core/genres.lua:122
+msgctxt "aire"
+msgid "Poetry"
+msgstr "Поэзия"
+
+#: dev/devtools.lua:803
+#, koreader
+msgid "Portrait"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "Portuguese"
+msgstr ""
+
+#: views/power.lua:147
+#, koreader
+msgid "Power off"
+msgstr ""
+
+#: views/widgets/catalog.lua:192 views/widgets/catalog.lua:196
+msgid "Previous"
+msgstr "Предыдущая"
+
+#: views/widgets/catalog.lua:184
+msgid "Previous book"
+msgstr "Предыдущая книга"
+
+#: styles/reader/skim.lua:99
+#, koreader
+msgid "Previous chapter"
+msgstr ""
+
+#: dev/devtools.lua:650 dev/devtools.lua:706 styles/plugins/statspages.lua:139 views/grid/init.lua:64 views/grid/init.lua:73
+#, koreader
+msgid "Progress"
+msgstr ""
+
+#: core/genres.lua:118
+msgctxt "aire"
+msgid "Psychology"
+msgstr "Психология"
+
+#: dev/devtools.lua:645 styles/ui/floating.lua:457
+msgid "QR code"
+msgstr "QR-код"
+
+#: views/widgets/catalog.lua:243
+msgid "QUOTE"
+msgstr "ЦИТАТА"
+
+#: styles/ui/menulists.lua:96
+#, koreader
+msgid "Query: %1"
+msgstr ""
+
+#: views/widgets/picker.lua:65
+msgctxt "aire"
+msgid "Quick actions"
+msgstr "Быстрые действия"
+
+#: views/widgets/catalog.lua:239
+msgid "Quote of the day"
+msgstr "Цитата дня"
+
+#: views/widgets/catalog.lua:210 views/widgets/catalog.lua:217
+msgid "RANDOM"
+msgstr "СЛУЧАЙНАЯ"
+
+#: styles/filemanager/bookinfo/header.lua:247 styles/filemanager/bookstatus.lua:297
+msgid "RATING"
+msgstr "ОЦЕНКА"
+
+#: styles/filemanager/bookinfo/data.lua:178
+msgid "READING"
+msgstr "ЧТЕНИЕ"
+
+#: styles/filemanager/bookstatus.lua:277
+msgid "READING STATUS"
+msgstr "СТАТУС ЧТЕНИЯ"
+
+#: styles/filemanager/bookinfo/header.lua:283 styles/filemanager/bookstatus.lua:370
+msgid "REVIEW / NOTES"
+msgstr "ОБЗОР / ЗАМЕТКИ"
+
+#: styles/ui/readermenu.lua:215
+#, koreader
+msgid "RTL"
+msgstr ""
+
+#: views/widgets/catalog.lua:210 views/widgets/catalog.lua:217
+msgid "Random"
+msgstr "Случайная"
+
+#: views/widgets/catalog.lua:203
+msgid "Random book"
+msgstr "Случайная книга"
+
+#: styles/filemanager/plusmenu.lua:20
+msgctxt "aire"
+msgid "Random book"
+msgstr "Случайная книга"
+
+#: styles/filemanager/bookstatus.lua:326
+msgid "Rating and review"
+msgstr "Оценка и обзор"
+
+#: styles/filemanager/bookinfo/data.lua:158
+#, koreader
+msgid "Rating:"
+msgstr ""
+
+#: views/widgets/catalog.lua:683
+#, koreader
+msgid "Read timer"
+msgstr ""
+
+#: views/widgets/picker.lua:48
+#, koreader
+msgid "Reader"
+msgstr ""
+
+#: dev/devtools.lua:764
+msgid "Reader bottom menu"
+msgstr ""
+
+#: dev/devtools.lua:742
+#, koreader
+msgid "Reading"
+msgstr ""
+
+#: dev/tests/regressions.lua:282 styles/filemanager/bookinfo/data.lua:95 styles/filemanager/bookstatus.lua:51 views/grid/init.lua:48 views/grid/init.lua:55
+msgctxt "aire"
+msgid "Reading"
+msgstr "Читаю"
+
+#: views/widgets/catalog.lua:334
+msgid "Reading goal"
+msgstr "Цель чтения"
+
+#: views/stats/goals.lua:123
+msgid "Reading goals"
+msgstr "Цели чтения"
+
+#: styles/plugins/readerprogress.lua:100
+#, koreader
+msgid "Reading progress"
+msgstr ""
+
+#: dev/devtools.lua:996
+msgid "Reading progress (empty)"
+msgstr ""
+
+#: dev/devtools.lua:993
+msgid "Reading progress (with data)"
+msgstr ""
+
+#: dev/devtools.lua:914
+msgid "Reading time"
+msgstr ""
+
+#: views/stats/recap.lua:411
+msgid "Recap"
+msgstr "Итоги"
+
+#: dev/devtools.lua:746 views/grid/init.lua:65
+msgid "Recent"
+msgstr "Недавние"
+
+#: dev/devtools.lua:706 views/grid/init.lua:65 views/widgets/catalog.lua:224
+msgid "Recently added"
+msgstr "Недавно добавленные"
+
+#: dev/devtools.lua:705
+msgid "Recently read"
+msgstr ""
+
+#: views/widgets/catalog.lua:609
+#, koreader
+msgid "Refresh"
+msgstr ""
+
+#: styles/plugins/devicestats.lua:61
+msgctxt "aire"
+msgid "Remaining"
+msgstr "Осталось"
+
+#: dev/devtools.lua:725 styles/reader/bookmark.lua:271
+#, koreader
+msgid "Remove"
+msgstr ""
+
+#: views/widgets/picker.lua:346
+msgctxt "aire"
+msgid "Remove"
+msgstr "Убрать"
+
+#: styles/reader/bookmark.lua:268
+#, koreader
+msgid "Remove bookmark"
+msgstr ""
+
+#: views/booksheet.lua:567 views/grid/providers.lua:337
+msgctxt "aire"
+msgid "Remove from collection"
+msgstr "Убрать из подборки"
+
+#: styles/filemanager/plusmenu.lua:25 styles/filemanager/plusmenu.lua:29
+#, koreader
+msgid "Remove from folder shortcuts"
+msgstr ""
+
+#: views/booksheet.lua:531 views/grid/providers.lua:462
+#, koreader
+msgid "Remove from history"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:25
+msgctxt "aire"
+msgid "Remove from shortcuts"
+msgstr "Убрать из ярлыков"
+
+#: styles/reader/highlight.lua:86
+#, koreader
+msgid "Remove from vocabulary builder"
+msgstr ""
+
+#: styles/reader/bookmark.lua:270
+#, koreader
+msgid "Remove this bookmark?"
+msgstr ""
+
+#: dev/devtools.lua:608
+#, koreader
+msgid "Rename"
+msgstr ""
+
+#: views/grid/actions.lua:190
+msgid "Rename…"
+msgstr "Переименовать…"
+
+#: menu.lua:378
+msgid "Replace the Home widgets with the \"%1\" preset?"
+msgstr "Заменить виджеты на главном экране набором «%1»?"
+
+#: dev/devtools.lua:695
+#, koreader
+msgid "Reset"
+msgstr ""
+
+#: views/power.lua:185
+#, koreader
+msgid "Restart"
+msgstr ""
+
+#: core/compat.lua:163
+#, koreader
+msgid "Restart KOReader"
+msgstr ""
+
+#: core/compat.lua:158
+msgid "Restart KOReader for the change to take effect."
+msgstr "Перезапустите KOReader, чтобы изменения вступили в силу."
+
+#: views/update_sheet.lua:153
+msgid "Restart KOReader to use it. Your settings are kept."
+msgstr "Перезапустите KOReader, чтобы использовать её. Ваши настройки сохраняются."
+
+#: views/update_sheet.lua:142
+#, koreader
+msgid "Restart now"
+msgstr ""
+
+#: views/explorer.lua:104 views/grid/actions.lua:48
+#, koreader
+msgid "Reverse sorting"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:159
+#, koreader
+msgid "Review:"
+msgstr ""
+
+#: dev/devtools.lua:782
+#, koreader
+msgid "Right"
+msgstr ""
+
+#: styles/ui/readermenu.lua:215
+msgctxt "aire"
+msgid "Right → left"
+msgstr "Справа → слева"
+
+#: core/genres.lua:105
+msgctxt "aire"
+msgid "Romance"
+msgstr "Романтика"
+
+#: styles/filemanager/imageviewer.lua:100
+#, koreader
+msgid "Rotate"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Russian"
+msgstr ""
+
+#: views/explorer.lua:113 views/grid/actions.lua:44
+msgid "SORT BY"
+msgstr "СОРТИРОВКА"
+
+#: views/widgets/catalog.lua:717
+#, koreader
+msgid "SSH"
+msgstr ""
+
+#: views/topbar.lua:38
+msgid "SSH active"
+msgstr "SSH активен"
+
+#: views/widgets/catalog.lua:712 views/widgets/catalog.lua:738
+#, koreader
+msgid "SSH server"
+msgstr ""
+
+#: views/stats/init.lua:370
+msgid "STARTED BOOKS"
+msgstr "НАЧАТЫЕ КНИГИ"
+
+#: dev/devtools.lua:609 dev/devtools.lua:612 dev/devtools.lua:790 views/stats/goals.lua:38 views/stats/goals.lua:68
+#, koreader
+msgid "Save"
+msgstr ""
+
+#: dev/devtools.lua:598
+#, koreader
+msgid "Saved"
+msgstr ""
+
+#: core/genres.lua:115
+msgctxt "aire"
+msgid "Science"
+msgstr "Наука"
+
+#: dev/devtools.lua:901 dev/devtools.lua:953
+msgid "Science Fiction"
+msgstr ""
+
+#: core/genres.lua:101
+msgctxt "aire"
+msgid "Science fiction"
+msgstr "Научная фантастика"
+
+#: views/widgets/catalog.lua:615
+#, koreader
+msgid "Screenshot"
+msgstr ""
+
+#: dev/devtools.lua:605 dev/devtools.lua:606 dev/devtools.lua:629 views/dock.lua:51 views/widgets/catalog.lua:647
+#, koreader
+msgid "Search"
+msgstr ""
+
+#: dev/devtools.lua:606
+msgid "Search library"
+msgstr ""
+
+#: dev/devtools.lua:1112
+msgid "Search results (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1095
+msgid "Search results (with data)"
+msgstr ""
+
+#: views/update_sheet.lua:329
+msgid "See all changes"
+msgstr "Все изменения"
+
+#: styles/filemanager/plusmenu.lua:17 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "Select files"
+msgstr ""
+
+#: core/genres.lua:119
+msgctxt "aire"
+msgid "Self-help"
+msgstr "Саморазвитие"
+
+#: views/topbar.lua:119
+msgctxt "aire"
+msgid "September"
+msgstr "сентября"
+
+#: dev/devtools.lua:616 views/booksheet.lua:290 views/grid/init.lua:63 views/grid/init.lua:72 views/grid/init.lua:85
+#, koreader
+msgid "Series"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:196
+msgid "Series name"
+msgstr "Название серии"
+
+#: menu.lua:506
+msgid "Series number on covers"
+msgstr "Номер в серии на обложках"
+
+#: dev/devtools.lua:796
+#, koreader
+msgid "Set alarm"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:22 styles/filemanager/plusmenu.lua:28
+#, koreader
+msgid "Set as HOME folder"
+msgstr ""
+
+#: styles/ui/sheet_confirm.lua:119
+#, koreader
+msgid "Set font"
+msgstr ""
+
+#: views/update_sheet.lua:481
+#, koreader
+msgid "Settings"
+msgstr ""
+
+#: views/widgets/picker.lua:61
+msgctxt "aire"
+msgid "Several books at once"
+msgstr "Несколько книг сразу"
+
+#: dev/devtools.lua:630
+#, koreader
+msgid "Share"
+msgstr ""
+
+#: dev/devtools.lua:597
+msgid "Short message"
+msgstr ""
+
+#: core/genres.lua:125
+msgctxt "aire"
+msgid "Short stories"
+msgstr "Рассказы"
+
+#: menu.lua:52
+#, koreader
+msgid "Show all files from subfolders"
+msgstr ""
+
+#: menu.lua:54 menu.lua:513
+#, koreader
+msgid "Show collection mark"
+msgstr ""
+
+#: menu.lua:53
+#, koreader
+msgid "Show filename in Open last/previous menu items"
+msgstr ""
+
+#: menu.lua:51
+#, koreader
+msgid "Show parent folder"
+msgstr ""
+
+#: menu.lua:50
+#, koreader
+msgid "Show progress in mosaic mode"
+msgstr ""
+
+#: dev/devtools.lua:721 views/home.lua:219
+msgid "Show synopsis"
+msgstr "Показывать аннотацию"
+
+#: styles/filemanager/bookinfo/data.lua:153
+#, koreader
+msgid "Size:"
+msgstr ""
+
+#: views/update_sheet.lua:346
+msgid "Skip"
+msgstr "Пропустить"
+
+#: views/power.lua:146
+msgctxt "aire"
+msgid "Sleep"
+msgstr "Режим сна"
+
+#: dev/devtools.lua:745 views/grid/init.lua:60 views/grid/init.lua:69 views/grid/init.lua:78
+msgid "Smart"
+msgstr "Умная"
+
+#: dev/devtools.lua:704
+msgid "Smart  (current)"
+msgstr ""
+
+#: views/explorer.lua:64
+msgid "Sort"
+msgstr "Сортировка"
+
+#: dev/devtools.lua:700
+msgid "Sort (2 columns)"
+msgstr ""
+
+#: dev/devtools.lua:899
+msgid "Sort a list"
+msgstr ""
+
+#: dev/devtools.lua:702 views/grid/actions.lua:60
+#, koreader
+msgid "Sort by"
+msgstr ""
+
+#: dev/devtools.lua:905 views/grid/actions.lua:153
+msgid "Sort collections"
+msgstr "Сортировка подборок"
+
+#: views/grid/actions.lua:184 views/grid/actions.lua:197
+msgid "Sort collections…"
+msgstr "Сортировать подборки…"
+
+#: views/explorer.lua:112
+msgid "Sort files"
+msgstr "Сортировка файлов"
+
+#: views/widgets/catalog.lua:529
+msgid "Source unavailable"
+msgstr "Источник недоступен"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Spanish"
+msgstr ""
+
+#: menu.lua:492
+msgid "Square covers and series"
+msgstr "Квадратные обложки и серии"
+
+#: views/booksheet.lua:350 views/widgets/catalog.lua:690
+msgid "Start"
+msgstr "Начать"
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "Start ›"
+msgstr "Начало ›"
+
+#: dev/devtools.lua:917
+msgid "Started"
+msgstr ""
+
+#: views/stats/init.lua:594 views/widgets/catalog.lua:309 views/widgets/catalog.lua:314
+msgid "Started books"
+msgstr "Начатые книги"
+
+#: views/dock.lua:43 views/stats/init.lua:295
+msgid "Stats"
+msgstr "Статистика"
+
+#: dev/devtools.lua:894
+msgid "Stats (test data)"
+msgstr ""
+
+#: dev/devtools.lua:761
+msgid "Status bar font"
+msgstr ""
+
+#: views/widgets/catalog.lua:634
+msgid "Storage"
+msgstr "Память"
+
+#: views/stats/init.lua:357
+msgid "Streak"
+msgstr "Дни подряд"
+
+#: views/widgets/picker.lua:335
+msgid "Swap tap and hold"
+msgstr "Поменять касание и удержание"
+
+#: views/booksheet.lua:198
+msgid "Synopsis"
+msgstr "Аннотация"
+
+#: menu.lua:355
+msgid "Synopsis on card"
+msgstr "Аннотация на карточке"
+
+#: styles/ui/readermenu.lua:216
+#, koreader
+msgid "TBRTL"
+msgstr ""
+
+#: dev/devtools.lua:1062
+msgid "Table of contents (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1059
+msgid "Table of contents (with data)"
+msgstr ""
+
+#: styles/plugins/gestures.lua:87
+#, koreader
+msgid "Tap corner"
+msgstr ""
+
+#: dev/devtools.lua:1051 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
+msgid "Tap to add or edit your review of this book…"
+msgstr "Нажмите, чтобы добавить или изменить обзор этой книги…"
+
+#: views/home.lua:260
+msgid "Tap to open the library"
+msgstr "Нажмите, чтобы открыть библиотеку"
+
+#: views/widgets/catalog.lua:341
+msgid "Tap to set it"
+msgstr "Нажмите, чтобы задать"
+
+#: views/widgets/catalog.lua:688
+msgid "Tap to stop"
+msgstr "Нажмите, чтобы остановить"
+
+#: styles/plugins/vocabbuilder.lua:140
+msgid "Tap to view definition"
+msgstr "Нажмите, чтобы увидеть определение"
+
+#: core/genres.lua:116
+msgctxt "aire"
+msgid "Technology"
+msgstr "Технологии"
+
+#: views/grid/init.lua:577
+msgid "Test book"
+msgstr "Тестовая книга"
+
+#: dev/devtools.lua:640
+msgid "Test dictionary"
+msgstr ""
+
+#: dev/devtools.lua:860
+msgid "Test synopsis for the full-screen text viewer."
+msgstr ""
+
+#: dev/menu.lua:100
+msgid "Tests"
+msgstr "Тесты"
+
+#: styles/ui/readermenu.lua:58
+#, koreader
+msgid "Text"
+msgstr ""
+
+#: dev/devtools.lua:831
+msgid "Text viewer (synopsis)"
+msgstr ""
+
+#: dev/devtools.lua:672
+msgid "The Name of the Wind"
+msgstr ""
+
+#: dev/devtools.lua:616
+msgid "The Stormlight Archive"
+msgstr ""
+
+#: views/widgets/catalog.lua:40
+msgid "The current book is not part of a series"
+msgstr "Текущая книга не входит в серию"
+
+#: styles/ui/pagination.lua:93
+msgid "The folders you add to shortcuts appear here"
+msgstr "Здесь появятся папки, добавленные в ярлыки"
+
+#: styles/ui/pagination.lua:92
+msgid "This book has no table of contents"
+msgstr "У этой книги нет оглавления"
+
+#: styles/ui/pagination.lua:105
+msgid "This collection is empty"
+msgstr "Эта подборка пуста"
+
+#: views/update_sheet.lua:341
+msgid "This copy has the dev/ folder (tests). The new version does not include it, so it will be removed."
+msgstr "В этой копии есть папка dev/ (тесты). В новой версии её нет, поэтому она будет удалена."
+
+#: views/widgets/catalog.lua:300
+msgid "This month"
+msgstr "Этот месяц"
+
+#: views/stats/init.lua:301
+msgid "This month · %1 · %2 pp."
+msgstr "Этот месяц · %1 · %2 стр."
+
+#: styles/plugins/statspages.lua:304
+msgid "This month: %1"
+msgstr "В этом месяце: %1"
+
+#: styles/plugins/statspages.lua:301
+msgid "This week: %1"
+msgstr "На этой неделе: %1"
+
+#: views/widgets/catalog.lua:300 views/widgets/catalog.lua:367
+msgid "This year"
+msgstr "Этот год"
+
+#: core/genres.lua:103
+msgctxt "aire"
+msgid "Thriller"
+msgstr "Триллер"
+
+#: dev/devtools.lua:793
+#, koreader
+msgid "Time"
+msgstr ""
+
+#: styles/plugins/devicestats.lua:39
+msgctxt "aire"
+msgid "Time"
+msgstr "Время"
+
+#: views/widgets/catalog.lua:374 views/widgets/catalog.lua:383 views/widgets/catalog.lua:387
+msgid "Time left"
+msgstr "До конца"
+
+#: styles/plugins/statspages.lua:287
+#, koreader
+msgid "Time range statistics"
+msgstr ""
+
+#: styles/filemanager/bookinfo/header.lua:201 views/stats/recap.lua:122
+msgid "Time read"
+msgstr "Время чтения"
+
+#: styles/plugins/devicestats.lua:28
+#, koreader
+msgid "Time spent awake"
+msgstr ""
+
+#: styles/plugins/devicestats.lua:28
+msgctxt "aire"
+msgid "Time spent awake"
+msgstr ""
+
+#: styles/plugins/statspages.lua:82
+#, koreader
+msgid "Time spent reading"
+msgstr ""
+
+#: styles/plugins/statspages.lua:80
+#, koreader
+msgid "Time spent reading this session"
+msgstr ""
+
+#: styles/plugins/statspages.lua:81
+#, koreader
+msgid "Time spent reading today"
+msgstr ""
+
+#: styles/plugins/statspages.lua:390
+msgctxt "aire"
+msgid "Timeline"
+msgstr "Хронология"
+
+#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:912 views/grid/init.lua:61
+#, koreader
+msgid "Title"
+msgstr ""
+
+#: dev/devtools.lua:606
+msgid "Title, author or series"
+msgstr ""
+
+#: dev/devtools.lua:901
+msgid "To read"
+msgstr ""
+
+#: styles/plugins/readerprogress.lua:132 views/stats/init.lua:337 views/widgets/catalog.lua:365
+#, koreader
+msgid "Today"
+msgstr ""
+
+#: views/widgets/catalog.lua:151
+msgid "Today and streak"
+msgstr "Сегодня и дни подряд"
+
+#: views/widgets/catalog.lua:338
+msgid "Today's goal"
+msgstr "Цель на сегодня"
+
+#: views/stats/recap.lua:163
+msgid "Top author"
+msgstr "Любимый автор"
+
+#: menu.lua:456
+msgid "Top bar"
+msgstr "Верхняя панель"
+
+#: styles/plugins/statspages.lua:82
+#, koreader
+msgid "Total time spent on this book"
+msgstr ""
+
+#: dev/devtools.lua:630
+#, koreader
+msgid "Translate"
+msgstr ""
+
+#: dev/devtools.lua:778
+msgid "Two numbers (margins)"
+msgstr ""
+
+#: views/widgets/catalog.lua:443
+msgid "Unavailable"
+msgstr "Недоступно"
+
+#: styles/ui/menulists.lua:190
+msgid "Up one folder"
+msgstr "На папку выше"
+
+#: views/power.lua:115 views/power.lua:139 views/update_sheet.lua:233 views/update_sheet.lua:352 views/update_sheet.lua:379
+#, koreader
+msgid "Update"
+msgstr ""
+
+#: views/update_sheet.lua:472
+msgid "Update Aire"
+msgstr "Обновить Aire"
+
+#: views/update_sheet.lua:472
+msgid "Update Aire (%1 available)"
+msgstr "Обновить Aire (доступна %1)"
+
+#: menu.lua:169
+msgid "Update KOReader"
+msgstr "Обновить KOReader"
+
+#: views/topbar.lua:43
+msgid "Update indicator"
+msgstr "Индикатор обновления"
+
+#: views/update_sheet.lua:173
+msgid "Updating Aire"
+msgstr "Обновление Aire"
+
+#: styles/filemanager/plusmenu.lua:22
+msgctxt "aire"
+msgid "Use as home folder"
+msgstr "Использовать как домашнюю папку"
+
+#: styles/ui/menulists.lua:188
+msgid "Use this folder"
+msgstr "Использовать эту папку"
+
+#: styles/ui/readermenu.lua:216
+msgctxt "aire"
+msgid "Vertical"
+msgstr "Вертикально"
+
+#: menu.lua:633
+msgid "View mode"
+msgstr "Режим просмотра"
+
+#: dev/devtools.lua:1024
+msgid "Vocabulary builder (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1003
+msgid "Vocabulary builder (with data)"
+msgstr ""
+
+#: styles/ui/titlebar.lua:495
+msgid "Vocabulary review"
+msgstr "Повторение слов"
+
+#: styles/plugins/vocabbuilder.lua:315
+msgid "Vocabulary review · %1 word"
+msgid_plural "Vocabulary review · %1 words"
+msgstr[0] "Повторение слов · %1 слово"
+msgstr[1] "Повторение слов · %1 слова"
+msgstr[2] "Повторение слов · %1 слов"
+msgstr[3] "Повторение слов · %1 слова"
+
+#: dev/devtools.lua:1020
+msgid "Vocabulary review · %d words"
+msgstr ""
+
+#: dev/devtools.lua:1035
+msgid "Vocabulary review · 0 words"
+msgstr ""
+
+#: styles/plugins/readerprogress.lua:184
+msgid "WEEKLY ACTIVITY"
+msgstr "АКТИВНОСТЬ ЗА НЕДЕЛЮ"
+
+#: views/stats/recap.lua:295
+msgid "WHEN YOU READ"
+msgstr "КОГДА ВЫ ЧИТАЕТЕ"
+
+#: views/widgets/catalog.lua:438
+msgctxt "aire"
+msgid "Warmth"
+msgstr "Теплота"
+
+#: dev/devtools.lua:813
+msgid "What do you want to do with this book?"
+msgstr ""
+
+#: menu.lua:665
+msgid "When opening KOReader, warns about new patches and plugins and disables those incompatible with Aire."
+msgstr "При запуске KOReader предупреждает о новых патчах и плагинах и отключает несовместимые с Aire."
+
+#: menu.lua:528
+msgid "White corner: reading. Gray corner: on hold."
+msgstr "Белый уголок: читаю. Серый уголок: отложено."
+
+#: views/topbar.lua:40 views/widgets/catalog.lua:585
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: dev/devtools.lua:749 styles/ui/network.lua:108
+msgid "Wi-Fi networks"
+msgstr "Сети Wi-Fi"
+
+#: views/widgets/picker.lua:189
+msgid "Widget gallery · %1 / %2"
+msgstr "Галерея виджетов · %1 / %2"
+
+#: menu.lua:367
+msgid "Widget presets"
+msgstr "Наборы виджетов"
+
+#: views/widgets/picker.lua:174
+msgid "Widgets %1–%2"
+msgstr "Виджеты %1–%2"
+
+#: dev/devtools.lua:629 views/widgets/catalog.lua:662 views/widgets/catalog.lua:663
+#, koreader
+msgid "Wikipedia"
+msgstr ""
+
+#: views/widgets/catalog.lua:466 views/widgets/catalog.lua:475
+msgid "Word of the day"
+msgstr "Слово дня"
+
+#: views/widgets/catalog.lua:338
+msgid "Yearly goal"
+msgstr "Цель на год"
+
+#: views/update_sheet.lua:410
+msgid "You already have the latest version (%1)."
+msgstr "У вас уже последняя версия (%1)."
+
+#: views/stats/calendar.lua:114
+msgid "You didn't read that day"
+msgstr "В этот день вы не читали"
+
+#: views/widgets/catalog.lua:243
+msgid "You don't have any highlights yet"
+msgstr "У вас пока нет выделений"
+
+#: styles/ui/pagination.lua:103
+msgid "You have not opened any book yet"
+msgstr "Вы ещё не открыли ни одной книги"
+
+#: views/power.lua:134 views/update_sheet.lua:317
+msgid "You have version %1"
+msgstr "У вас версия %1"
+
+#: views/grid/providers.lua:424
+msgid "You haven't finished any books yet"
+msgstr "Вы ещё не завершили ни одной книги"
+
+#: views/widgets/catalog.lua:476
+msgid "You haven't saved any words yet"
+msgstr "Вы ещё не сохранили ни одного слова"
+
+#: core/genres.lua:110
+msgctxt "aire"
+msgid "Young adult"
+msgstr "Подростковая"
+
+#: dev/devtools.lua:641
+msgid ""
+"adj. Lasting for a short time.\n"
+"\n"
+"\"An ephemeral joy\".\n"
+"\n"
+"Synonyms: brief, fleeting, passing, transitory."
+msgstr ""
+
+#: views/widgets/catalog.lua:670 views/widgets/catalog.lua:670
+msgid "and highlights"
+msgstr "и выделения"
+
+#: views/booksheet.lua:334
+msgid "at %1 %"
+msgstr "на %1 %"
+
+#: views/stats/init.lua:408
+msgid "avg %1"
+msgstr "ср. %1"
+
+#: styles/plugins/readerprogress.lua:187
+msgid "avg. %1"
+msgstr "ср. %1"
+
+#: views/widgets/catalog.lua:626
+msgid "battery"
+msgstr "батарея"
+
+#: views/update_sheet.lua:309
+msgid "beta"
+msgstr "бета"
+
+#: views/stats/recap.lua:127 views/widgets/catalog.lua:262
+msgid "book"
+msgid_plural "books"
+msgstr[0] "книга"
+msgstr[1] "книги"
+msgstr[2] "книг"
+msgstr[3] "книги"
+
+#: views/stats/goals.lua:67
+msgid "books"
+msgstr "книги"
+
+#: core/compat.lua:32 core/compat.lua:34 core/compat.lua:35 core/compat.lua:36 core/compat.lua:37
+msgid "conflicts with plugin covers"
+msgstr "конфликтует с обложками плагина"
+
+#: styles/plugins/readerprogress.lua:136
+msgid "daily avg."
+msgstr "среднее в день"
+
+#: dev/devtools.lua:638 dev/devtools.lua:640
+msgid "ephemeral"
+msgstr ""
+
+#: views/widgets/catalog.lua:262
+#, koreader
+msgid "favorites"
+msgstr ""
+
+#: views/widgets/catalog.lua:648
+msgid "files"
+msgstr "файлов"
+
+#: views/widgets/catalog.lua:282
+msgid "finished book"
+msgid_plural "finished books"
+msgstr[0] "завершённая книга"
+msgstr[1] "завершённые книги"
+msgstr[2] "завершённых книг"
+msgstr[3] "завершённой книги"
+
+#: views/widgets/catalog.lua:638 views/widgets/catalog.lua:640
+msgid "free"
+msgstr "свободно"
+
+#: styles/plugins/readerprogress.lua:136 styles/plugins/readerprogress.lua:187 views/stats/init.lua:405
+msgid "goal %1"
+msgstr "цель %1"
+
+#: views/stats/init.lua:355 views/stats/recap.lua:160
+msgid "in a row"
+msgstr "подряд"
+
+#: views/widgets/catalog.lua:315
+msgid "in progress"
+msgstr "в чтении"
+
+#: views/widgets/catalog.lua:109
+msgid "in total"
+msgstr "всего"
+
+#: core/compat.lua:27 core/compat.lua:28 core/compat.lua:29 core/compat.lua:30 core/compat.lua:31
+msgid "included in Aire"
+msgstr "встроено в Aire"
+
+#: views/widgets/catalog.lua:576
+msgid "light"
+msgstr "подсветка"
+
+#: views/stats/init.lua:354
+msgid "max %1"
+msgstr "макс. %1"
+
+#: views/stats/goals.lua:37
+msgid "min"
+msgstr "мин"
+
+#: views/update_sheet.lua:504
+#, koreader
+msgid "never"
+msgstr ""
+
+#: views/widgets/catalog.lua:601
+#, koreader
+msgid "night mode"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:102
+msgid "now"
+msgstr "сейчас"
+
+#: views/widgets/catalog.lua:346 views/widgets/catalog.lua:352 views/widgets/catalog.lua:444 views/widgets/catalog.lua:641
+msgid "of %1"
+msgstr "из %1"
+
+#: styles/reader/pagebrowser.lua:97 styles/reader/pagebrowser.lua:98
+msgid "p. %1 / %2"
+msgstr "стр. %1 / %2"
+
+#: styles/filemanager/bookstatus.lua:200
+msgid "p. %1 of %2"
+msgstr "стр. %1 из %2"
+
+#: views/stats/recap.lua:118
+msgid "pages read"
+msgstr "прочитано страниц"
+
+#: views/widgets/catalog.lua:718
+msgid "port %1"
+msgstr "порт %1"
+
+#: core/compat.lua:43
+msgid "replaces the file browser and covers"
+msgstr "заменяет файловый менеджер и обложки"
+
+#: core/compat.lua:45
+msgid "replaces the file browser covers"
+msgstr "заменяет обложки файлового менеджера"
+
+#: core/compat.lua:44
+msgid "replaces the home screen"
+msgstr "заменяет главный экран"
+
+#: views/stats/parts.lua:40
+msgid "same as the previous 7 days"
+msgstr "как за предыдущие 7 дней"
+
+#: views/stats/parts.lua:41
+msgid "same as the previous month"
+msgstr "как за предыдущий месяц"
+
+#: views/stats/parts.lua:42
+msgid "same as the previous year"
+msgstr "как за предыдущий год"
+
+#: views/widgets/catalog.lua:609 views/widgets/catalog.lua:616
+msgid "screen"
+msgstr "экрана"
+
+#: views/widgets/catalog.lua:663
+msgid "search"
+msgstr "поиск"
+
+#: views/widgets/catalog.lua:656
+msgid "search word"
+msgstr "поиск слова"
+
+#: views/widgets/catalog.lua:677 views/widgets/catalog.lua:677
+msgid "shortcuts"
+msgstr "ярлыки"
+
+#: views/widgets/catalog.lua:316
+msgid "started"
+msgstr "начатые"
+
+#: views/widgets/catalog.lua:159 views/widgets/catalog.lua:354
+msgid "streak %1"
+msgstr "%1 дн. подряд"
+
+#: views/widgets/catalog.lua:158
+msgid "streak %1 day"
+msgid_plural "streak %1 days"
+msgstr[0] "%1 день подряд"
+msgstr[1] "%1 дня подряд"
+msgstr[2] "%1 дней подряд"
+msgstr[3] "%1 дня подряд"
+
+#: core/compat.lua:26
+msgid "the plugin has its own status bar"
+msgstr "у плагина своя строка состояния"
+
+#: views/widgets/catalog.lua:109 views/widgets/catalog.lua:426
+msgid "this month"
+msgstr "в этом месяце"
+
+#: views/widgets/catalog.lua:109
+msgid "this year"
+msgstr "в этом году"
+
+#: views/widgets/catalog.lua:387
+msgid "time left"
+msgstr "до конца"
+
+#: views/widgets/catalog.lua:688 views/widgets/catalog.lua:690
+msgid "timer"
+msgstr "таймер"
+
+#: views/widgets/catalog.lua:155 views/widgets/catalog.lua:157 views/widgets/catalog.lua:397
+msgid "today"
+msgstr "сегодня"
+
+#: styles/filemanager/bookinfo/data.lua:62
+msgctxt "aire"
+msgid "today"
+msgstr "сегодня"
+
+#: views/widgets/catalog.lua:443 views/widgets/catalog.lua:444
+msgctxt "aire"
+msgid "warmth"
+msgstr "теплота"
+
+#: views/widgets/catalog.lua:590
+msgid "wi-fi"
+msgstr "wi-fi"
+
+#: views/widgets/catalog.lua:475
+msgid "word"
+msgstr "слово"
+
+#: styles/filemanager/bookinfo/data.lua:63
+msgctxt "aire"
+msgid "yesterday"
+msgstr "вчера"
+
+#: views/stats/init.lua:195
+msgid "~%1 left"
+msgstr "осталось ~%1"
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "‹ End"
+msgstr "‹ Конец"
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "‹ Start"
+msgstr "‹ Начало"
+
+#: styles/ui/lightsheet.lua:159
+msgid "− Brightness"
+msgstr "− Яркость"

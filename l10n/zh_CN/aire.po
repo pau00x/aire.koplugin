@@ -1,0 +1,3489 @@
+# zh_CN translations for aire.koplugin.
+# Entries marked '#, koreader' are translated by KOReader itself and are
+# NOT compiled into the plugin's .mo (it would override KOReader everywhere).
+msgid ""
+msgstr ""
+"Project-Id-Version: aire.koplugin\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: styles/reader/search.lua:59
+msgid "\"%1\" · %2 match"
+msgid_plural "\"%1\" · %2 matches"
+msgstr[0] "“%1” · %2 个结果"
+
+#: menu.lua:349
+msgid "\"Reading now\" card with light background"
+msgstr "浅色背景的“在读”卡片"
+
+#: views/booksheet.lua:167
+msgid "%1 % (%2 / %3 pp.)"
+msgstr "%1 % (%2 / %3 页)"
+
+#: views/booksheet.lua:159
+msgid "%1 % (on hold)"
+msgstr "%1 % (搁置)"
+
+#: views/home.lua:310
+msgid "%1 % read"
+msgstr "已读 %1 %"
+
+#: views/grid/providers.lua:412
+msgctxt "aire"
+msgid "%1 %2"
+msgstr "%1 %2"
+
+#: styles/plugins/statspages.lua:296 styles/plugins/statspages.lua:383 views/booksheet.lua:322 views/grid/books.lua:305 views/grid/providers.lua:97
+msgid "%1 book"
+msgid_plural "%1 books"
+msgstr[0] "%1 本"
+
+#: views/stats/goals.lua:93
+msgid "%1 book/year"
+msgid_plural "%1 books/year"
+msgstr[0] "%1 本/年"
+
+#: styles/reader/bookmap.lua:100
+msgid "%1 bookmark"
+msgid_plural "%1 bookmarks"
+msgstr[0] "%1 个书签"
+
+#: views/grid/providers.lua:327 views/grid/providers.lua:328
+msgid "%1 collection"
+msgid_plural "%1 collections"
+msgstr[0] "%1 个书单"
+
+#: menu.lua:239 views/stats/init.lua:357 views/stats/recap.lua:160 views/stats/recap.lua:655
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] "%1 天"
+
+#: styles/filemanager/bookinfo/data.lua:65 views/widgets/catalog.lua:398
+msgid "%1 day ago"
+msgid_plural "%1 days ago"
+msgstr[0] "%1 天前"
+
+#: views/widgets/catalog.lua:427
+msgid "%1 day of reading"
+msgid_plural "%1 days of reading"
+msgstr[0] "阅读 %1 天"
+
+#: styles/plugins/calendar.lua:263 views/stats/calendar.lua:61 views/stats/recap.lua:434
+msgid "%1 day reading"
+msgid_plural "%1 days reading"
+msgstr[0] "阅读 %1 天"
+
+#: views/booksheet.lua:328 views/grid/books.lua:305 views/grid/providers.lua:99
+msgid "%1 finished"
+msgid_plural "%1 finished"
+msgstr[0] "读完 %1 本"
+
+#: views/grid/providers.lua:419
+msgid "%1 finished book"
+msgid_plural "%1 finished books"
+msgstr[0] "读完 %1 本"
+
+#: styles/ui/menulists.lua:98 styles/ui/menulists.lua:103
+msgid "%1 item"
+msgid_plural "%1 items"
+msgstr[0] "%1 个项目"
+
+#: views/widgets/catalog.lua:348
+msgid "%1 left"
+msgid_plural "%1 left"
+msgstr[0] "还剩 %1 本"
+
+#: styles/reader/search.lua:60
+msgid "%1 match"
+msgid_plural "%1 matches"
+msgstr[0] "%1 个结果"
+
+#: views/stats/goals.lua:92
+msgid "%1 min/day"
+msgstr "%1 分钟/天"
+
+#: styles/filemanager/bookinfo/data.lua:72
+msgid "%1 month ago"
+msgid_plural "%1 months ago"
+msgstr[0] "%1 个月前"
+
+#: views/stats/recap.lua:439
+msgid "%1 of %2 days reading"
+msgstr "%2 天中有 %1 天阅读"
+
+#: styles/plugins/readerprogress.lua:133
+msgid "%1 page"
+msgid_plural "%1 pages"
+msgstr[0] "%1 页"
+
+#: styles/reader/bookmap.lua:98
+msgid "%1 page left"
+msgid_plural "%1 pages left"
+msgstr[0] "剩余 %1 页"
+
+#: styles/plugins/readerprogress.lua:163
+msgid "%1 page read"
+msgid_plural "%1 pages read"
+msgstr[0] "已读 %1 页"
+
+#: styles/filemanager/bookinfo/data.lua:404 styles/filemanager/bookinfo/data.lua:408 styles/plugins/calendar.lua:262 styles/plugins/statspages.lua:460 views/booksheet.lua:175
+msgid "%1 pp."
+msgstr "%1 页"
+
+#: styles/plugins/readerprogress.lua:154 views/stats/init.lua:199 views/stats/recap.lua:118 views/stats/recap.lua:436 views/stats/recap.lua:651
+msgid "%1 pp./h"
+msgstr "%1 页/小时"
+
+#: styles/filemanager/shortcuts.lua:96
+msgid "%1 saved shortcut"
+msgid_plural "%1 saved shortcuts"
+msgstr[0] "%1 个已保存的快捷方式"
+
+#: views/grid/providers.lua:98
+msgid "%1 series"
+msgid_plural "%1 series"
+msgstr[0] "%1 套丛书"
+
+#: views/stats/init.lua:598
+msgid "%1 started book"
+msgid_plural "%1 started books"
+msgstr[0] "已开始 %1 本"
+
+#: views/stats/parts.lua:45
+msgid "%1 vs. the previous 7 days"
+msgstr "较之前 7 天 %1"
+
+#: views/stats/parts.lua:46
+msgid "%1 vs. the previous month"
+msgstr "较上月 %1"
+
+#: views/stats/parts.lua:47
+msgid "%1 vs. the previous year"
+msgstr "较去年 %1"
+
+#: styles/filemanager/bookinfo/data.lua:68 views/widgets/catalog.lua:401
+msgid "%1 week ago"
+msgid_plural "%1 weeks ago"
+msgstr[0] "%1 周前"
+
+#: styles/filemanager/bookinfo/data.lua:433
+msgid "%1 with note"
+msgid_plural "%1 with notes"
+msgstr[0] "有笔记 %1 个"
+
+#: views/topbar.lua:127 views/topbar.lua:135
+msgid "%1, %2 %3"
+msgstr "%2%3日 %1"
+
+#: styles/plugins/readerprogress.lua:135
+msgid "%1/7 days"
+msgstr "%1/7 天"
+
+#: views/stats/init.lua:405 views/stats/init.lua:408 views/stats/recap.lua:122
+msgid "%1/day"
+msgstr "%1/天"
+
+#: menu.lua:245
+#, koreader
+msgid "%1: %2"
+msgstr ""
+
+#: styles/reader/toc.lua:45
+msgid "%d %% of book"
+msgstr "全书 %d %%"
+
+#: styles/reader/toc.lua:44
+msgid "%d %% of book · %d pp. left in chapter"
+msgstr "全书 %d %% · 本章剩余 %d 页"
+
+#: dev/tests/regressions.lua:279 dev/tests/regressions.lua:280
+msgid "%d book"
+msgid_plural "%d books"
+msgstr[0] ""
+
+#: styles/filemanager/bookinfo/header.lua:244 styles/filemanager/bookstatus.lua:60
+msgid "%d of 5 stars"
+msgstr "%d 星（满分 5 星）"
+
+#: styles/ui/lightsheet.lua:160
+msgid "+ Brightness"
+msgstr "+ 亮度"
+
+#: views/stats/calendar.lua:193
+msgid "+%1 more"
+msgstr "还有 %1 本"
+
+#: styles/filemanager/bookinfo/header.lua:243 styles/filemanager/bookstatus.lua:59
+msgid "1 of 5 stars"
+msgstr "1 星（满分 5 星）"
+
+#: dev/devtools.lua:652
+msgid "12 of 30"
+msgstr ""
+
+#: menu.lua:464
+msgid "3 columns (large covers)"
+msgstr "3 列（大封面）"
+
+#: dev/devtools.lua:811
+msgid "3-button confirmation"
+msgstr ""
+
+#: menu.lua:464
+msgid "4 columns"
+msgstr "4 列"
+
+#: menu.lua:465
+msgid "5 columns (large covers)"
+msgstr "5 列（大封面）"
+
+#: menu.lua:465
+msgid "6 columns"
+msgstr "6 列"
+
+#: styles/plugins/readerprogress.lua:134
+msgid "7 days"
+msgstr "7 天"
+
+#: views/update_sheet.lua:315
+msgid "A new version is available"
+msgstr "有新版本"
+
+#: dev/devtools.lua:1044
+msgid "A very entertaining short story within the Archive."
+msgstr ""
+
+#: styles/reader/search.lua:51
+msgid "ACTIVE SEARCH"
+msgstr "当前搜索"
+
+#: views/widgets/catalog.lua:232
+msgid "ADDED"
+msgstr "新增"
+
+#: views/stats/recap.lua:197
+msgid "ANNUAL RHYTHM"
+msgstr "年度节奏"
+
+#: views/widgets/catalog.lua:717
+msgid "Active"
+msgstr "运行中"
+
+#: views/stats/init.lua:304
+msgid "Activity summary"
+msgstr "活动概览"
+
+#: styles/reader/bookmark.lua:254
+#, koreader
+msgid "Add note"
+msgstr ""
+
+#: dev/devtools.lua:693
+msgid "Add to collection…"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:24 styles/filemanager/plusmenu.lua:29 styles/filemanager/shortcuts.lua:53
+#, koreader
+msgid "Add to folder shortcuts"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:24
+msgctxt "aire"
+msgid "Add to shortcuts"
+msgstr "添加到快捷方式"
+
+#: dev/devtools.lua:728 views/widgets/picker.lua:268
+msgid "Add widget"
+msgstr "添加小组件"
+
+#: menu.lua:698
+msgid "Advanced"
+msgstr "高级"
+
+#: core/genres.lua:107
+msgctxt "aire"
+msgid "Adventure"
+msgstr "冒险"
+
+#: views/stats/recap.lua:41
+msgctxt "aire"
+msgid "Afternoon"
+msgstr "下午"
+
+#: _meta.lua:9
+msgid "Aire"
+msgstr "Aire"
+
+#: views/update_sheet.lua:251 views/update_sheet.lua:308
+msgid "Aire %1"
+msgstr "Aire %1"
+
+#: views/power.lua:131 views/update_sheet.lua:535
+msgid "Aire %1 available"
+msgstr "Aire %1 可用"
+
+#: views/update_sheet.lua:149
+msgid "Aire %1 installed"
+msgstr "已安装 Aire %1"
+
+#: dev/devtools.lua:796
+#, koreader
+msgid "Alarm"
+msgstr ""
+
+#: dev/devtools.lua:742 views/grid/init.lua:47 views/grid/init.lua:54
+#, koreader
+msgid "All"
+msgstr ""
+
+#: styles/plugins/statspages.lua:296 styles/plugins/statspages.lua:299
+#, koreader
+msgid "All books"
+msgstr ""
+
+#: views/booksheet.lua:326
+msgid "All finished"
+msgstr "全部读完"
+
+#: views/grid/providers.lua:413 views/stats/init.lua:386 views/stats/init.lua:394 views/stats/recap.lua:431 views/stats/recap.lua:483
+msgid "All time"
+msgstr "全部时间"
+
+#: views/grid/providers.lua:421 views/widgets/catalog.lua:300
+#, koreader
+msgid "Always"
+msgstr ""
+
+#: views/stats/init.lua:392 views/stats/recap.lua:481
+msgid "Annual"
+msgstr "年度"
+
+#: views/stats/goals.lua:137
+msgid "Annual goal"
+msgstr "年度目标"
+
+#: views/stats/goals.lua:60
+msgid "Annual reading goal"
+msgstr "年度阅读目标"
+
+#: dev/devtools.lua:896
+msgid "Annual recap (test data)"
+msgstr ""
+
+#: dev/devtools.lua:775 menu.lua:379 styles/filemanager/sortwidget.lua:125 styles/filemanager/sortwidget.lua:138
+#, koreader
+msgid "Apply"
+msgstr ""
+
+#: views/topbar.lua:118
+msgctxt "aire"
+msgid "April"
+msgstr "4月"
+
+#: menu.lua:417 menu.lua:438
+#, koreader
+msgid "Arrange items"
+msgstr ""
+
+#: views/widgets/catalog.lua:388
+msgid "At your pace, about %1 day"
+msgid_plural "At your pace, about %1 days"
+msgstr[0] "按你的速度，大约 %1 天"
+
+#: views/topbar.lua:119
+msgctxt "aire"
+msgid "August"
+msgstr "8月"
+
+#: dev/devtools.lua:615 dev/devtools.lua:705 dev/devtools.lua:746 dev/devtools.lua:912 views/grid/init.lua:62
+msgid "Author"
+msgstr "作者"
+
+#: menu.lua:226
+msgid "Auto power off"
+msgstr "自动关机"
+
+#: menu.lua:227
+msgid "Auto standby"
+msgstr "自动待机"
+
+#: menu.lua:225
+msgid "Auto suspend"
+msgstr "自动休眠"
+
+#: menu.lua:539
+msgid "Automatic collections by author"
+msgstr "按作者自动生成书单"
+
+#: menu.lua:547
+msgid "Automatic collections by genre (keyword)"
+msgstr "按类型（关键词）自动生成书单"
+
+#: menu.lua:555
+msgid "Automatic collections by language"
+msgstr "按语言自动生成书单"
+
+#: views/grid/actions.lua:172
+msgid "Automatic: books by this author"
+msgstr "自动：该作者的书"
+
+#: views/grid/actions.lua:175
+msgid "Automatic: books in this genre"
+msgstr "自动：该类型的书"
+
+#: views/grid/actions.lua:177
+msgid "Automatic: books in this language"
+msgstr "自动：该语言的书"
+
+#: dev/devtools.lua:915
+msgid "Average speed"
+msgstr ""
+
+#: styles/plugins/statspages.lua:84
+#, koreader
+msgid "Average time per day"
+msgstr ""
+
+#: styles/plugins/statspages.lua:87
+#, koreader
+msgid "Average time per page"
+msgstr ""
+
+#: styles/plugins/readerprogress.lua:137
+msgid "Avg. / day"
+msgstr "平均 / 天"
+
+#: styles/filemanager/bookinfo/data.lua:177
+msgid "BOOK"
+msgstr "书籍"
+
+#: styles/reader/bookmark.lua:32
+msgid "BOOKMARK"
+msgstr "书签"
+
+#: styles/plugins/statspages.lua:448
+msgid "BOOKS TODAY"
+msgstr "今日书籍"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Basque"
+msgstr ""
+
+#: views/topbar.lua:42 views/widgets/catalog.lua:622
+msgid "Battery"
+msgstr "电池"
+
+#: views/stats/recap.lua:157
+msgid "Best day"
+msgstr "最佳一天"
+
+#: views/stats/recap.lua:140
+msgid "Best month"
+msgstr "最佳月份"
+
+#: views/stats/recap.lua:160
+msgid "Best streak"
+msgstr "最佳连续天数"
+
+#: views/stats/recap.lua:654
+msgid "Best streak: %1"
+msgstr "最佳连续天数：%1"
+
+#: views/stats/recap.lua:146
+msgid "Best week"
+msgstr "最佳一周"
+
+#: views/stats/recap.lua:138
+msgid "Best year"
+msgstr "最佳年份"
+
+#: core/genres.lua:114
+msgctxt "aire"
+msgid "Biography"
+msgstr "传记"
+
+#: styles/filemanager/bookstatus.lua:164
+msgid "Book"
+msgstr "书籍"
+
+#: dev/devtools.lua:695 dev/devtools.lua:921
+#, koreader
+msgid "Book information"
+msgstr ""
+
+#: dev/devtools.lua:1053 styles/reader/bookmap.lua:259
+#, koreader
+msgid "Book map"
+msgstr ""
+
+#: styles/plugins/statspages.lua:85
+#, koreader
+msgid "Book marked as finished"
+msgstr ""
+
+#: dev/devtools.lua:710
+msgid "Book sheet"
+msgstr ""
+
+#: styles/plugins/statspages.lua:84
+#, koreader
+msgid "Book start date"
+msgstr ""
+
+#: dev/devtools.lua:910
+msgid "Book stats"
+msgstr ""
+
+#: styles/filemanager/bookstatus.lua:332
+#, koreader
+msgid "Book status"
+msgstr ""
+
+#: dev/devtools.lua:1046
+msgid "Book status (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1039
+msgid "Book status (with data)"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:437 styles/ui/menulists.lua:223 views/widgets/catalog.lua:670
+#, koreader
+msgid "Bookmarks"
+msgstr ""
+
+#: dev/devtools.lua:1086
+msgid "Bookmarks (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1069
+msgid "Bookmarks (with data)"
+msgstr ""
+
+#: views/widgets/catalog.lua:669
+msgid "Bookmarks and highlights"
+msgstr "书签和高亮"
+
+#: dev/devtools.lua:951
+#, koreader
+msgid "Books"
+msgstr ""
+
+#: styles/plugins/calendar.lua:153 views/stats/calendar.lua:33 views/widgets/picker.lua:81
+msgctxt "aire"
+msgid "Books"
+msgstr "书籍"
+
+#: views/grid/actions.lua:134
+msgid "Books are not deleted, only the collection."
+msgstr "只删除书单，不会删除书籍。"
+
+#: styles/plugins/statspages.lua:304 styles/plugins/statspages.lua:305
+#, koreader
+msgid "Books by month"
+msgstr ""
+
+#: styles/plugins/statspages.lua:301 styles/plugins/statspages.lua:302
+#, koreader
+msgid "Books by week"
+msgstr ""
+
+#: core/genres.lua:120
+msgctxt "aire"
+msgid "Business"
+msgstr "商业"
+
+#: styles/reader/toc.lua:61
+msgid "CURRENT BOOK · PAGE %d"
+msgstr "当前书籍 · 第 %d 页"
+
+#: styles/reader/bookmap.lua:105
+msgid "CURRENT CHAPTER"
+msgstr "当前章节"
+
+#: styles/reader/toc.lua:61
+msgid "CURRENT CHAPTER · PAGE %d"
+msgstr "当前章节 · 第 %d 页"
+
+#: styles/plugins/readerprogress.lua:151
+msgid "CURRENT SESSION"
+msgstr "本次阅读"
+
+#: views/home.lua:423
+msgid "CURRENTLY READING"
+msgstr "正在阅读"
+
+#: styles/plugins/calendar.lua:152 styles/plugins/calendar.lua:256 views/stats/calendar.lua:30 views/stats/calendar.lua:50 views/widgets/catalog.lua:422
+msgid "Calendar"
+msgstr "日历"
+
+#: dev/devtools.lua:986
+msgid "Calendar (empty)"
+msgstr ""
+
+#: dev/devtools.lua:897
+msgid "Calendar (test data)"
+msgstr ""
+
+#: dev/devtools.lua:967
+msgid "Calendar (with data)"
+msgstr ""
+
+#: dev/devtools.lua:585 dev/devtools.lua:827 styles/filemanager/sortwidget.lua:132 styles/ui/sheet_buttons.lua:142 views/stats/calendar.lua:136
+#, koreader
+msgid "Cancel"
+msgstr ""
+
+#: views/widgets/catalog.lua:616
+msgid "Capture"
+msgstr "截取"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Catalan"
+msgstr ""
+
+#: views/widgets/catalog.lua:510
+msgid "Catalog"
+msgstr "目录"
+
+#: views/widgets/picker.lua:345
+msgid "Change"
+msgstr "更改"
+
+#: styles/reader/toc.lua:145
+#, koreader
+msgid "Chapter"
+msgstr ""
+
+#: styles/reader/skim.lua:81
+msgid "Chapter %1 of %2"
+msgstr "第 %1 章，共 %2 章"
+
+#: dev/devtools.lua:1075
+msgid "Chapter 1"
+msgstr ""
+
+#: dev/devtools.lua:1077
+msgid "Chapter 7"
+msgstr ""
+
+#: dev/devtools.lua:1079
+msgid "Chapter 8"
+msgstr ""
+
+#: views/widgets/catalog.lua:627
+msgid "Charged"
+msgstr "已充满"
+
+#: views/widgets/catalog.lua:627
+msgid "Charging"
+msgstr "充电中"
+
+#: styles/plugins/devicestats.lua:62
+msgctxt "aire"
+msgid "Charging"
+msgstr "充电"
+
+#: views/update_sheet.lua:484
+msgid "Check every week"
+msgstr "每周检查"
+
+#: views/update_sheet.lua:477
+#, koreader
+msgid "Check for updates"
+msgstr ""
+
+#: menu.lua:664
+msgid "Check patches and plugins on startup"
+msgstr "启动时检查补丁和插件"
+
+#: core/genres.lua:111
+msgctxt "aire"
+msgid "Children"
+msgstr "儿童"
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Chinese"
+msgstr ""
+
+#: styles/ui/menulists.lua:170
+msgid "Choose a file"
+msgstr "选择文件"
+
+#: styles/ui/menulists.lua:171
+msgid "Choose a file or folder"
+msgstr "选择文件或文件夹"
+
+#: styles/ui/menulists.lua:169
+msgid "Choose a folder"
+msgstr "选择文件夹"
+
+#: dev/devtools.lua:901
+msgid "Classics"
+msgstr ""
+
+#: core/genres.lua:108
+msgctxt "aire"
+msgid "Classics"
+msgstr "经典"
+
+#: menu.lua:673
+msgid "Clear cover thumbnails"
+msgstr "清除封面缩略图"
+
+#: dev/devtools.lua:696 styles/filemanager/sortwidget.lua:116 styles/filemanager/sortwidget.lua:123 styles/filemanager/sortwidget.lua:132 styles/ui/sheet_buttons.lua:121
+#, koreader
+msgid "Close"
+msgstr ""
+
+#: views/widgets/catalog.lua:501 views/widgets/catalog.lua:529
+msgid "Cloud"
+msgstr "云端"
+
+#: views/widgets/catalog.lua:525
+msgid "Cloud and catalogs"
+msgstr "云端和目录"
+
+#: menu.lua:214
+#, koreader
+msgid "Cloud storage"
+msgstr ""
+
+#: views/grid/init.lua:68
+msgid "Collection"
+msgstr "书单"
+
+#: dev/devtools.lua:609
+msgid "Collection name"
+msgstr ""
+
+#: views/grid/init.lua:68
+msgid "Collection order"
+msgstr "书单内顺序"
+
+#: views/dock.lua:40 views/grid/init.lua:77 views/grid/init.lua:676
+#, koreader
+msgid "Collections"
+msgstr ""
+
+#: dev/devtools.lua:892
+msgid "Collections (test data)"
+msgstr ""
+
+#: views/grid/init.lua:77
+msgid "Collections order"
+msgstr "书单顺序"
+
+#: core/genres.lua:123
+msgctxt "aire"
+msgid "Comics"
+msgstr "漫画"
+
+#: core/compat.lua:161
+msgid "Compatibility"
+msgstr "兼容性"
+
+#: dev/devtools.lua:733
+msgid "Confirmation"
+msgstr ""
+
+#: views/widgets/catalog.lua:590
+msgid "Connected"
+msgstr "已连接"
+
+#: core/genres.lua:109
+msgctxt "aire"
+msgid "Contemporary"
+msgstr "当代文学"
+
+#: views/booksheet.lua:350
+#, koreader
+msgid "Continue"
+msgstr ""
+
+#: dev/devtools.lua:692
+msgid "Continue reading"
+msgstr ""
+
+#: styles/ui/readermenu.lua:59
+#, koreader
+msgid "Contrast"
+msgstr ""
+
+#: dev/devtools.lua:628
+#, koreader
+msgid "Copy"
+msgstr ""
+
+#: views/update_sheet.lua:379
+msgid "Could not check for updates. Try again later."
+msgstr "无法检查更新。请稍后再试。"
+
+#: dev/devtools.lua:602
+msgid ""
+"Could not connect to the network.\n"
+"\n"
+"Check that Wi-Fi is on and the password is correct, and try again."
+msgstr ""
+
+#: views/update_sheet.lua:234
+msgid "Could not install the update. Aire %1 is still installed."
+msgstr "无法安装更新。仍保留 Aire %1。"
+
+#: views/widgets/catalog.lua:60
+msgid "Could not read database"
+msgstr "无法读取数据库"
+
+#: views/widgets/catalog.lua:301
+msgid "Count: %1"
+msgstr "统计：%1"
+
+#: styles/plugins/devicestats.lua:40
+#, koreader
+msgid "Counters"
+msgstr ""
+
+#: menu.lua:682
+msgid "Cover thumbnails cleared"
+msgstr "已清除封面缩略图"
+
+#: styles/filemanager/plusmenu.lua:18
+msgctxt "aire"
+msgid "Create folder"
+msgstr "创建文件夹"
+
+#: styles/plugins/statspages.lua:86
+#, koreader
+msgid "Current page/Total pages"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:157
+#, koreader
+msgid "Current page:"
+msgstr ""
+
+#: styles/plugins/statspages.lua:124 styles/plugins/statspages.lua:554
+#, koreader
+msgid "Current statistics"
+msgstr ""
+
+#: views/home.lua:214
+msgid "Currently reading"
+msgstr "正在阅读"
+
+#: views/stats/recap.lua:193
+msgid "DAILY RHYTHM"
+msgstr "每日节奏"
+
+#: views/stats/recap.lua:348
+msgid "DAYS OF THE WEEK"
+msgstr "星期"
+
+#: styles/plugins/statspages.lua:200
+msgid "DETAILS"
+msgstr "详情"
+
+#: views/stats/goals.lua:124
+msgid "Daily goal"
+msgstr "每日目标"
+
+#: views/stats/goals.lua:30
+msgid "Daily reading goal"
+msgstr "每日阅读目标"
+
+#: dev/devtools.lua:908
+msgid "Data page"
+msgstr ""
+
+#: dev/devtools.lua:786 views/grid/init.lua:82
+msgid "Date"
+msgstr "日期"
+
+#: dev/devtools.lua:789 views/grid/init.lua:82
+msgid "Date finished"
+msgstr "读完日期"
+
+#: views/stats/recap.lua:144 views/stats/recap.lua:151
+msgid "Day %1"
+msgstr "%1日"
+
+#: views/stats/calendar.lua:32 views/stats/calendar.lua:53
+msgctxt "aire"
+msgid "Days"
+msgstr "日"
+
+#: views/stats/recap.lua:145
+msgid "Days %1–%2"
+msgstr "%1–%2 日"
+
+#: dev/devtools.lua:915
+msgid "Days reading"
+msgstr ""
+
+#: styles/plugins/statspages.lua:83
+#, koreader
+msgid "Days reading this book"
+msgstr ""
+
+#: views/topbar.lua:120
+msgctxt "aire"
+msgid "December"
+msgstr "12月"
+
+#: dev/devtools.lua:736 dev/devtools.lua:815 views/booksheet.lua:226 views/grid/actions.lua:135 views/stats/calendar.lua:151
+#, koreader
+msgid "Delete"
+msgstr ""
+
+#: views/stats/calendar.lua:162
+msgid "Delete all book stats"
+msgstr "删除本书的所有统计"
+
+#: views/stats/calendar.lua:166
+msgid "Delete all stats?"
+msgstr "删除所有统计？"
+
+#: styles/reader/highlight.lua:63
+#, koreader
+msgid "Delete highlight"
+msgstr ""
+
+#: views/stats/calendar.lua:149
+msgid "Delete minutes for this day?"
+msgstr "删除这一天的阅读时长？"
+
+#: views/stats/calendar.lua:145
+msgid "Delete minutes from this day"
+msgstr "删除这一天的阅读时长"
+
+#: views/grid/actions.lua:133
+msgid "Delete the collection?"
+msgstr "删除该书单？"
+
+#: dev/devtools.lua:735
+msgid "Delete this book? This cannot be undone."
+msgstr ""
+
+#: views/grid/actions.lua:192
+msgid "Delete…"
+msgstr "删除…"
+
+#: styles/ui/sheet_dialogs.lua:298
+#, koreader
+msgid "Description"
+msgstr ""
+
+#: views/widgets/picker.lua:83
+#, koreader
+msgid "Device"
+msgstr ""
+
+#: dev/devtools.lua:629 dev/devtools.lua:635 views/widgets/catalog.lua:655 views/widgets/catalog.lua:656
+#, koreader
+msgid "Dictionary"
+msgstr ""
+
+#: views/stats/goals.lua:40 views/stats/goals.lua:70
+#, koreader
+msgid "Disable"
+msgstr ""
+
+#: views/stats/goals.lua:92 views/stats/goals.lua:93 views/widgets/catalog.lua:601
+msgid "Disabled"
+msgstr "已禁用"
+
+#: core/compat.lua:155
+msgid "Disabled due to incompatibility with the Home screen:"
+msgstr "因与主屏幕不兼容而禁用："
+
+#: dev/devtools.lua:722
+msgid "Disabled option"
+msgstr ""
+
+#: styles/ui/network.lua:68
+#, koreader
+msgid "Disconnect"
+msgstr ""
+
+#: menu.lua:650
+msgid "Dock"
+msgstr "导航栏"
+
+#: dev/devtools.lua:954
+msgid "Documents"
+msgstr ""
+
+#: dev/devtools.lua:726 views/home.lua:222 views/widgets/init.lua:381 views/widgets/picker.lua:351
+#, koreader
+msgid "Done"
+msgstr ""
+
+#: dev/devtools.lua:652
+msgid "Downloading covers"
+msgstr ""
+
+#: views/update_sheet.lua:169
+#, koreader
+msgid "Downloading…"
+msgstr ""
+
+#: views/update_sheet.lua:194
+msgid "Downloading… %1 of %2"
+msgstr "正在下载… %1 / %2"
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "Dutch"
+msgstr ""
+
+#: views/widgets/init.lua:383
+msgid "EDITING WIDGETS"
+msgstr "正在编辑小组件"
+
+#: dev/devtools.lua:614 dev/devtools.lua:852
+msgid "Edgedancer"
+msgstr ""
+
+#: styles/ui/network.lua:72
+#, koreader
+msgid "Edit"
+msgstr ""
+
+#: menu.lua:361
+msgid "Edit Home widgets"
+msgstr "编辑主屏幕小组件"
+
+#: dev/devtools.lua:612
+msgid "Edit metadata"
+msgstr ""
+
+#: styles/reader/bookmark.lua:254
+#, koreader
+msgid "Edit note"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:193
+msgid "Edit series"
+msgstr "编辑丛书"
+
+#: styles/reader/bookmark.lua:258
+#, koreader
+msgid "Edit text"
+msgstr ""
+
+#: views/booksheet.lua:322
+msgid "Empty"
+msgstr "空"
+
+#: views/widgets/picker.lua:73
+msgctxt "aire"
+msgid "Empty"
+msgstr "无小组件"
+
+#: views/grid/providers.lua:301
+msgid "Empty collection"
+msgstr "空书单"
+
+#: styles/ui/pagination.lua:107
+msgid "Empty folder"
+msgstr "空文件夹"
+
+#: views/grid/providers.lua:77
+msgid "Empty series"
+msgstr "空丛书"
+
+#: views/widgets/catalog.lua:601
+#, koreader
+msgid "Enabled"
+msgstr ""
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "End ›"
+msgstr "结束 ›"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "English"
+msgstr ""
+
+#: dev/devtools.lua:609
+msgid "Epic fantasy"
+msgstr ""
+
+#: styles/plugins/statspages.lua:85
+#, koreader
+msgid "Estimated finish date"
+msgstr ""
+
+#: styles/plugins/statspages.lua:83
+#, koreader
+msgid "Estimated reading time left"
+msgstr ""
+
+#: views/stats/recap.lua:42
+msgctxt "aire"
+msgid "Evening"
+msgstr "晚上"
+
+#: views/power.lua:187
+#, koreader
+msgid "Exit"
+msgstr ""
+
+#: styles/plugins/statspages.lua:146
+msgid "Expected finish: %1"
+msgstr "预计读完：%1"
+
+#: styles/filemanager/bookinfo/data.lua:179 styles/filemanager/bookinfo/header.lua:315
+msgid "FILE"
+msgstr "文件"
+
+#: views/grid/actions.lua:42
+msgid "FILTER"
+msgstr "筛选"
+
+#: dev/devtools.lua:901 dev/devtools.lua:952
+#, koreader
+msgid "Fantasy"
+msgstr ""
+
+#: core/genres.lua:100
+msgctxt "aire"
+msgid "Fantasy"
+msgstr "奇幻"
+
+#: views/widgets/catalog.lua:676
+msgid "Favorite folders"
+msgstr "收藏的文件夹"
+
+#: dev/devtools.lua:901 views/grid/providers.lua:121 views/widgets/catalog.lua:252
+#, koreader
+msgid "Favorites"
+msgstr ""
+
+#: views/topbar.lua:117
+msgctxt "aire"
+msgid "February"
+msgstr "2月"
+
+#: core/genres.lua:289
+msgctxt "aire"
+msgid "Fiction"
+msgstr "虚构"
+
+#: menu.lua:629 views/dock.lua:252
+#, koreader
+msgid "File browser"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:154
+#, koreader
+msgid "File date:"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:151
+#, koreader
+msgid "Filename:"
+msgstr ""
+
+#: views/grid/actions.lua:60
+msgid "Filter"
+msgstr "筛选"
+
+#: dev/devtools.lua:739 views/grid/actions.lua:60
+msgid "Filter and sort"
+msgstr "筛选和排序"
+
+#: views/widgets/picker.lua:85
+msgctxt "aire"
+msgid "Find and open"
+msgstr "搜索并打开"
+
+#: dev/devtools.lua:743
+#, koreader
+msgid "Finished"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:97 styles/filemanager/bookinfo/data.lua:404 styles/filemanager/bookstatus.lua:53 styles/filemanager/covers.lua:354 views/booksheet.lua:156
+msgctxt "aire"
+msgid "Finished"
+msgstr "读完"
+
+#: views/stats/recap.lua:126
+msgctxt "aire"
+msgid "Finished (books)"
+msgstr "读完的书"
+
+#: dev/devtools.lua:898
+msgid "Finished (test data)"
+msgstr ""
+
+#: views/grid/providers.lua:410 views/stats/init.lua:342 views/widgets/catalog.lua:275
+msgid "Finished books"
+msgstr "读完的书"
+
+#: menu.lua:533
+msgid "Finished books in gray"
+msgstr "读完的书显示为灰色"
+
+#: views/stats/goals.lua:61
+msgid "Finished books per year."
+msgstr "每年读完的书。"
+
+#: views/grid/providers.lua:414
+msgid "Finished books · %1"
+msgstr "读完的书 · %1"
+
+#: styles/plugins/statspages.lua:146
+msgid "Finished on: %1"
+msgstr "读完于：%1"
+
+#: styles/filemanager/imageviewer.lua:99
+#, koreader
+msgid "Fit"
+msgstr ""
+
+#: menu.lua:527
+msgid "Folded corner on started books"
+msgstr "已开始的书显示折角"
+
+#: styles/filemanager/plusmenu.lua:23 styles/filemanager/plusmenu.lua:28
+#, koreader
+msgid "Folder shortcuts"
+msgstr ""
+
+#: dev/devtools.lua:959
+msgid "Folder shortcuts (empty)"
+msgstr ""
+
+#: dev/devtools.lua:946
+msgid "Folder shortcuts (with data)"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:155
+#, koreader
+msgid "Folder:"
+msgstr ""
+
+#: views/dock.lua:49 views/widgets/catalog.lua:677
+msgid "Folders"
+msgstr "文件夹"
+
+#: dev/devtools.lua:759
+msgid "Font (status bar)"
+msgstr ""
+
+#: styles/ui/sheet_confirm.lua:90
+msgid "Font file"
+msgstr "字体文件"
+
+#: dev/devtools.lua:773
+#, koreader
+msgid "Font size"
+msgstr ""
+
+#: styles/ui/sheet_confirm.lua:71
+msgid "Fonts"
+msgstr "字体"
+
+#: styles/plugins/vocabbuilder.lua:47
+msgctxt "aire"
+msgid "Forgot"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:152 styles/filemanager/bookinfo/data.lua:333
+#, koreader
+msgid "Format:"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "French"
+msgstr ""
+
+#: styles/ui/lightsheet.lua:87
+#, koreader
+msgid "Frontlight"
+msgstr ""
+
+#: views/widgets/catalog.lua:608
+msgid "Full refresh"
+msgstr "全屏刷新"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Galician"
+msgstr ""
+
+#: views/stats/recap.lua:646
+msgid "Genres & habits"
+msgstr "类型与习惯"
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "German"
+msgstr ""
+
+#: styles/plugins/gestures.lua:110
+#, koreader
+msgid "Gestures in file browser"
+msgstr ""
+
+#: styles/plugins/gestures.lua:110
+#, koreader
+msgid "Gestures in reader"
+msgstr ""
+
+#: styles/plugins/gestures.lua:51
+msgid "Gestures set: %1"
+msgstr "已设置的手势：%1"
+
+#: styles/filemanager/plusmenu.lua:21 styles/filemanager/plusmenu.lua:28
+#, koreader
+msgid "Go to HOME folder"
+msgstr ""
+
+#: styles/reader/bookmark.lua:283
+#, koreader
+msgid "Go to bookmark"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:21
+msgctxt "aire"
+msgid "Go to home folder"
+msgstr "前往主文件夹"
+
+#: views/dock.lua:48
+msgid "Go up"
+msgstr "上一级"
+
+#: views/stats/init.lua:296
+msgid "Goals"
+msgstr "目标"
+
+#: views/widgets/picker.lua:57
+msgctxt "aire"
+msgid "Goals"
+msgstr "目标"
+
+#: core/compat.lua:164
+#, koreader
+msgid "Got it"
+msgstr ""
+
+#: styles/plugins/vocabbuilder.lua:47
+msgctxt "aire"
+msgid "Got it"
+msgstr ""
+
+#: dev/tests/screens.lua:295 menu.lua:486 menu.lua:640
+msgid "Grid: %1 columns"
+msgstr "网格：%1 列"
+
+#: styles/reader/bookmark.lua:31
+msgid "HIGHLIGHT"
+msgstr "高亮"
+
+#: styles/plugins/statspages.lua:488
+msgid "HOURLY ACTIVITY"
+msgstr "每小时活动"
+
+#: views/stats/calendar.lua:114
+msgid "Hasn't arrived yet"
+msgstr "还没到这一天"
+
+#: dev/devtools.lua:628
+#, koreader
+msgid "Highlight"
+msgstr ""
+
+#: styles/filemanager/bookinfo/header.lua:202
+#, koreader
+msgid "Highlights"
+msgstr ""
+
+#: core/genres.lua:106
+msgctxt "aire"
+msgid "Historical"
+msgstr "历史小说"
+
+#: views/dock.lua:42 views/grid/init.lua:677
+#, koreader
+msgid "History"
+msgstr ""
+
+#: core/genres.lua:113
+msgctxt "aire"
+msgid "History"
+msgstr "历史"
+
+#: dev/devtools.lua:893
+msgid "History (test data)"
+msgstr ""
+
+#: views/grid/providers.lua:457
+msgid "History is empty"
+msgstr "历史记录为空"
+
+#: views/widgets/picker.lua:326
+msgid "Hold does the same as tap"
+msgstr "长按与点击效果相同"
+
+#: views/widgets/catalog.lua:690
+msgid "Hold to configure"
+msgstr "长按进行设置"
+
+#: dev/devtools.lua:752 views/explorer.lua:117
+#, koreader
+msgid "Home"
+msgstr ""
+
+#: views/dock.lua:34
+msgctxt "aire"
+msgid "Home"
+msgstr ""
+
+#: dev/devtools.lua:890
+msgid "Home (test data)"
+msgstr ""
+
+#: menu.lua:340
+msgid "Home and widgets"
+msgstr "主屏幕和小组件"
+
+#: _meta.lua:12
+msgid "Home screen with the current book, widgets, library, collections, history and stats, and a bottom navigation bar."
+msgstr "主屏幕，包含当前书籍、小组件、书库、书单、历史记录和统计，以及底部导航栏。"
+
+#: dev/devtools.lua:804
+msgid "Horizontal"
+msgstr ""
+
+#: core/genres.lua:104
+msgctxt "aire"
+msgid "Horror"
+msgstr "恐怖"
+
+#: core/genres.lua:112
+msgctxt "aire"
+msgid "Humor"
+msgstr "幽默"
+
+#: dev/devtools.lua:942 styles/filemanager/imageviewer.lua:43
+msgid "Image"
+msgstr "图片"
+
+#: dev/devtools.lua:925
+msgid "Image / cover viewer"
+msgstr ""
+
+#: menu.lua:540
+msgid "In Collections, a collection appears for each author with 2 or more books. They update automatically and are not saved in KOReader collections."
+msgstr "在书单中，每位拥有 2 本或以上书籍的作者都会生成一个书单。这些书单自动更新，不会保存到 KOReader 书单中。"
+
+#: menu.lua:548
+msgid "In Collections, a collection appears for each keyword with 2 or more books. They update automatically and are not saved in KOReader collections."
+msgstr "在书单中，每个拥有 2 本或以上书籍的关键词都会生成一个书单。这些书单自动更新，不会保存到 KOReader 书单中。"
+
+#: menu.lua:556
+msgid "In Collections, a collection appears for each language with 2 or more books. They update automatically and are not saved in KOReader collections."
+msgstr "在书单中，每种有 2 本或更多书的语言会生成一个书单。它们会自动更新，不会保存到 KOReader 的书单中。"
+
+#: views/update_sheet.lua:493
+msgid "Include beta versions"
+msgstr "包括测试版"
+
+#: views/update_sheet.lua:512
+msgid "Installed version: %1"
+msgstr "已安装版本：%1"
+
+#: views/update_sheet.lua:213
+msgid "Installing…"
+msgstr "正在安装…"
+
+#: dev/devtools.lua:720 views/home.lua:217 views/widgets/picker.lua:321
+msgid "Inverted colors"
+msgstr "反色"
+
+#: dev/devtools.lua:806
+msgid "Inverted horizontal"
+msgstr ""
+
+#: dev/devtools.lua:805
+msgid "Inverted portrait"
+msgstr ""
+
+#: views/update_sheet.lua:152
+msgid "It will be used after restarting KOReader. Your settings are kept."
+msgstr "重启 KOReader 后生效。你的设置会保留。"
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "Italian"
+msgstr ""
+
+#: views/topbar.lua:117
+msgctxt "aire"
+msgid "January"
+msgstr "1月"
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Japanese"
+msgstr ""
+
+#: views/topbar.lua:119
+msgctxt "aire"
+msgid "July"
+msgstr "7月"
+
+#: views/topbar.lua:118
+msgctxt "aire"
+msgid "June"
+msgstr "6月"
+
+#: views/power.lua:186
+#, koreader
+msgid "KOReader"
+msgstr ""
+
+#: dev/devtools.lua:824
+msgid "KOReader engine (crengine)"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Korean"
+msgstr ""
+
+#: dev/devtools.lua:682
+msgid "Kvothe, now an innkeeper under another name, tells his story: his childhood in a troupe of performers, his years in the streets of Tarbean, and his arrival at the University, where he wants to learn the magic of names."
+msgstr ""
+
+#: views/stats/init.lua:422 views/stats/init.lua:434
+msgid "LAST 7 DAYS"
+msgstr "最近 7 天"
+
+#: styles/ui/readermenu.lua:214
+#, koreader
+msgid "LTR"
+msgstr ""
+
+#: menu.lua:654
+msgid "Labels under icons"
+msgstr "图标下方显示标签"
+
+#: views/widgets/picker.lua:315
+msgid "Large (also occupies the right cell)"
+msgstr "大（同时占用右侧单元格）"
+
+#: menu.lua:344
+msgid "Large clock and date"
+msgstr "大时钟和日期"
+
+#: views/widgets/picker.lua:192
+msgid "Large · small · small inverted — swipe ← →, tap to exit"
+msgstr "大 · 小 · 小（反色）— 左右滑动 ← →，点击退出"
+
+#: styles/filemanager/bookinfo/header.lua:203
+msgid "Last"
+msgstr "最近"
+
+#: styles/plugins/readerprogress.lua:101
+msgid "Last 7 days · %1"
+msgstr "最近 7 天 · %1"
+
+#: views/update_sheet.lua:505
+msgid "Last check: %1"
+msgstr "上次检查：%1"
+
+#: dev/devtools.lua:917 views/grid/init.lua:88
+msgid "Last read"
+msgstr "最近阅读"
+
+#: core/compat.lua:162 views/update_sheet.lua:139 views/update_sheet.lua:351
+#, koreader
+msgid "Later"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Latin"
+msgstr ""
+
+#: styles/ui/readermenu.lua:57
+msgid "Layout"
+msgstr "布局"
+
+#: dev/devtools.lua:781
+#, koreader
+msgid "Left"
+msgstr ""
+
+#: styles/ui/readermenu.lua:214
+msgctxt "aire"
+msgid "Left → right"
+msgstr "左 → 右"
+
+#: dev/devtools.lua:753 views/dock.lua:39 views/dock.lua:251 views/grid/init.lua:675
+msgid "Library"
+msgstr "书库"
+
+#: dev/devtools.lua:891
+msgid "Library (test data)"
+msgstr ""
+
+#: menu.lua:481
+msgid "Library and covers"
+msgstr "书库和封面"
+
+#: views/widgets/catalog.lua:231
+msgid "Library is empty"
+msgstr "书库为空"
+
+#: menu.lua:674
+msgid "Library, Collections and History keep small copies of the covers to open faster. Clear them if a cover does not update."
+msgstr "书库、合集和历史记录会保存封面的小副本以便更快打开。如果封面没有更新，请清除它们。"
+
+#: dev/devtools.lua:768 views/widgets/catalog.lua:571
+msgid "Light"
+msgstr "前光"
+
+#: views/topbar.lua:41
+msgid "Light level"
+msgstr "亮度级别"
+
+#: menu.lua:573
+msgid "List with covers"
+msgstr "带封面的列表"
+
+#: menu.lua:575
+msgid "List with filenames"
+msgstr "带文件名的列表"
+
+#: menu.lua:574
+msgid "List without covers"
+msgstr "无封面的列表"
+
+#: styles/plugins/calendar.lua:154
+msgid "Loading month…"
+msgstr "正在加载月份…"
+
+#: dev/devtools.lua:600
+msgid "Long message"
+msgstr ""
+
+#: styles/reader/search.lua:97
+msgid "MATCH"
+msgstr "匹配"
+
+#: styles/reader/search.lua:97
+msgid "MATCH %d"
+msgstr "匹配 %d"
+
+#: views/stats/recap.lua:195
+msgid "MONTHLY RHYTHM"
+msgstr "每月节奏"
+
+#: views/stats/recap.lua:94
+msgid "MOST READ BOOKS"
+msgstr "读得最多的书"
+
+#: views/stats/recap.lua:252
+msgid "MOST READ GENRES"
+msgstr "读得最多的类型"
+
+#: views/dock.lua:249
+msgid "Main view"
+msgstr "主视图"
+
+#: core/genres.lua:124
+msgctxt "aire"
+msgid "Manga"
+msgstr "日漫"
+
+#: views/topbar.lua:117
+msgctxt "aire"
+msgid "March"
+msgstr "3月"
+
+#: dev/devtools.lua:780 styles/ui/readermenu.lua:55
+msgid "Margins"
+msgstr "页边距"
+
+#: views/booksheet.lua:405
+#, koreader
+msgid "Mark"
+msgstr ""
+
+#: views/booksheet.lua:404
+msgid "Mark all books in \"%1\" as reading?"
+msgstr "将“%1”中的所有书籍标记为在读？"
+
+#: views/grid/actions.lua:229
+msgid "Mark all books in collection \"%1\" as reading?"
+msgstr "将书单“%1”中的所有书籍标记为在读？"
+
+#: dev/devtools.lua:693
+msgid "Mark as read"
+msgstr ""
+
+#: views/grid/actions.lua:227
+msgid "Mark entire collection as finished"
+msgstr "将整个书单标记为读完"
+
+#: views/grid/actions.lua:228
+msgid "Mark entire collection as reading"
+msgstr "将整个书单标记为在读"
+
+#: views/booksheet.lua:378
+msgid "Mark entire series as finished"
+msgstr "将整套丛书标记为读完"
+
+#: views/booksheet.lua:399
+msgid "Mark entire series as reading"
+msgstr "将整套丛书标记为在读"
+
+#: views/topbar.lua:118
+msgctxt "aire"
+msgid "May"
+msgstr "5月"
+
+#: views/topbar.lua:39
+msgid "Memory used"
+msgstr "已用内存"
+
+#: dev/devtools.lua:619
+msgid "Menu next to text"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:156
+#, koreader
+msgid "Metadata:"
+msgstr ""
+
+#: views/widgets/picker.lua:70
+msgctxt "aire"
+msgid "Minimal"
+msgstr "极简"
+
+#: views/stats/goals.lua:31
+msgid "Minutes of reading per day."
+msgstr "每日阅读分钟数。"
+
+#: views/explorer.lua:108
+msgid "Mix folders"
+msgstr "混合显示文件夹"
+
+#: views/grid/actions.lua:54
+msgid "Mix series"
+msgstr "混合显示丛书"
+
+#: views/stats/init.lua:390 views/stats/recap.lua:479
+msgid "Monthly"
+msgstr "月度"
+
+#: dev/devtools.lua:895
+msgid "Monthly recap (test data)"
+msgstr ""
+
+#: views/dock.lua:52
+msgid "More"
+msgstr "更多"
+
+#: views/booksheet.lua:233
+msgid "More options…"
+msgstr "更多选项…"
+
+#: styles/ui/readermenu.lua:60
+msgid "More settings"
+msgstr "更多设置"
+
+#: dev/devtools.lua:630
+msgid "More…"
+msgstr ""
+
+#: views/stats/recap.lua:40
+msgctxt "aire"
+msgid "Morning"
+msgstr "早上"
+
+#: menu.lua:572
+msgid "Mosaic with covers"
+msgstr "封面网格"
+
+#: dev/devtools.lua:816
+#, koreader
+msgid "Move"
+msgstr ""
+
+#: dev/devtools.lua:611
+msgid "Multiple fields"
+msgstr ""
+
+#: views/widgets/picker.lua:79
+msgctxt "aire"
+msgid "My reading"
+msgstr "我的阅读"
+
+#: core/genres.lua:102
+msgctxt "aire"
+msgid "Mystery"
+msgstr "悬疑推理"
+
+#: styles/filemanager/bookinfo/data.lua:205 ui/theme.lua:227
+#, koreader
+msgid "N/A"
+msgstr ""
+
+#: views/widgets/catalog.lua:231
+msgid "NEW"
+msgstr "新书"
+
+#: views/widgets/catalog.lua:171 views/widgets/catalog.lua:175
+msgid "NEXT"
+msgstr "下一本"
+
+#: styles/plugins/vocabbuilder.lua:130
+msgid "NEXT REVIEW"
+msgstr "下次复习"
+
+#: styles/reader/bookmark.lua:30
+msgid "NOTE"
+msgstr "笔记"
+
+#: views/grid/init.lua:79
+#, koreader
+msgid "Name"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:332
+msgid "Name:"
+msgstr "名称："
+
+#: dev/devtools.lua:755
+msgid "Neighbor"
+msgstr ""
+
+#: dev/devtools.lua:743 views/grid/init.lua:49 views/widgets/catalog.lua:231 views/widgets/catalog.lua:232
+#, koreader
+msgid "New"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:402
+msgctxt "aire"
+msgid "New"
+msgstr "未读"
+
+#: views/grid/providers.lua:322
+#, koreader
+msgid "New collection"
+msgstr ""
+
+#: views/grid/actions.lua:183 views/grid/actions.lua:196
+msgid "New collection…"
+msgstr "新建书单…"
+
+#: styles/filemanager/plusmenu.lua:18 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "New folder"
+msgstr ""
+
+#: core/compat.lua:150
+msgid "New since last time:"
+msgstr "自上次以来新增："
+
+#: views/widgets/catalog.lua:171 views/widgets/catalog.lua:177
+msgid "Next"
+msgstr "下一本"
+
+#: views/widgets/catalog.lua:177
+msgid "Next %1"
+msgstr "下一本 %1"
+
+#: styles/reader/skim.lua:102
+#, koreader
+msgid "Next chapter"
+msgstr ""
+
+#: views/widgets/catalog.lua:167
+msgid "Next in series"
+msgstr "丛书下一本"
+
+#: views/stats/recap.lua:43
+msgctxt "aire"
+msgid "Night"
+msgstr "凌晨"
+
+#: views/widgets/catalog.lua:598
+#, koreader
+msgid "Night mode"
+msgstr ""
+
+#: views/widgets/catalog.lua:42
+msgid "No CoverBrowser data"
+msgstr "没有 CoverBrowser 数据"
+
+#: views/home.lua:258 views/stats/init.lua:173 views/stats/init.lua:607
+msgid "No book in progress"
+msgstr "没有正在阅读的书"
+
+#: styles/ui/pagination.lua:101
+msgid "No book matches the filter"
+msgstr "没有符合筛选条件的书"
+
+#: styles/ui/pagination.lua:94
+msgid "No bookmarks in this book"
+msgstr "本书没有书签"
+
+#: views/grid/providers.lua:425
+msgid "No books finished this month"
+msgstr "本月没有读完的书"
+
+#: views/grid/providers.lua:425
+msgid "No books finished this year"
+msgstr "今年没有读完的书"
+
+#: views/grid/providers.lua:109
+msgid "No books in home folder"
+msgstr "主文件夹中没有书籍"
+
+#: views/widgets/catalog.lua:315
+msgid "No books in progress"
+msgstr "没有在读的书"
+
+#: views/widgets/catalog.lua:415
+msgid "No books on hold"
+msgstr "没有搁置的书"
+
+#: views/grid/providers.lua:109 views/grid/providers.lua:301 views/grid/providers.lua:457
+msgid "No books with this filter"
+msgstr "没有符合此筛选的书"
+
+#: styles/reader/bookmap.lua:89 styles/reader/toc.lua:41
+msgid "No chapter"
+msgstr "无章节"
+
+#: views/grid/providers.lua:331
+msgid "No collections"
+msgstr "没有书单"
+
+#: views/grid/providers.lua:331
+msgid "No collections with this filter"
+msgstr "没有符合此筛选的书单"
+
+#: views/widgets/catalog.lua:37
+msgid "No current book"
+msgstr "没有当前书籍"
+
+#: views/stats/init.lua:313
+msgid "No data: enable the Statistics plugin and read a bit"
+msgstr "无数据：请启用统计插件并阅读一会儿"
+
+#: views/stats/recap.lua:269
+msgid "No genre metadata yet"
+msgstr "暂无类型元数据"
+
+#: views/widgets/catalog.lua:341
+msgid "No goal"
+msgstr "没有目标"
+
+#: styles/filemanager/sortwidget.lua:205 styles/ui/pagination.lua:112
+#, koreader
+msgid "No items"
+msgstr ""
+
+#: styles/ui/network.lua:110
+msgid "No networks found"
+msgstr "未找到网络"
+
+#: views/widgets/catalog.lua:90
+msgid "No next unfinished book"
+msgstr "没有下一本未读完的书"
+
+#: views/widgets/catalog.lua:192
+msgid "No previous book"
+msgstr "没有上一本书"
+
+#: styles/plugins/statspages.lua:528 views/stats/recap.lua:515
+msgid "No reading activity in this period"
+msgstr "此期间没有阅读记录"
+
+#: views/widgets/catalog.lua:351
+msgid "No reading data"
+msgstr "没有阅读数据"
+
+#: styles/plugins/calendar.lua:259
+msgid "No reading sessions this month"
+msgstr "本月没有阅读记录"
+
+#: views/widgets/catalog.lua:427
+msgid "No reading this month"
+msgstr "本月没有阅读"
+
+#: dev/tests/screens.lua:601
+#, koreader
+msgid "No results."
+msgstr ""
+
+#: styles/filemanager/imageviewer.lua:100
+#, koreader
+msgid "No rotation"
+msgstr ""
+
+#: styles/filemanager/shortcuts.lua:95
+msgid "No saved shortcuts"
+msgstr "没有保存的快捷方式"
+
+#: views/stats/init.lua:190
+msgid "No stats for this book"
+msgstr "本书没有统计数据"
+
+#: views/widgets/catalog.lua:210
+msgid "No unstarted books"
+msgstr "没有未开始的书"
+
+#: styles/plugins/vocabbuilder.lua:99
+msgid "No vocabulary words"
+msgstr "没有生词"
+
+#: core/genres.lua:121
+msgctxt "aire"
+msgid "Non-fiction"
+msgstr "非虚构"
+
+#: dev/tests/screens.lua:601
+#, koreader
+msgid "Not available"
+msgstr ""
+
+#: views/widgets/catalog.lua:383
+msgid "Not enough reading data"
+msgstr "阅读数据不足"
+
+#: styles/filemanager/bookinfo/header.lua:242 styles/filemanager/bookstatus.lua:58
+msgid "Not rated"
+msgstr "未评分"
+
+#: styles/filemanager/bookinfo/data.lua:98 views/booksheet.lua:172 views/booksheet.lua:330
+msgid "Not started"
+msgstr "未开始"
+
+#: dev/devtools.lua:628
+#, koreader
+msgid "Note"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:160
+#, koreader
+msgid "Notebook file:"
+msgstr ""
+
+#: styles/ui/floating.lua:434
+msgid "Notice"
+msgstr "提示"
+
+#: core/genres.lua:288
+msgctxt "aire"
+msgid "Novel"
+msgstr "小说"
+
+#: views/topbar.lua:120
+msgctxt "aire"
+msgid "November"
+msgstr "11月"
+
+#: dev/devtools.lua:771
+msgid "Number"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:197
+msgid "Number in series"
+msgstr "丛书序号"
+
+#: dev/devtools.lua:586 dev/tests/regressions.lua:277 dev/tests/regressions.lua:278
+#, koreader
+msgid "OK"
+msgstr ""
+
+#: views/widgets/catalog.lua:510
+#, koreader
+msgid "OPDS"
+msgstr ""
+
+#: views/topbar.lua:120
+msgctxt "aire"
+msgid "October"
+msgstr "10月"
+
+#: styles/reader/footer.lua:102 views/widgets/catalog.lua:576 views/widgets/catalog.lua:577 views/widgets/catalog.lua:590 views/widgets/catalog.lua:717
+#, koreader
+msgid "Off"
+msgstr ""
+
+#: dev/devtools.lua:729 views/widgets/catalog.lua:577 views/widgets/catalog.lua:590
+#, koreader
+msgid "On"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:96 styles/filemanager/bookstatus.lua:52 styles/filemanager/covers.lua:355 views/booksheet.lua:161 views/grid/init.lua:50
+msgctxt "aire"
+msgid "On hold"
+msgstr "搁置"
+
+#: views/update_sheet.lua:485
+msgid "Only when Wi-Fi is already on: Aire never turns it on."
+msgstr "仅在 Wi-Fi 已开启时：Aire 从不打开 Wi-Fi。"
+
+#: dev/devtools.lua:828
+#, koreader
+msgid "Open"
+msgstr ""
+
+#: views/grid/actions.lua:226
+msgid "Open collection"
+msgstr "打开书单"
+
+#: dev/devtools.lua:723
+msgid "Open library"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:20 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "Open random document"
+msgstr ""
+
+#: views/grid/actions.lua:226
+msgid "Open series"
+msgstr "打开丛书"
+
+#: views/booksheet.lua:366
+msgid "Open series folder"
+msgstr "打开丛书文件夹"
+
+#: dev/devtools.lua:820 dev/devtools.lua:822
+#, koreader
+msgid "Open with…"
+msgstr ""
+
+#: styles/ui/dialogs.lua:389
+msgid "Opening \"%1\"…"
+msgstr "正在打开“%1”…"
+
+#: dev/devtools.lua:799
+msgid "Options list"
+msgstr ""
+
+#: dev/devtools.lua:688
+msgid "Options menu"
+msgstr ""
+
+#: dev/devtools.lua:801 styles/ui/readermenu.lua:54
+msgid "Orientation"
+msgstr "屏幕方向"
+
+#: styles/filemanager/imageviewer.lua:99
+#, koreader
+msgid "Original size"
+msgstr ""
+
+#: menu.lua:350
+msgid "Otherwise, the current book card is black with white text."
+msgstr "否则，当前书籍卡片为黑底白字。"
+
+#: dev/devtools.lua:825
+msgid "PDF engine (MuPDF)"
+msgstr ""
+
+#: views/widgets/catalog.lua:192 views/widgets/catalog.lua:195
+msgid "PREVIOUS"
+msgstr "上一本"
+
+#: views/home.lua:321
+msgctxt "aire"
+msgid "Page %1 / %2"
+msgstr "第 %1 / %2 页"
+
+#: dev/devtools.lua:1056 styles/reader/pagebrowser.lua:279
+#, koreader
+msgid "Page browser"
+msgstr ""
+
+#: styles/ui/readermenu.lua:56
+msgid "Page fit"
+msgstr "页面适配"
+
+#: views/stats/recap.lua:124
+#, koreader
+msgid "Pages"
+msgstr ""
+
+#: dev/devtools.lua:914 styles/plugins/statspages.lua:86
+#, koreader
+msgid "Pages read"
+msgstr ""
+
+#: styles/plugins/statspages.lua:80
+#, koreader
+msgid "Pages read this session"
+msgstr ""
+
+#: styles/plugins/statspages.lua:81
+#, koreader
+msgid "Pages read today"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:19 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "Paste"
+msgstr ""
+
+#: core/genres.lua:117
+msgctxt "aire"
+msgid "Philosophy"
+msgstr "哲学"
+
+#: dev/devtools.lua:716
+msgid "Plugin sheet (options)"
+msgstr ""
+
+#: core/genres.lua:122
+msgctxt "aire"
+msgid "Poetry"
+msgstr "诗歌"
+
+#: dev/devtools.lua:803
+#, koreader
+msgid "Portrait"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:42
+#, koreader
+msgid "Portuguese"
+msgstr ""
+
+#: views/power.lua:147
+#, koreader
+msgid "Power off"
+msgstr ""
+
+#: views/widgets/catalog.lua:192 views/widgets/catalog.lua:196
+msgid "Previous"
+msgstr "上一本"
+
+#: views/widgets/catalog.lua:184
+msgid "Previous book"
+msgstr "上一本书"
+
+#: styles/reader/skim.lua:99
+#, koreader
+msgid "Previous chapter"
+msgstr ""
+
+#: dev/devtools.lua:650 dev/devtools.lua:706 styles/plugins/statspages.lua:139 views/grid/init.lua:64 views/grid/init.lua:73
+#, koreader
+msgid "Progress"
+msgstr ""
+
+#: core/genres.lua:118
+msgctxt "aire"
+msgid "Psychology"
+msgstr "心理学"
+
+#: dev/devtools.lua:645 styles/ui/floating.lua:457
+msgid "QR code"
+msgstr "二维码"
+
+#: views/widgets/catalog.lua:243
+msgid "QUOTE"
+msgstr "摘录"
+
+#: styles/ui/menulists.lua:96
+#, koreader
+msgid "Query: %1"
+msgstr ""
+
+#: views/widgets/picker.lua:65
+msgctxt "aire"
+msgid "Quick actions"
+msgstr "快捷操作"
+
+#: views/widgets/catalog.lua:239
+msgid "Quote of the day"
+msgstr "每日摘录"
+
+#: views/widgets/catalog.lua:210 views/widgets/catalog.lua:217
+msgid "RANDOM"
+msgstr "随机"
+
+#: styles/filemanager/bookinfo/header.lua:247 styles/filemanager/bookstatus.lua:297
+msgid "RATING"
+msgstr "评分"
+
+#: styles/filemanager/bookinfo/data.lua:178
+msgid "READING"
+msgstr "阅读"
+
+#: styles/filemanager/bookstatus.lua:277
+msgid "READING STATUS"
+msgstr "阅读状态"
+
+#: styles/filemanager/bookinfo/header.lua:283 styles/filemanager/bookstatus.lua:370
+msgid "REVIEW / NOTES"
+msgstr "评论 / 笔记"
+
+#: styles/ui/readermenu.lua:215
+#, koreader
+msgid "RTL"
+msgstr ""
+
+#: views/widgets/catalog.lua:210 views/widgets/catalog.lua:217
+msgid "Random"
+msgstr "随机"
+
+#: views/widgets/catalog.lua:203
+msgid "Random book"
+msgstr "随机一本书"
+
+#: styles/filemanager/plusmenu.lua:20
+msgctxt "aire"
+msgid "Random book"
+msgstr "随机一本书"
+
+#: styles/filemanager/bookstatus.lua:326
+msgid "Rating and review"
+msgstr "评分和评论"
+
+#: styles/filemanager/bookinfo/data.lua:158
+#, koreader
+msgid "Rating:"
+msgstr ""
+
+#: views/widgets/catalog.lua:683
+#, koreader
+msgid "Read timer"
+msgstr ""
+
+#: views/widgets/picker.lua:48
+#, koreader
+msgid "Reader"
+msgstr ""
+
+#: dev/devtools.lua:764
+msgid "Reader bottom menu"
+msgstr ""
+
+#: dev/devtools.lua:742
+#, koreader
+msgid "Reading"
+msgstr ""
+
+#: dev/tests/regressions.lua:282 styles/filemanager/bookinfo/data.lua:95 styles/filemanager/bookstatus.lua:51 views/grid/init.lua:48 views/grid/init.lua:55
+msgctxt "aire"
+msgid "Reading"
+msgstr "在读"
+
+#: views/widgets/catalog.lua:334
+msgid "Reading goal"
+msgstr "阅读目标"
+
+#: views/stats/goals.lua:123
+msgid "Reading goals"
+msgstr "阅读目标"
+
+#: styles/plugins/readerprogress.lua:100
+#, koreader
+msgid "Reading progress"
+msgstr ""
+
+#: dev/devtools.lua:996
+msgid "Reading progress (empty)"
+msgstr ""
+
+#: dev/devtools.lua:993
+msgid "Reading progress (with data)"
+msgstr ""
+
+#: dev/devtools.lua:914
+msgid "Reading time"
+msgstr ""
+
+#: views/stats/recap.lua:411
+msgid "Recap"
+msgstr "回顾"
+
+#: dev/devtools.lua:746 views/grid/init.lua:65
+msgid "Recent"
+msgstr "最近"
+
+#: dev/devtools.lua:706 views/grid/init.lua:65 views/widgets/catalog.lua:224
+msgid "Recently added"
+msgstr "最近添加"
+
+#: dev/devtools.lua:705
+msgid "Recently read"
+msgstr ""
+
+#: views/widgets/catalog.lua:609
+#, koreader
+msgid "Refresh"
+msgstr ""
+
+#: styles/plugins/devicestats.lua:61
+msgctxt "aire"
+msgid "Remaining"
+msgstr "剩余"
+
+#: dev/devtools.lua:725 styles/reader/bookmark.lua:271
+#, koreader
+msgid "Remove"
+msgstr ""
+
+#: views/widgets/picker.lua:346
+msgctxt "aire"
+msgid "Remove"
+msgstr "移除"
+
+#: styles/reader/bookmark.lua:268
+#, koreader
+msgid "Remove bookmark"
+msgstr ""
+
+#: views/booksheet.lua:567 views/grid/providers.lua:337
+msgctxt "aire"
+msgid "Remove from collection"
+msgstr "从书单中移除"
+
+#: styles/filemanager/plusmenu.lua:25 styles/filemanager/plusmenu.lua:29
+#, koreader
+msgid "Remove from folder shortcuts"
+msgstr ""
+
+#: views/booksheet.lua:531 views/grid/providers.lua:462
+#, koreader
+msgid "Remove from history"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:25
+msgctxt "aire"
+msgid "Remove from shortcuts"
+msgstr "从快捷方式中移除"
+
+#: styles/reader/highlight.lua:86
+#, koreader
+msgid "Remove from vocabulary builder"
+msgstr ""
+
+#: styles/reader/bookmark.lua:270
+#, koreader
+msgid "Remove this bookmark?"
+msgstr ""
+
+#: dev/devtools.lua:608
+#, koreader
+msgid "Rename"
+msgstr ""
+
+#: views/grid/actions.lua:190
+msgid "Rename…"
+msgstr "重命名…"
+
+#: menu.lua:378
+msgid "Replace the Home widgets with the \"%1\" preset?"
+msgstr "用预设“%1”替换主页小组件？"
+
+#: dev/devtools.lua:695
+#, koreader
+msgid "Reset"
+msgstr ""
+
+#: views/power.lua:185
+#, koreader
+msgid "Restart"
+msgstr ""
+
+#: core/compat.lua:163
+#, koreader
+msgid "Restart KOReader"
+msgstr ""
+
+#: core/compat.lua:158
+msgid "Restart KOReader for the change to take effect."
+msgstr "重启 KOReader 后更改生效。"
+
+#: views/update_sheet.lua:153
+msgid "Restart KOReader to use it. Your settings are kept."
+msgstr "重启 KOReader 后即可使用。你的设置会保留。"
+
+#: views/update_sheet.lua:142
+#, koreader
+msgid "Restart now"
+msgstr ""
+
+#: views/explorer.lua:104 views/grid/actions.lua:48
+#, koreader
+msgid "Reverse sorting"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:159
+#, koreader
+msgid "Review:"
+msgstr ""
+
+#: dev/devtools.lua:782
+#, koreader
+msgid "Right"
+msgstr ""
+
+#: styles/ui/readermenu.lua:215
+msgctxt "aire"
+msgid "Right → left"
+msgstr "右 → 左"
+
+#: core/genres.lua:105
+msgctxt "aire"
+msgid "Romance"
+msgstr "言情"
+
+#: styles/filemanager/imageviewer.lua:100
+#, koreader
+msgid "Rotate"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:43
+#, koreader
+msgid "Russian"
+msgstr ""
+
+#: views/explorer.lua:113 views/grid/actions.lua:44
+msgid "SORT BY"
+msgstr "排序依据"
+
+#: views/widgets/catalog.lua:717
+#, koreader
+msgid "SSH"
+msgstr ""
+
+#: views/topbar.lua:38
+msgid "SSH active"
+msgstr "SSH 已开启"
+
+#: views/widgets/catalog.lua:712 views/widgets/catalog.lua:738
+#, koreader
+msgid "SSH server"
+msgstr ""
+
+#: views/stats/init.lua:370
+msgid "STARTED BOOKS"
+msgstr "已开始的书"
+
+#: dev/devtools.lua:609 dev/devtools.lua:612 dev/devtools.lua:790 views/stats/goals.lua:38 views/stats/goals.lua:68
+#, koreader
+msgid "Save"
+msgstr ""
+
+#: dev/devtools.lua:598
+#, koreader
+msgid "Saved"
+msgstr ""
+
+#: core/genres.lua:115
+msgctxt "aire"
+msgid "Science"
+msgstr "科学"
+
+#: dev/devtools.lua:901 dev/devtools.lua:953
+msgid "Science Fiction"
+msgstr ""
+
+#: core/genres.lua:101
+msgctxt "aire"
+msgid "Science fiction"
+msgstr "科幻"
+
+#: views/widgets/catalog.lua:615
+#, koreader
+msgid "Screenshot"
+msgstr ""
+
+#: dev/devtools.lua:605 dev/devtools.lua:606 dev/devtools.lua:629 views/dock.lua:51 views/widgets/catalog.lua:647
+#, koreader
+msgid "Search"
+msgstr ""
+
+#: dev/devtools.lua:606
+msgid "Search library"
+msgstr ""
+
+#: dev/devtools.lua:1112
+msgid "Search results (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1095
+msgid "Search results (with data)"
+msgstr ""
+
+#: views/update_sheet.lua:329
+msgid "See all changes"
+msgstr "查看所有更改"
+
+#: styles/filemanager/plusmenu.lua:17 styles/filemanager/plusmenu.lua:27
+#, koreader
+msgid "Select files"
+msgstr ""
+
+#: core/genres.lua:119
+msgctxt "aire"
+msgid "Self-help"
+msgstr "自我成长"
+
+#: views/topbar.lua:119
+msgctxt "aire"
+msgid "September"
+msgstr "9月"
+
+#: dev/devtools.lua:616 views/booksheet.lua:290 views/grid/init.lua:63 views/grid/init.lua:72 views/grid/init.lua:85
+#, koreader
+msgid "Series"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:196
+msgid "Series name"
+msgstr "丛书名称"
+
+#: menu.lua:506
+msgid "Series number on covers"
+msgstr "在封面上显示丛书序号"
+
+#: dev/devtools.lua:796
+#, koreader
+msgid "Set alarm"
+msgstr ""
+
+#: styles/filemanager/plusmenu.lua:22 styles/filemanager/plusmenu.lua:28
+#, koreader
+msgid "Set as HOME folder"
+msgstr ""
+
+#: styles/ui/sheet_confirm.lua:119
+#, koreader
+msgid "Set font"
+msgstr ""
+
+#: views/update_sheet.lua:481
+#, koreader
+msgid "Settings"
+msgstr ""
+
+#: views/widgets/picker.lua:61
+msgctxt "aire"
+msgid "Several books at once"
+msgstr "同时读多本书"
+
+#: dev/devtools.lua:630
+#, koreader
+msgid "Share"
+msgstr ""
+
+#: dev/devtools.lua:597
+msgid "Short message"
+msgstr ""
+
+#: core/genres.lua:125
+msgctxt "aire"
+msgid "Short stories"
+msgstr "短篇小说"
+
+#: menu.lua:52
+#, koreader
+msgid "Show all files from subfolders"
+msgstr ""
+
+#: menu.lua:54 menu.lua:513
+#, koreader
+msgid "Show collection mark"
+msgstr ""
+
+#: menu.lua:53
+#, koreader
+msgid "Show filename in Open last/previous menu items"
+msgstr ""
+
+#: menu.lua:51
+#, koreader
+msgid "Show parent folder"
+msgstr ""
+
+#: menu.lua:50
+#, koreader
+msgid "Show progress in mosaic mode"
+msgstr ""
+
+#: dev/devtools.lua:721 views/home.lua:219
+msgid "Show synopsis"
+msgstr "显示简介"
+
+#: styles/filemanager/bookinfo/data.lua:153
+#, koreader
+msgid "Size:"
+msgstr ""
+
+#: views/update_sheet.lua:346
+msgid "Skip"
+msgstr "跳过"
+
+#: views/power.lua:146
+msgctxt "aire"
+msgid "Sleep"
+msgstr "休眠"
+
+#: dev/devtools.lua:745 views/grid/init.lua:60 views/grid/init.lua:69 views/grid/init.lua:78
+msgid "Smart"
+msgstr "智能"
+
+#: dev/devtools.lua:704
+msgid "Smart  (current)"
+msgstr ""
+
+#: views/explorer.lua:64
+msgid "Sort"
+msgstr "排序"
+
+#: dev/devtools.lua:700
+msgid "Sort (2 columns)"
+msgstr ""
+
+#: dev/devtools.lua:899
+msgid "Sort a list"
+msgstr ""
+
+#: dev/devtools.lua:702 views/grid/actions.lua:60
+#, koreader
+msgid "Sort by"
+msgstr ""
+
+#: dev/devtools.lua:905 views/grid/actions.lua:153
+msgid "Sort collections"
+msgstr "书单排序"
+
+#: views/grid/actions.lua:184 views/grid/actions.lua:197
+msgid "Sort collections…"
+msgstr "书单排序…"
+
+#: views/explorer.lua:112
+msgid "Sort files"
+msgstr "文件排序"
+
+#: views/widgets/catalog.lua:529
+msgid "Source unavailable"
+msgstr "来源不可用"
+
+#: styles/filemanager/bookinfo/data.lua:41
+#, koreader
+msgid "Spanish"
+msgstr ""
+
+#: menu.lua:492
+msgid "Square covers and series"
+msgstr "方形封面和丛书"
+
+#: views/booksheet.lua:350 views/widgets/catalog.lua:690
+msgid "Start"
+msgstr "开始"
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "Start ›"
+msgstr "开始 ›"
+
+#: dev/devtools.lua:917
+msgid "Started"
+msgstr ""
+
+#: views/stats/init.lua:594 views/widgets/catalog.lua:309 views/widgets/catalog.lua:314
+msgid "Started books"
+msgstr "已开始的书"
+
+#: views/dock.lua:43 views/stats/init.lua:295
+msgid "Stats"
+msgstr "统计"
+
+#: dev/devtools.lua:894
+msgid "Stats (test data)"
+msgstr ""
+
+#: dev/devtools.lua:761
+msgid "Status bar font"
+msgstr ""
+
+#: views/widgets/catalog.lua:634
+msgid "Storage"
+msgstr "存储"
+
+#: views/stats/init.lua:357
+msgid "Streak"
+msgstr "连续天数"
+
+#: views/widgets/picker.lua:335
+msgid "Swap tap and hold"
+msgstr "交换点击和长按"
+
+#: views/booksheet.lua:198
+msgid "Synopsis"
+msgstr "简介"
+
+#: menu.lua:355
+msgid "Synopsis on card"
+msgstr "卡片上显示简介"
+
+#: styles/ui/readermenu.lua:216
+#, koreader
+msgid "TBRTL"
+msgstr ""
+
+#: dev/devtools.lua:1062
+msgid "Table of contents (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1059
+msgid "Table of contents (with data)"
+msgstr ""
+
+#: styles/plugins/gestures.lua:87
+#, koreader
+msgid "Tap corner"
+msgstr ""
+
+#: dev/devtools.lua:1051 styles/filemanager/bookinfo/header.lua:287 styles/filemanager/bookstatus.lua:375
+msgid "Tap to add or edit your review of this book…"
+msgstr "点击添加或编辑你对这本书的评论…"
+
+#: views/home.lua:260
+msgid "Tap to open the library"
+msgstr "点击打开书库"
+
+#: views/widgets/catalog.lua:341
+msgid "Tap to set it"
+msgstr "点击设置"
+
+#: views/widgets/catalog.lua:688
+msgid "Tap to stop"
+msgstr "点击停止"
+
+#: styles/plugins/vocabbuilder.lua:140
+msgid "Tap to view definition"
+msgstr "点击查看释义"
+
+#: core/genres.lua:116
+msgctxt "aire"
+msgid "Technology"
+msgstr "科技"
+
+#: views/grid/init.lua:577
+msgid "Test book"
+msgstr "测试书籍"
+
+#: dev/devtools.lua:640
+msgid "Test dictionary"
+msgstr ""
+
+#: dev/devtools.lua:860
+msgid "Test synopsis for the full-screen text viewer."
+msgstr ""
+
+#: dev/menu.lua:100
+msgid "Tests"
+msgstr "测试"
+
+#: styles/ui/readermenu.lua:58
+#, koreader
+msgid "Text"
+msgstr ""
+
+#: dev/devtools.lua:831
+msgid "Text viewer (synopsis)"
+msgstr ""
+
+#: dev/devtools.lua:672
+msgid "The Name of the Wind"
+msgstr ""
+
+#: dev/devtools.lua:616
+msgid "The Stormlight Archive"
+msgstr ""
+
+#: views/widgets/catalog.lua:40
+msgid "The current book is not part of a series"
+msgstr "当前书籍不属于任何丛书"
+
+#: styles/ui/pagination.lua:93
+msgid "The folders you add to shortcuts appear here"
+msgstr "你添加到快捷方式的文件夹会显示在这里"
+
+#: styles/ui/pagination.lua:92
+msgid "This book has no table of contents"
+msgstr "这本书没有目录"
+
+#: styles/ui/pagination.lua:105
+msgid "This collection is empty"
+msgstr "此书单为空"
+
+#: views/update_sheet.lua:341
+msgid "This copy has the dev/ folder (tests). The new version does not include it, so it will be removed."
+msgstr "此副本包含 dev/ 文件夹（测试）。新版本不包含它，因此它将被删除。"
+
+#: views/widgets/catalog.lua:300
+msgid "This month"
+msgstr "本月"
+
+#: views/stats/init.lua:301
+msgid "This month · %1 · %2 pp."
+msgstr "本月 · %1 · %2 页"
+
+#: styles/plugins/statspages.lua:304
+msgid "This month: %1"
+msgstr "本月：%1"
+
+#: styles/plugins/statspages.lua:301
+msgid "This week: %1"
+msgstr "本周：%1"
+
+#: views/widgets/catalog.lua:300 views/widgets/catalog.lua:367
+msgid "This year"
+msgstr "今年"
+
+#: core/genres.lua:103
+msgctxt "aire"
+msgid "Thriller"
+msgstr "惊悚"
+
+#: dev/devtools.lua:793
+#, koreader
+msgid "Time"
+msgstr ""
+
+#: styles/plugins/devicestats.lua:39
+msgctxt "aire"
+msgid "Time"
+msgstr "时间"
+
+#: views/widgets/catalog.lua:374 views/widgets/catalog.lua:383 views/widgets/catalog.lua:387
+msgid "Time left"
+msgstr "距离读完"
+
+#: styles/plugins/statspages.lua:287
+#, koreader
+msgid "Time range statistics"
+msgstr ""
+
+#: styles/filemanager/bookinfo/header.lua:201 views/stats/recap.lua:122
+msgid "Time read"
+msgstr "阅读时长"
+
+#: styles/plugins/devicestats.lua:28
+#, koreader
+msgid "Time spent awake"
+msgstr ""
+
+#: styles/plugins/devicestats.lua:28
+msgctxt "aire"
+msgid "Time spent awake"
+msgstr ""
+
+#: styles/plugins/statspages.lua:82
+#, koreader
+msgid "Time spent reading"
+msgstr ""
+
+#: styles/plugins/statspages.lua:80
+#, koreader
+msgid "Time spent reading this session"
+msgstr ""
+
+#: styles/plugins/statspages.lua:81
+#, koreader
+msgid "Time spent reading today"
+msgstr ""
+
+#: styles/plugins/statspages.lua:390
+msgctxt "aire"
+msgid "Timeline"
+msgstr "时间线"
+
+#: dev/devtools.lua:614 dev/devtools.lua:704 dev/devtools.lua:745 dev/devtools.lua:912 views/grid/init.lua:61
+#, koreader
+msgid "Title"
+msgstr ""
+
+#: dev/devtools.lua:606
+msgid "Title, author or series"
+msgstr ""
+
+#: dev/devtools.lua:901
+msgid "To read"
+msgstr ""
+
+#: styles/plugins/readerprogress.lua:132 views/stats/init.lua:337 views/widgets/catalog.lua:365
+#, koreader
+msgid "Today"
+msgstr ""
+
+#: views/widgets/catalog.lua:151
+msgid "Today and streak"
+msgstr "今日和连续天数"
+
+#: views/widgets/catalog.lua:338
+msgid "Today's goal"
+msgstr "今日目标"
+
+#: views/stats/recap.lua:163
+msgid "Top author"
+msgstr "最常读作者"
+
+#: menu.lua:456
+msgid "Top bar"
+msgstr "顶栏"
+
+#: styles/plugins/statspages.lua:82
+#, koreader
+msgid "Total time spent on this book"
+msgstr ""
+
+#: dev/devtools.lua:630
+#, koreader
+msgid "Translate"
+msgstr ""
+
+#: dev/devtools.lua:778
+msgid "Two numbers (margins)"
+msgstr ""
+
+#: views/widgets/catalog.lua:443
+msgid "Unavailable"
+msgstr "不可用"
+
+#: styles/ui/menulists.lua:190
+msgid "Up one folder"
+msgstr "上一级文件夹"
+
+#: views/power.lua:115 views/power.lua:139 views/update_sheet.lua:233 views/update_sheet.lua:352 views/update_sheet.lua:379
+#, koreader
+msgid "Update"
+msgstr ""
+
+#: views/update_sheet.lua:472
+msgid "Update Aire"
+msgstr "更新 Aire"
+
+#: views/update_sheet.lua:472
+msgid "Update Aire (%1 available)"
+msgstr "更新 Aire（%1 可用）"
+
+#: menu.lua:169
+msgid "Update KOReader"
+msgstr "更新 KOReader"
+
+#: views/topbar.lua:43
+msgid "Update indicator"
+msgstr "更新提示"
+
+#: views/update_sheet.lua:173
+msgid "Updating Aire"
+msgstr "正在更新 Aire"
+
+#: styles/filemanager/plusmenu.lua:22
+msgctxt "aire"
+msgid "Use as home folder"
+msgstr "设为主文件夹"
+
+#: styles/ui/menulists.lua:188
+msgid "Use this folder"
+msgstr "使用此文件夹"
+
+#: styles/ui/readermenu.lua:216
+msgctxt "aire"
+msgid "Vertical"
+msgstr "纵向"
+
+#: menu.lua:633
+msgid "View mode"
+msgstr "显示模式"
+
+#: dev/devtools.lua:1024
+msgid "Vocabulary builder (empty)"
+msgstr ""
+
+#: dev/devtools.lua:1003
+msgid "Vocabulary builder (with data)"
+msgstr ""
+
+#: styles/ui/titlebar.lua:495
+msgid "Vocabulary review"
+msgstr "词汇复习"
+
+#: styles/plugins/vocabbuilder.lua:315
+msgid "Vocabulary review · %1 word"
+msgid_plural "Vocabulary review · %1 words"
+msgstr[0] "词汇复习 · %1 个词"
+
+#: dev/devtools.lua:1020
+msgid "Vocabulary review · %d words"
+msgstr ""
+
+#: dev/devtools.lua:1035
+msgid "Vocabulary review · 0 words"
+msgstr ""
+
+#: styles/plugins/readerprogress.lua:184
+msgid "WEEKLY ACTIVITY"
+msgstr "每周活动"
+
+#: views/stats/recap.lua:295
+msgid "WHEN YOU READ"
+msgstr "阅读时段"
+
+#: views/widgets/catalog.lua:438
+msgctxt "aire"
+msgid "Warmth"
+msgstr "暖光"
+
+#: dev/devtools.lua:813
+msgid "What do you want to do with this book?"
+msgstr ""
+
+#: menu.lua:665
+msgid "When opening KOReader, warns about new patches and plugins and disables those incompatible with Aire."
+msgstr "打开 KOReader 时提示新的补丁和插件，并禁用与 Aire 不兼容的项目。"
+
+#: menu.lua:528
+msgid "White corner: reading. Gray corner: on hold."
+msgstr "白色折角：在读。灰色折角：搁置。"
+
+#: views/topbar.lua:40 views/widgets/catalog.lua:585
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+#: dev/devtools.lua:749 styles/ui/network.lua:108
+msgid "Wi-Fi networks"
+msgstr "Wi-Fi 网络"
+
+#: views/widgets/picker.lua:189
+msgid "Widget gallery · %1 / %2"
+msgstr "小组件画廊 · %1 / %2"
+
+#: menu.lua:367
+msgid "Widget presets"
+msgstr "小组件预设"
+
+#: views/widgets/picker.lua:174
+msgid "Widgets %1–%2"
+msgstr "小组件 %1–%2"
+
+#: dev/devtools.lua:629 views/widgets/catalog.lua:662 views/widgets/catalog.lua:663
+#, koreader
+msgid "Wikipedia"
+msgstr ""
+
+#: views/widgets/catalog.lua:466 views/widgets/catalog.lua:475
+msgid "Word of the day"
+msgstr "每日一词"
+
+#: views/widgets/catalog.lua:338
+msgid "Yearly goal"
+msgstr "年度目标"
+
+#: views/update_sheet.lua:410
+msgid "You already have the latest version (%1)."
+msgstr "你已经是最新版本（%1）。"
+
+#: views/stats/calendar.lua:114
+msgid "You didn't read that day"
+msgstr "那天你没有阅读"
+
+#: views/widgets/catalog.lua:243
+msgid "You don't have any highlights yet"
+msgstr "你还没有任何高亮"
+
+#: styles/ui/pagination.lua:103
+msgid "You have not opened any book yet"
+msgstr "你还没有打开过任何书"
+
+#: views/power.lua:134 views/update_sheet.lua:317
+msgid "You have version %1"
+msgstr "你的版本：%1"
+
+#: views/grid/providers.lua:424
+msgid "You haven't finished any books yet"
+msgstr "你还没有读完任何书"
+
+#: views/widgets/catalog.lua:476
+msgid "You haven't saved any words yet"
+msgstr "你还没有保存任何单词"
+
+#: core/genres.lua:110
+msgctxt "aire"
+msgid "Young adult"
+msgstr "青少年"
+
+#: dev/devtools.lua:641
+msgid ""
+"adj. Lasting for a short time.\n"
+"\n"
+"\"An ephemeral joy\".\n"
+"\n"
+"Synonyms: brief, fleeting, passing, transitory."
+msgstr ""
+
+#: views/widgets/catalog.lua:670 views/widgets/catalog.lua:670
+msgid "and highlights"
+msgstr "和高亮"
+
+#: views/booksheet.lua:334
+msgid "at %1 %"
+msgstr "已读 %1 %"
+
+#: views/stats/init.lua:408
+msgid "avg %1"
+msgstr "平均 %1"
+
+#: styles/plugins/readerprogress.lua:187
+msgid "avg. %1"
+msgstr "平均 %1"
+
+#: views/widgets/catalog.lua:626
+msgid "battery"
+msgstr "电量"
+
+#: views/update_sheet.lua:309
+msgid "beta"
+msgstr "测试版"
+
+#: views/stats/recap.lua:127 views/widgets/catalog.lua:262
+msgid "book"
+msgid_plural "books"
+msgstr[0] "本"
+
+#: views/stats/goals.lua:67
+msgid "books"
+msgstr "本"
+
+#: core/compat.lua:32 core/compat.lua:34 core/compat.lua:35 core/compat.lua:36 core/compat.lua:37
+msgid "conflicts with plugin covers"
+msgstr "与插件的封面冲突"
+
+#: styles/plugins/readerprogress.lua:136
+msgid "daily avg."
+msgstr "日均"
+
+#: dev/devtools.lua:638 dev/devtools.lua:640
+msgid "ephemeral"
+msgstr ""
+
+#: views/widgets/catalog.lua:262
+#, koreader
+msgid "favorites"
+msgstr ""
+
+#: views/widgets/catalog.lua:648
+msgid "files"
+msgstr "文件"
+
+#: views/widgets/catalog.lua:282
+msgid "finished book"
+msgid_plural "finished books"
+msgstr[0] "读完的书"
+
+#: views/widgets/catalog.lua:638 views/widgets/catalog.lua:640
+msgid "free"
+msgstr "可用"
+
+#: styles/plugins/readerprogress.lua:136 styles/plugins/readerprogress.lua:187 views/stats/init.lua:405
+msgid "goal %1"
+msgstr "目标 %1"
+
+#: views/stats/init.lua:355 views/stats/recap.lua:160
+msgid "in a row"
+msgstr "连续"
+
+#: views/widgets/catalog.lua:315
+msgid "in progress"
+msgstr "在读"
+
+#: views/widgets/catalog.lua:109
+msgid "in total"
+msgstr "总计"
+
+#: core/compat.lua:27 core/compat.lua:28 core/compat.lua:29 core/compat.lua:30 core/compat.lua:31
+msgid "included in Aire"
+msgstr "已包含在 Aire 中"
+
+#: views/widgets/catalog.lua:576
+msgid "light"
+msgstr "前光"
+
+#: views/stats/init.lua:354
+msgid "max %1"
+msgstr "最大 %1"
+
+#: views/stats/goals.lua:37
+msgid "min"
+msgstr "分钟"
+
+#: views/update_sheet.lua:504
+#, koreader
+msgid "never"
+msgstr ""
+
+#: views/widgets/catalog.lua:601
+#, koreader
+msgid "night mode"
+msgstr ""
+
+#: styles/filemanager/bookinfo/data.lua:102
+msgid "now"
+msgstr "现在"
+
+#: views/widgets/catalog.lua:346 views/widgets/catalog.lua:352 views/widgets/catalog.lua:444 views/widgets/catalog.lua:641
+msgid "of %1"
+msgstr "共 %1"
+
+#: styles/reader/pagebrowser.lua:97 styles/reader/pagebrowser.lua:98
+msgid "p. %1 / %2"
+msgstr "第 %1 / %2 页"
+
+#: styles/filemanager/bookstatus.lua:200
+msgid "p. %1 of %2"
+msgstr "第 %1 页，共 %2 页"
+
+#: views/stats/recap.lua:118
+msgid "pages read"
+msgstr "已读页数"
+
+#: views/widgets/catalog.lua:718
+msgid "port %1"
+msgstr "端口 %1"
+
+#: core/compat.lua:43
+msgid "replaces the file browser and covers"
+msgstr "替代文件管理器和封面"
+
+#: core/compat.lua:45
+msgid "replaces the file browser covers"
+msgstr "替代文件管理器的封面"
+
+#: core/compat.lua:44
+msgid "replaces the home screen"
+msgstr "替代主屏幕"
+
+#: views/stats/parts.lua:40
+msgid "same as the previous 7 days"
+msgstr "与之前 7 天相同"
+
+#: views/stats/parts.lua:41
+msgid "same as the previous month"
+msgstr "与上月相同"
+
+#: views/stats/parts.lua:42
+msgid "same as the previous year"
+msgstr "与去年相同"
+
+#: views/widgets/catalog.lua:609 views/widgets/catalog.lua:616
+msgid "screen"
+msgstr "屏幕"
+
+#: views/widgets/catalog.lua:663
+msgid "search"
+msgstr "搜索"
+
+#: views/widgets/catalog.lua:656
+msgid "search word"
+msgstr "查词"
+
+#: views/widgets/catalog.lua:677 views/widgets/catalog.lua:677
+msgid "shortcuts"
+msgstr "快捷方式"
+
+#: views/widgets/catalog.lua:316
+msgid "started"
+msgstr "已开始"
+
+#: views/widgets/catalog.lua:159 views/widgets/catalog.lua:354
+msgid "streak %1"
+msgstr "连续 %1"
+
+#: views/widgets/catalog.lua:158
+msgid "streak %1 day"
+msgid_plural "streak %1 days"
+msgstr[0] "连续 %1 天"
+
+#: core/compat.lua:26
+msgid "the plugin has its own status bar"
+msgstr "插件有自己的状态栏"
+
+#: views/widgets/catalog.lua:109 views/widgets/catalog.lua:426
+msgid "this month"
+msgstr "本月"
+
+#: views/widgets/catalog.lua:109
+msgid "this year"
+msgstr "今年"
+
+#: views/widgets/catalog.lua:387
+msgid "time left"
+msgstr "距离读完"
+
+#: views/widgets/catalog.lua:688 views/widgets/catalog.lua:690
+msgid "timer"
+msgstr "计时器"
+
+#: views/widgets/catalog.lua:155 views/widgets/catalog.lua:157 views/widgets/catalog.lua:397
+msgid "today"
+msgstr "今天"
+
+#: styles/filemanager/bookinfo/data.lua:62
+msgctxt "aire"
+msgid "today"
+msgstr "今天"
+
+#: views/widgets/catalog.lua:443 views/widgets/catalog.lua:444
+msgctxt "aire"
+msgid "warmth"
+msgstr "暖光"
+
+#: views/widgets/catalog.lua:590
+msgid "wi-fi"
+msgstr "Wi-Fi"
+
+#: views/widgets/catalog.lua:475
+msgid "word"
+msgstr "单词"
+
+#: styles/filemanager/bookinfo/data.lua:63
+msgctxt "aire"
+msgid "yesterday"
+msgstr "昨天"
+
+#: views/stats/init.lua:195
+msgid "~%1 left"
+msgstr "剩余约 %1"
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "‹ End"
+msgstr "‹ 结束"
+
+#: styles/reader/highlight.lua:105
+msgctxt "aire"
+msgid "‹ Start"
+msgstr "‹ 开始"
+
+#: styles/ui/lightsheet.lua:159
+msgid "− Brightness"
+msgstr "− 亮度"

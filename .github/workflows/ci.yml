@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install LuaJIT
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends luajit
+      - name: Lint
+        run: git ls-files -z '*.lua' | xargs -0 python scripts/lualint.py
+      - name: Unit tests
+        run: luajit dev/run_units.lua
+      - name: Build both packages (also checks Spanish and Catalan)
+        run: |
+          python scripts/kindle_copy.py --zip --out "$RUNNER_TEMP/dist"
+          cd "$RUNNER_TEMP/dist"
+          for z in aire*.zip; do unzip -tq "$z"; done
+          if unzip -l aire-*.zip | grep 'koplugin/dev/'; then echo "dev/ in the normal package"; exit 1; fi
+          unzip -l aire_dev-*.zip | grep -q 'koplugin/dev/test_runner.lua'

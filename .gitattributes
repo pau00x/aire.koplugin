@@ -1,0 +1,6 @@
+# LF everywhere, on every system
+* text=auto eol=lf
+*.mo binary
+*.epub binary
+*.png binary
+*.jpg binary

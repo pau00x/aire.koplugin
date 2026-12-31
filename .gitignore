@@ -1,0 +1,18 @@
+# Private working notes and local settings
+dev/notas/
+dev/kindle.local.json
+
+# Optional KOReader copy for the language server
+koreader/
+
+# Python bytecode
+__pycache__/
+*.pyc
+*.pyo
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
