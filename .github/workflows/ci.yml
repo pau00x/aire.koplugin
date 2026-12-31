@@ -34,5 +34,6 @@ jobs:
           python scripts/kindle_copy.py --zip --out "$RUNNER_TEMP/dist"
           cd "$RUNNER_TEMP/dist"
           for z in aire*.zip; do unzip -tq "$z"; done
+          test "$(grep -cE '^file aire(_dev)?-.+\.zip [0-9]+ [0-9a-f]{64}$' version.txt)" = 2
           if unzip -l aire-*.zip | grep 'koplugin/dev/'; then echo "dev/ in the normal package"; exit 1; fi
           unzip -l aire_dev-*.zip | grep -q 'koplugin/dev/test_runner.lua'

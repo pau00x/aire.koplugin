@@ -3,7 +3,7 @@
     Aire updates from GitHub releases (no UI: the sheets
     and menu are in views/update_sheet.lua).
 
-      fetchLatest(include_beta)   -> info | nil, err     (queries the API)
+      fetchLatest(include_beta)   -> info | nil, err     (without the GitHub API)
       isNewer(a, b)               -> true if version a is greater than b
       download(info, on_progress) -> zip path | nil, err
       install(zip_path, info)     -> true | nil, err
@@ -24,7 +24,7 @@ local logger = require("logger")
 local M = {}
 
 M.REPO = "pau00x/aire.koplugin"
-M.API_URL = "https://api.github.com/repos/" .. M.REPO .. "/releases?per_page=10"
+M.RELEASES_URL = "https://github.com/" .. M.REPO .. "/releases"
 local TAG = "Aire/Update:"
 
 -- Plugin folder (this file's folder, without /core)
@@ -60,7 +60,7 @@ local ASSET_DEV = "^aire_dev%-.+%.zip$"
 function M.pickAsset(assets, want_dev)
     local normal, dev
     for _i, a in ipairs(type(assets) == "table" and assets or {}) do
-        if type(a) == "table" and type(a.name) == "string" and type(a.browser_download_url) == "string" then
+        if type(a) == "table" and type(a.name) == "string" then
             if not normal and a.name:match(ASSET_NORMAL) then normal = a end
             if not dev and a.name:match(ASSET_DEV) then dev = a end
         end
@@ -148,39 +148,89 @@ local function request(url, sink, timeout, maxtime, accept)
     return true, headers
 end
 
--- Latest published release (with aire-*.zip). include_beta: also prereleases.
--- info = { version, tag, date, prerelease, notes, url, size, asset }
-function M.fetchLatest(include_beta)
-    local chunks = {}
-    local ok, err = request(M.API_URL, require("ltn12").sink.table(chunks), 15, 30)
-    if not ok then return nil, err end
-    local ok_json, list = pcall(function() return require("rapidjson").decode(table.concat(chunks)) end)
-    if not ok_json or type(list) ~= "table" then return nil, "bad json" end
-    local want_dev = M.hasDevFolder()
-    local best
-    for _i, rel in ipairs(list) do
-        if type(rel) == "table" and not rel.draft and (include_beta or not rel.prerelease)
-                and type(rel.tag_name) == "string" then
-            local asset, is_dev = M.pickAsset(rel.assets, want_dev)
-            local version = rel.tag_name:gsub("^[vV]", "")
-            if asset and (not best or M.isNewer(version, best.version)) then
-                best = {
-                    version = version,
-                    tag = rel.tag_name,
-                    date = type(rel.published_at) == "string" and rel.published_at:sub(1, 10) or nil,
-                    prerelease = rel.prerelease == true,
-                    notes = type(rel.body) == "string" and rel.body or "",
-                    url = asset.browser_download_url,
-                    size = tonumber(asset.size) or 0,
-                    asset = asset.name,
-                    dev = is_dev or nil,
-                    sha256 = type(asset.digest) == "string" and asset.digest:match("^sha256:([0-9a-fA-F]+)$") or nil,
-                }
+-- Versions in GitHub's public feed (releases.atom), in the order they come. The
+-- GitHub API would give everything at once, but it only allows 60 anonymous
+-- requests per hour from each connection.
+function M.parseFeed(xml)
+    local versions = {}
+    for tag in tostring(xml or ""):gmatch('href="[^"]*/releases/tag/([^"/]+)"') do
+        if tag:match("^v?%d+%.%d+") then table.insert(versions, (tag:gsub("^v", ""))) end
+    end
+    return versions
+end
+
+-- version.txt, published with each release (scripts/kindle_copy.py --zip):
+--   version 1.0.0
+--   date 2027-01-15
+--   file aire-1.0.0.zip <bytes> <sha256>
+--   file aire_dev-1.0.0.zip <bytes> <sha256>
+--   (blank line)
+--   the changes, in Markdown
+function M.parseManifest(text)
+    text = tostring(text or ""):gsub("\r", "")
+    local head, notes = text:match("^(.-)\n\n(.*)$")
+    head = head or text
+    local m = { notes = notes or "", files = {} }
+    for line in head:gmatch("[^\n]+") do
+        local key, value = line:match("^(%l+) (.+)$")
+        if key == "version" then
+            m.version = value
+        elseif key == "date" then
+            m.date = value:match("^%d%d%d%d%-%d%d%-%d%d$")
+        elseif key == "file" then
+            local name, size, sha256 = value:match("^([%w%._%-]+) (%d+) (%x+)$")
+            if name and #sha256 == 64 then
+                table.insert(m.files, { name = name, size = tonumber(size), sha256 = sha256 })
             end
         end
     end
-    if not best then return nil, "no release" end
-    return best
+    if not m.version or #m.files == 0 then return nil end
+    return m
+end
+
+local function getText(url, max_size)
+    local chunks, size = {}, 0
+    local ok, err = request(url, function(chunk, serr)
+        if chunk then
+            size = size + #chunk
+            if size > max_size then return nil, "too large" end
+            table.insert(chunks, chunk)
+        end
+        return 1, serr
+    end, 15, 30, "*/*")
+    if not ok then return nil, err end
+    return table.concat(chunks)
+end
+
+-- Latest published version. include_beta: also alphas and betas.
+-- info = { version, date, prerelease, notes, url, size, asset, sha256, dev };
+-- only version and prerelease if it is not newer than the installed one.
+function M.fetchLatest(include_beta)
+    local feed, err = getText(M.RELEASES_URL .. ".atom", 2 * 1024 * 1024)
+    if not feed then return nil, err end
+    local version
+    for _i, v in ipairs(M.parseFeed(feed)) do
+        if (include_beta or not v:find("-", 1, true)) and (not version or M.isNewer(v, version)) then
+            version = v
+        end
+    end
+    -- Nothing for this channel (only pre-releases so far): up to date
+    version = version or M.installedVersion()
+    local info = { version = version, prerelease = version:find("-", 1, true) ~= nil }
+    if not M.isNewer(version, M.installedVersion()) then return info end
+
+    local base = M.RELEASES_URL .. "/download/v" .. version .. "/"
+    local text, terr = getText(base .. "version.txt", 256 * 1024)
+    if not text then return nil, terr end
+    local manifest = M.parseManifest(text)
+    if not manifest or manifest.version ~= version then return nil, "bad version.txt" end
+    local file, is_dev = M.pickAsset(manifest.files, M.hasDevFolder())
+    if not file then return nil, "no package" end
+    info.date, info.notes = manifest.date, manifest.notes
+    info.asset, info.size, info.sha256 = file.name, file.size, file.sha256
+    info.url = base .. file.name
+    info.dev = is_dev or nil
+    return info
 end
 
 ---------------------------------------------------------------------------

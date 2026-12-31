@@ -147,7 +147,7 @@ return {
         desc = "Cada versión se actualiza con su propio paquete",
         run = function(T)
             local Upd = dofile(T.plugin_dir .. "/core/updater.lua")
-            local function asset(name) return { name = name, browser_download_url = "https://example.com/" .. name } end
+            local function asset(name) return { name = name } end
             local normal, dev = asset("aire-1.0.0.zip"), asset("aire_dev-1.0.0.zip")
             for _i, list in ipairs({ { normal, dev }, { dev, normal } }) do
                 T.eq(Upd.pickAsset(list, false), normal, "Normal -> aire-1.0.0.zip")
@@ -157,8 +157,35 @@ return {
             T.eq(a, normal, "Sin paquete de desarrollo -> el normal")
             T.eq(is_dev, false, "Y se marca como normal (aviso de que se pierde dev/)")
             T.eq(Upd.pickAsset({ dev }, false), nil, "La normal nunca instala el de desarrollo")
-            T.eq(Upd.pickAsset({ { name = normal.name } }, false), nil, "Sin enlace de descarga")
             T.eq(Upd.pickAsset({ asset("aire-1.0.0.zip.asc") }, false), nil, "Ignora firmas")
+        end,
+    },
+    {
+        name = "updater_feed_and_manifest",
+        desc = "Buscar versiones nuevas sin la API de GitHub",
+        run = function(T)
+            local Upd = dofile(T.plugin_dir .. "/core/updater.lua")
+            local link = '<link rel="alternate" type="text/html" href="https://github.com/a/b/releases/tag/%s"/>'
+            local feed = '<link type="text/html" rel="alternate" href="https://github.com/a/b/releases"/>'
+                .. link:format("v1.0.0-alpha.2") .. link:format("notes") .. link:format("v0.9.0")
+                .. "<content>&lt;a href=&quot;https://github.com/a/b/releases/tag/v9.9.9&quot;&gt;</content>"
+            T.eq(table.concat(Upd.parseFeed(feed), " "), "1.0.0-alpha.2 0.9.0", "Solo las versiones publicadas")
+            T.eq(#Upd.parseFeed("<html>"), 0, "Otra página -> ninguna")
+            local sha = ("ab"):rep(32)
+            local m = Upd.parseManifest("version 1.0.0\r\ndate 2027-01-15\r\nfile aire-1.0.0.zip 1000 " .. sha
+                .. "\r\nfile aire_dev-1.0.0.zip 2000 " .. sha .. "\r\n\r\n### Fixed\r\n\r\n- One thing.\r\n")
+            T.ok(m ~= nil, "version.txt entendido")
+            if not m then return end
+            T.eq(m.version, "1.0.0")
+            T.eq(m.date, "2027-01-15")
+            T.eq(m.notes, "### Fixed\n\n- One thing.\n", "Novedades")
+            local dev = Upd.pickAsset(m.files, true)
+            T.eq(dev.name, "aire_dev-1.0.0.zip")
+            T.eq(dev.size, 2000)
+            T.eq(dev.sha256, sha)
+            T.eq(Upd.parseManifest("version 1.0.0\nfile ../x.zip 1000 " .. sha), nil, "Nombre de archivo raro")
+            T.eq(Upd.parseManifest("version 1.0.0\nfile aire-1.0.0.zip 1000 abc"), nil, "Sin huella no hay paquete")
+            T.eq(Upd.parseManifest("Not Found"), nil, "Otra cosa")
         end,
     },
     {

@@ -10,6 +10,8 @@ Builds Aire. There is one plugin (aire.koplugin) in two variants:
     python scripts/kindle_copy.py --zip        -> also both release packages:
                                                     aire-<version>.zip               normal
                                                     aire_dev-<version>.zip           dev
+                                                  and version.txt, which installed copies
+                                                  read to find updates (core/updater.lua)
 
 Both zips contain a folder called aire.koplugin. The dev file name must NOT
 start with "aire-": Aire 0.6.0 and older install the first "aire-*.zip" they
@@ -19,6 +21,7 @@ Left out of both: translation sources (l10n/**/*.po, aire.pot), scripts/, docs/,
 .github/, notes, and editor/git files. The output folder is emptied first.
 """
 import argparse
+import hashlib
 import re
 import shutil
 import subprocess
@@ -78,6 +81,19 @@ def run_release_checks():
         sys.exit(f"Release bloqueada: l10n.py check falló en {STRICT_L10N_LANGS} o en placeholders/overrides (usa --force para omitir).")
 
 
+def manifest(version: str, zips: list) -> str:
+    """version.txt: see parseManifest in core/updater.lua."""
+    changelog = (PLUGIN / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(rf"^## \[{re.escape(version)}\] - (\S+)\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S)
+    if not m:
+        sys.exit(f"CHANGELOG.md has no section for {version} (with its date)")
+    lines = [f"version {version}", f"date {m.group(1)}"]
+    for z in zips:
+        data = z.read_bytes()
+        lines.append(f"file {z.name} {len(data)} {hashlib.sha256(data).hexdigest()}")
+    return "\n".join(lines) + "\n\n" + m.group(2).strip() + "\n"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(PLUGIN.parent / "dist"))
@@ -109,8 +125,10 @@ def main():
         meta = (PLUGIN / "_meta.lua").read_text(encoding="utf-8")
         m = re.search(r'version\s*=\s*"([^"]+)"', meta)
         version = m.group(1) if m else "dev"
+        zips = []
         for name, with_dev in ((f"aire-{version}.zip", False), (f"aire_dev-{version}.zip", True)):
             zpath = dest.parent / name
+            zips.append(zpath)
             with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
                 for src in sorted(PLUGIN.rglob("*")):
                     if src.is_file():
@@ -118,6 +136,9 @@ def main():
                         if wanted(rel, with_dev):
                             z.write(src, NAME + "/" + rel.as_posix())
             print(f"Paquete {'dev' if with_dev else 'normal'}: {zpath}")
+        out = dest.parent / "version.txt"
+        out.write_text(manifest(version, zips), encoding="utf-8", newline="\n")
+        print(f"Para el actualizador: {out}")
 
 
 if __name__ == "__main__":
