@@ -4,6 +4,8 @@ All notable changes to Aire are listed here. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+## [1.0.0-alpha.2] - 2026-12-31
+
 ### Fixed
 
 - **Page dots** no longer move down towards the dock on pages with a lot of text, such as the list of changes of an update.
