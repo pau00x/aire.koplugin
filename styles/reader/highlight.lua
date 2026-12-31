@@ -1,15 +1,15 @@
 --[[
     aire.koplugin/styles/reader/highlight.lua
-    Subrayados en el lector (ReaderHighlight). Se carga una vez desde main.lua.
+    Reader highlights (ReaderHighlight). Loaded once from main.lua.
 
-      - Mantener pulsada una palabra que ya está subrayada abre lo de siempre
-        (la ventana del diccionario), pero su botón "Subrayar" pasa a ser
-        "Eliminar subrayado" y quita ese subrayado. (En KOReader ese botón solo
-        cambia a "Desubrayar" para no guardar la selección nueva; el subrayado
-        que ya había no se podía quitar desde ahí.)
-      - Lo mismo con "Añadir al desarrollador de vocabulario": si la palabra ya
-        está guardada, el botón sale como "Quitar del desarrollador de
-        vocabulario" (el plugin solo lo cambiaba después de añadirla).
+      - Holding a word that is already highlighted opens the usual
+        dictionary popup, but its "Highlight" button becomes
+        "Delete highlight" and removes that highlight. (In KOReader that button only
+        changes to "Unhighlight" to cancel the new selection; an existing
+        highlight could not be removed from there.)
+      - Same for "Add to vocabulary builder": if the word is already
+        saved, the button shows "Remove from vocabulary
+        builder" (the plugin only changed it after adding it).
 --]]
 
 local DictQuickLookup = require("ui/widget/dictquicklookup")
@@ -30,7 +30,7 @@ local function insideBox(pos, box)
         and box.x + box.w >= pos.x and box.y + box.h >= pos.y
 end
 
--- Al mantener pulsado: recordar si se ha pulsado sobre un subrayado guardado
+-- On hold: remember if a saved highlight was held
 safeWrap(ReaderHighlight, "onHold", function(orig_onHold, self, arg, ges, ...)
     self._aire_existing_idx = nil
     pcall(function()
@@ -49,13 +49,13 @@ safeWrap(ReaderHighlight, "onHold", function(orig_onHold, self, arg, ges, ...)
     return orig_onHold(self, arg, ges, ...)
 end, TAG)
 
--- Ventana del diccionario abierta desde ahí: "Eliminar subrayado"
+-- Dictionary popup opened from there: "Delete highlight"
 safeWrap(DictQuickLookup, "init", function(orig_dq_init, self, ...)
     local res = { orig_dq_init(self, ...) }
     pcall(function()
         local hl = self.highlight
         local idx = hl and hl._aire_existing_idx
-        -- solo justo después de mantener pulsado (no al buscar una palabra a mano)
+        -- only right after holding (not when looking up a word manually)
         if idx and os.time() - (hl._aire_existing_time or 0) > 5 then idx = nil end
         if not idx or not self.button_table or not self.button_table.getButtonById then return end
         local btn = self.button_table:getButtonById("highlight")
@@ -72,7 +72,7 @@ safeWrap(DictQuickLookup, "init", function(orig_dq_init, self, ...)
             UIManager:setDirty(hl.dialog, "ui")
         end
     end)
-    -- Vocabulario: la palabra ya está guardada -> "Quitar…" desde el principio
+    -- Vocabulary: word is already saved -> "Remove…" from the start
     pcall(function()
         local bt = self.button_table
         local btn = bt and bt.button_by_id and bt.button_by_id["vocabulary"]
@@ -89,8 +89,8 @@ safeWrap(DictQuickLookup, "init", function(orig_dq_init, self, ...)
     return unpack(res)
 end, TAG)
 
--- Botones al tocar un subrayado: papelera de Aire y, en la fila que mueve el
--- principio y el final, palabras en vez de los símbolos de KOReader
+-- Buttons when tapping a highlight: Aire trash icon and, on the row that moves
+-- start and end, words instead of KOReader's symbols
 safeWrap(ReaderHighlight, "showHighlightDialog", function(orig, self, ...)
     local ButtonDialog = require("ui/widget/buttondialog")
     local own_new, orig_new = rawget(ButtonDialog, "new"), ButtonDialog.new
@@ -101,7 +101,7 @@ safeWrap(ReaderHighlight, "showHighlightDialog", function(orig, self, ...)
             rows[1][1].text = nil
             rows[1][1].icon = "aire.trash"
             rows[1][1].icon_width = AireUI.S(22)
-            rows[1][1].icon_height = AireUI.S(33.5) -- (alto del texto de los otros botones)
+            rows[1][1].icon_height = AireUI.S(33.5) -- (text height of the other buttons)
             local names = { C_("aire", "‹ Start"), C_("aire", "Start ›"), C_("aire", "‹ End"), C_("aire", "End ›") }
             for i, b in ipairs(rows[2]) do b.text = names[i] end
         end

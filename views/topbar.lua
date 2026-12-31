@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/views/topbar.lua
-    Barra superior (hora, estado, energía), reloj grande y fecha, barra de
-    estado de las pantallas completas y refresco cada minuto / al cambiar Wi-Fi, carga o luz.
-    Se carga desde main.lua como "mixin" (añade métodos a Aire).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Top bar (time, status, power), large clock and date, full-screen
+    status bar, and refresh every minute / on Wi-Fi, charging, or frontlight change.
+    Loaded from main.lua as a mixin (adds methods to Aire).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx)
-    -- Módulos y valores compartidos declarados aquí dentro: así no cuentan
-    -- como upvalues de esta función (LuaJIT admite 60).
+    -- Shared modules and values declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60).
     local CenterContainer = require("ui/widget/container/centercontainer")
     local Device = require("device")
     local FrameContainer = require("ui/widget/container/framecontainer")
@@ -32,7 +32,7 @@ return function(Aire, ctx)
     local SIDE_PAD = ctx.SIDE_PAD
     local showPowerDialog = ctx.showPowerDialog
 
-    -- Indicadores de la derecha de la barra superior, en este orden
+    -- Top bar right-side indicators, in this order
     local STATUS_ORDER = { "ssh", "memory", "wifi", "frontlight", "battery", "update" }
     local STATUS_LABELS = {
         ssh        = _("SSH active"),
@@ -111,8 +111,8 @@ return function(Aire, ctx)
         return datetime.secondsToHour(os.time(), G_reader_settings:isTrue("twelve_hour_clock"))
     end
 
-    -- Mes dentro de una fecha ("16 de noviembre"): con contexto propio porque en
-    -- muchos idiomas va en minúscula, a diferencia del nombre suelto de KOReader
+    -- Month inside a date ("16 de noviembre"): own context because in
+    -- many languages it is lowercase, unlike KOReader's standalone name
     local DATE_MONTHS = {
         C_("aire", "January"), C_("aire", "February"), C_("aire", "March"),
         C_("aire", "April"), C_("aire", "May"), C_("aire", "June"),
@@ -120,7 +120,7 @@ return function(Aire, ctx)
         C_("aire", "October"), C_("aire", "November"), C_("aire", "December"),
     }
 
-    -- (la usa también la línea de tiempo, styles/plugins/statspages.lua)
+    -- (also used by timeline, styles/plugins/statspages.lua)
     package.loaded.aire_ui.longDate = function(ts)
         local t = os.date("*t", ts)
         local day = datetime.shortDayOfWeekToLongTranslation[datetime.weekDays[t.wday]]
@@ -128,8 +128,8 @@ return function(Aire, ctx)
         return t.year == os.date("*t").year and txt or txt .. " " .. t.year
     end
     local function dateString()
-        -- Día de la semana traducido por KOReader (datetime.lua); el orden lo
-        -- decide la traducción ("Monday, November 16" / "Lunes, 16 de noviembre")
+        -- Weekday translated by KOReader (datetime.lua); order is
+        -- decided by translation ("Monday, November 16" / "Lunes, 16 de noviembre")
         local t = os.date("*t")
         local day = datetime.shortDayOfWeekToLongTranslation[datetime.weekDays[t.wday]]
         return T(_("%1, %2 %3"), day, DATE_MONTHS[t.month], t.day)
@@ -137,7 +137,7 @@ return function(Aire, ctx)
 
 
     ---------------------------------------------------------------------------
-    -- Construcción de la pantalla
+    -- Screen build
     ---------------------------------------------------------------------------
     local function showTopMenu()
         local ReaderUI = require("apps/reader/readerui")
@@ -145,8 +145,8 @@ return function(Aire, ctx)
         local host = (ReaderUI and ReaderUI.instance) or fm
         local m = host and host.menu
         if m and m.onShowMenu then
-            -- Si ya había un menú superior abierto (p. ej. debajo de una pantalla
-            -- completa), cerrarlo antes para no dejarlo huérfano en UIManager.
+            -- If a top menu was already open (e.g. under a full-screen
+            -- view), close it first so it is not left orphaned in UIManager.
             if m.menu_container then
                 if m.onCloseReaderMenu then
                     m:onCloseReaderMenu()
@@ -161,7 +161,7 @@ return function(Aire, ctx)
         end
     end
 
-    -- Datos de la barra de estado común (ui/screen.lua)
+    -- Shared status bar data (ui/screen.lua)
     AireScreen.setStatusSource{
         clock = clockString,
         data = buildStatusData,
@@ -170,7 +170,7 @@ return function(Aire, ctx)
     }
 
     function Aire:buildTopBar(w)
-        -- Izquierda: la hora (en Inicio con el reloj grande no se repite).
+        -- Left: time (not repeated on Home when large clock is shown).
         local hide_clock = self:isHomeVisible() and config.big_clock
         local bar, parts = AireScreen.statusBar(w, { hide_clock = hide_clock })
         self._top_clock_w = parts.clock
@@ -181,7 +181,7 @@ return function(Aire, ctx)
         return bar
     end
 
-    -- Barra de estado compartida para vistas a pantalla completa (TitleBar.fullscreen)
+    -- Shared status bar for full-screen views (TitleBar.fullscreen)
     Aire._aire_fs_bars = Aire._aire_fs_bars or setmetatable({}, { __mode = "k" })
     require("ui/widget/titlebar")._aire_build_status_bar = function(tb, total_w)
         local pad = S(SIDE_PAD)
@@ -201,13 +201,13 @@ return function(Aire, ctx)
         return bar
     end
 
-    -- Parte de arriba común de las vistas propias (Librería, Estadísticas,
-    -- Explorador…): margen, barra de estado, hueco y cabecera (si hay title).
-    --   opts.title, opts.on_back   cabecera "Título" o "‹ Título"
-    --   opts.menu_icon / menu_text, on_menu, on_menu_hold   botón de la derecha
-    --   opts.gap_after             hueco debajo del título (por defecto SUB_GAP)
-    -- Devuelve el VerticalGroup para seguir añadiendo contenido. Apunta el alto
-    -- de la barra de estado (_header_h) para refrescar solo esa franja.
+    -- Shared top section for plugin views (Library, Stats,
+    -- Explorer…): margin, status bar, gap, and header (if title is set).
+    --   opts.title, opts.on_back   header "Title" or "‹ Title"
+    --   opts.menu_icon / menu_text, on_menu, on_menu_hold   right button
+    --   opts.gap_after             gap below title (default SUB_GAP)
+    -- Returns the VerticalGroup to keep adding content. Records status bar
+    -- height (_header_h) to refresh only that strip.
     function Aire:buildScreenTop(w, opts)
         opts = opts or {}
         local VerticalSpan = require("ui/widget/verticalspan")
@@ -226,9 +226,9 @@ return function(Aire, ctx)
             })))
             table.insert(content, VerticalSpan:new{ width = S(opts.gap_after or MT.SUB_GAP) })
         end
-        -- getSize() de arriba dejó medida la disposición con solo la barra de
-        -- estado: sin esto, lo que se añada después no tiene posición y pintar
-        -- revienta (VerticalGroup:paintTo, _offsets[i] nil)
+        -- getSize() above cached layout with only the status
+        -- bar: without this, anything added later lacks positions and painting
+        -- crashes (VerticalGroup:paintTo, _offsets[i] nil)
         content:resetLayout()
         return content
     end
@@ -246,7 +246,7 @@ return function(Aire, ctx)
     end
 
     ---------------------------------------------------------------------------
-    -- Reloj y estado en vivo
+    -- Live clock and status
     ---------------------------------------------------------------------------
     function Aire:refreshHeader()
         if not config.enabled or self._suspended or self._aire_closed or not self._status_w then return end
@@ -298,13 +298,13 @@ return function(Aire, ctx)
     end
     function Aire:onTimeFormatChanged() self:refreshHeader() end
     function Aire:onFrontlightStateChanged() refreshHeaderAndWidgets(self) end
-    -- Al cerrar el diálogo de luz (views/widgets/init.lua lo anuncia): actualizar los widgets y la barra
+    -- When frontlight dialog closes (announced by views/widgets/init.lua): update widgets and bar
     function Aire:onHomeWidgetsRefresh()
         if self.refreshWidgets then self:refreshWidgets() end
         self:refreshHeader()
     end
 
-    -- Para menu.lua (opciones de la barra superior)
+    -- For menu.lua (top bar options)
     ctx.STATUS_ORDER = STATUS_ORDER
     ctx.STATUS_LABELS = STATUS_LABELS
 end

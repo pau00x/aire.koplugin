@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/core/config.lua
-    Ajustes del plugin (clave "aire" en settings.reader.lua): valores por
-    defecto y lectura. TODA clave nueva hay que añadirla en load() o se pierde.
+    Plugin settings ("aire" key in settings.reader.lua): default values
+    and loading. EVERY new key must be added to load() or it is lost.
 --]]
 
 local SETTINGS_KEY = "aire"
 
 local DEFAULTS = {
     enabled = true,
-    mode = "library",        -- "library" (esta pantalla) | "explorer" (FileManager normal)
+    mode = "library",        -- "library" (this screen) | "explorer" (normal FileManager)
     big_clock = true,
     status = { ssh = true, memory = false, wifi = true, frontlight = false, battery = true, update = true },
     status_order = { "ssh", "memory", "wifi", "frontlight", "battery" },
@@ -21,9 +21,9 @@ local function loadConfig()
         enabled = true,
         mode = (saved.mode == "explorer") and "explorer" or "library",
         big_clock = saved.big_clock ~= false,
-        demo = saved.demo == true,               -- devtools.lua: datos falsos en las vistas
-        demo_stats = saved.demo_stats == true,   -- devtools.lua: estadísticas inventadas
-        demo_widgets = saved.demo_widgets == true,          -- devtools.lua: widgets de prueba
+        demo = saved.demo == true,               -- devtools.lua: fake data in views
+        demo_stats = saved.demo_stats == true,   -- devtools.lua: fake statistics
+        demo_widgets = saved.demo_widgets == true,          -- devtools.lua: test widgets
         lib_filter = type(saved.lib_filter) == "string" and saved.lib_filter or "all",
         lib_sort = type(saved.lib_sort) == "string" and saved.lib_sort or "smart",
         lib_sort_rev = saved.lib_sort_rev == true,
@@ -34,9 +34,9 @@ local function loadConfig()
         coll_list_filter = type(saved.coll_list_filter) == "string" and saved.coll_list_filter or "all",
         coll_list_sort = type(saved.coll_list_sort) == "string" and saved.coll_list_sort or "manual",
         coll_list_sort_rev = saved.coll_list_sort_rev == true,
-        coll_auto_author = saved.coll_auto_author ~= false, -- colecciones automáticas por autor (sí por defecto)
-        coll_auto_genre = saved.coll_auto_genre == true,   -- colecciones automáticas por género (palabra clave)
-        coll_auto_lang = saved.coll_auto_lang == true,     -- colecciones automáticas por idioma
+        coll_auto_author = saved.coll_auto_author ~= false, -- automatic collections by author (enabled by default)
+        coll_auto_genre = saved.coll_auto_genre == true,   -- automatic collections by genre (keyword)
+        coll_auto_lang = saved.coll_auto_lang == true,     -- automatic collections by language
         hist_filter = type(saved.hist_filter) == "string" and saved.hist_filter or "all",
         hist_sort = type(saved.hist_sort) == "string" and saved.hist_sort or "recent",
         hist_sort_rev = saved.hist_sort_rev == true,
@@ -51,7 +51,7 @@ local function loadConfig()
     for k, def in pairs(DEFAULTS.status) do
         if type(st[k]) == "boolean" then cfg.status[k] = st[k] else cfg.status[k] = def end
     end
-    -- Orden de los iconos de la barra superior (conserva claves válidas y añade las nuevas)
+    -- Top bar icon order (keeps valid keys and appends new ones)
     local valid_order, seen_order = {}, {}
     for _i, k in ipairs(DEFAULTS.status_order) do valid_order[k] = true end
     cfg.status_order = {}
@@ -68,10 +68,10 @@ local function loadConfig()
             table.insert(cfg.status_order, k)
         end
     end
-    -- Widgets de Inicio: qué hay en cada hueco ("fila:pos" = id) y combinación de cada fila
-    -- home_widgets["fila:columna"] = { id, span, invert, swap, hold_tap, period, goal, source }
-    -- Sin nada guardado (primera instalación) se queda en nil: views/widgets/init.lua
-    -- pone entonces el preset por defecto. Una tabla vacía guardada = sin widgets.
+    -- Home widgets: what is in each slot ("row:pos" = id) and layout of each row
+    -- home_widgets["row:col"] = { id, span, invert, swap, hold_tap, period, goal, source }
+    -- If nothing is saved (first install) it stays nil: views/widgets/init.lua
+    -- then applies the default preset. An empty saved table = no widgets.
     cfg.home_widgets = nil
     if type(saved.home_widgets) == "table" then
         cfg.home_widgets = {}
@@ -93,25 +93,25 @@ local function loadConfig()
             end
         end
     end
-    -- Tarjeta "Leyendo ahora": fondo blanco (si no, invertida) y sinopsis
+    -- "Currently reading" card: white background (otherwise inverted) and synopsis
     cfg.card_white = saved.card_white == true
     cfg.card_synopsis = saved.card_synopsis ~= false
-    -- El menú guarda square_covers (y rounded_covers); hay que copiarla también,
-    -- si no, se perdía en el siguiente guardado y volvían a salir redondeadas
+    -- The menu saves square_covers (and rounded_covers); copy it too,
+    -- otherwise it was lost on the next save and covers became rounded again
     cfg.rounded_covers = saved.square_covers ~= true and saved.rounded_covers ~= false
     cfg.square_covers = not cfg.rounded_covers
-    -- Opciones de diseño (menú: Librería y portadas, Dock, Interfaz)
+    -- Layout options (menu: Library and covers, Dock, Interface)
     cfg.grid_cols = saved.grid_cols == 3 and 3 or 4
     cfg.series_badge = saved.series_badge ~= false
     cfg.reading_mark = saved.reading_mark ~= false
     cfg.finished_gray = saved.finished_gray ~= false
     cfg.dock_labels = saved.dock_labels ~= false
-    -- Comprobar parches y plugins incompatibles al arrancar
+    -- Check incompatible patches and plugins on startup
     cfg.compat_check = saved.compat_check ~= false
     cfg.compat_known = type(saved.compat_known) == "table" and saved.compat_known or nil
-    -- Actualizaciones de Aire (views/update_sheet.lua): comprobación semanal y versiones
-    -- beta (la semanal sí por defecto; las beta, sin elegir: updater.wantsPrerelease), última comprobación, versión omitida y la
-    -- versión nueva ya conocida (para el menú y la hoja de energía sin red)
+    -- Aire updates (views/update_sheet.lua): weekly check and beta versions
+    -- (weekly on by default; betas unset: updater.wantsPrerelease), last check, skipped version, and
+    -- already known new version (for the menu and power sheet without network)
     cfg.update_auto = saved.update_auto ~= false
     if type(saved.update_beta) == "boolean" then cfg.update_beta = saved.update_beta end
     cfg.update_last_check = tonumber(saved.update_last_check) or nil

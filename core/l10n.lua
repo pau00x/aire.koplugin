@@ -46,7 +46,7 @@ end
 
 function M.load(plugin_dir)
     local lang = GetText.current_lang
-    -- Recordado en GetText: este archivo se carga con dofile desde _meta.lua y main.lua
+    -- Remembered in GetText: this file is loaded with dofile from _meta.lua and main.lua
     if not lang or lang == "C" or lang:match("^en_US") or lang == GetText._aire_l10n_lang then
         return
     end

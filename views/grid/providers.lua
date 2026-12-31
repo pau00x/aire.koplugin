@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/views/grid/providers.lua
-    Datos de cada pestaña: Librería, Colecciones, Historial y Terminados.
-    Lo carga views/grid/init.lua (G: lo que comparten los tres archivos).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Data per tab: Library, Collections, History, and Finished.
+    Loaded by views/grid/init.lua (G: shared across the three files).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx, G)
@@ -22,10 +22,10 @@ return function(Aire, ctx, G)
     local countDone, booksAndDone = Books.countDone, Books.booksAndDone
 
     -------------------------------------------------------------------------
-    -- Proveedores: datos, nivel actual (lista / grupo abierto), acciones
-    -- level() devuelve:
-    --   entries, group (si hay uno abierto), counts (texto),
-    --   filters = { list, key } o nil, sorts = { list, key } o nil, empty (texto)
+    -- Providers: data, current level (list / open group), actions
+    -- level() returns:
+    --   entries, group (if one is open), counts (text),
+    --   filters = { list, key } or nil, sorts = { list, key } or nil, empty (text)
     -------------------------------------------------------------------------
     local P = {}
 
@@ -45,7 +45,7 @@ return function(Aire, ctx, G)
                     table.insert(by_series[book.series], book)
                 end
             end
-            -- Series con 2 o más libros: una pila
+            -- Series with 2 or more books: one stack
             local groups = {}
             for name, list in pairs(by_series) do
                 if #list >= 2 then
@@ -72,7 +72,7 @@ return function(Aire, ctx, G)
             if L.open then
                 for _i, g in ipairs(L.groups) do
                     if g.key == L.open then
-                        -- Serie: por número, sin filtros ni orden
+                        -- Series: by number, no filters or sort
                         return { entries = g.books, group = g, counts = booksAndDone(g.books),
                                  empty = _("Empty series") }
                     end
@@ -138,9 +138,9 @@ return function(Aire, ctx, G)
                     books = books, order = settings.order, mtime = 0, rank = groupRank(books),
                 })
             end
-            sortEntries(groups, "manual") -- mismo orden que la lista de colecciones de KOReader
-            -- Automáticas por autor y por género (palabra clave): se calculan
-            -- cada vez desde la Librería y no se guardan en KOReader.
+            sortEntries(groups, "manual") -- same order as KOReader's collections list
+            -- Automatic by author and genre (keyword): computed
+            -- each time from Library and not saved in KOReader.
             if config.coll_auto_author ~= false or config.coll_auto_genre or config.coll_auto_lang then
                 local lib_books, lib_groups = self:getLibraryBooks()
                 local all_books, seen_all = {}, {}
@@ -304,9 +304,9 @@ return function(Aire, ctx, G)
                 end
                 L.open = nil
             end
-            -- Filtros por estado de la colección: Leyendo = empezada (algún
-            -- libro leyéndose, o terminados algunos pero no todos); Nuevos = sin
-            -- empezar; Terminados = todos terminados. Las vacías solo en Todos.
+            -- Filters by collection status: Reading = started (some
+            -- book reading, or some finished but not all); New = not
+            -- started; Finished = all finished. Empty ones only in All.
             local filter = config.coll_list_filter or "all"
             local want = ({ reading = 0, new = 2, complete = 3 })[filter]
             local entries, total = {}, 0
@@ -332,7 +332,7 @@ return function(Aire, ctx, G)
             }
         end,
         remove = function(self, L, book)
-            if isAutoKey(L.open) then return nil end -- automática: los libros se calculan
+            if isAutoKey(L.open) then return nil end -- automatic: books are computed
             return {
                 text = C_("aire", "Remove from collection"),
                 callback = function()
@@ -343,20 +343,20 @@ return function(Aire, ctx, G)
         end,
     }
 
-    -- Terminados (se abre desde la casilla de Estadísticas): libros del
-    -- historial marcados como terminados; fecha = summary.modified
+    -- Finished (opened from Stats cell): books from
+    -- history marked finished; date = summary.modified
     P.finished = {
         load = function(self, L)
             local ReadHistory = require("readhistory")
             local BIM = getBIM()
             local meta = loadMetadataUnder(BIM, nil)
             local missing, books = {}, {}
-            -- Candidatos: el historial y también la Librería (libros marcados como
-            -- terminados sin haberlos abierto no están en el historial)
+            -- Candidates: history and also Library (books marked
+            -- finished without opening them are not in history)
             local candidates, seen = {}, {}
-            -- Clave = ruta con /mnt/base-us -> /mnt/us (en el Kindle son la misma
-            -- carpeta). Antes era solo el nombre del archivo: dos libros con el
-            -- mismo nombre en carpetas distintas contaban como uno.
+            -- Key = path with /mnt/base-us -> /mnt/us (on Kindle they are the same
+            -- folder). Previously only filename: two books with the
+            -- same name in different folders counted as one.
             local function add(path, time)
                 local key = path and path:gsub("^/mnt/base%-us/", "/mnt/us/")
                 if path and key and not seen[key] then
@@ -461,8 +461,8 @@ return function(Aire, ctx, G)
             return {
                 text = _("Remove from history"),
                 callback = function()
-                    -- Con el índice exacto: sin él, KOReader lo busca por hora y,
-                    -- si no lo encuentra, table.remove(hist, nil) quita el ÚLTIMO
+                    -- With exact index: without it, KOReader looks up by time and,
+                    -- if not found, table.remove(hist, nil) removes the LAST one
                     local item = book.hist_item
                     local RH = require("readhistory")
                     for idx, h in ipairs(RH.hist or {}) do

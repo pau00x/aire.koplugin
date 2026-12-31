@@ -1,27 +1,27 @@
 --[[
     aire.koplugin/views/stats/init.lua
-    Pestaña "Estadísticas" de la pantalla de inicio (panel de resumen):
+    Home screen "Stats" tab (summary dashboard):
 
       14:32                                   43%  [⏻]
       ┌────────┐ ┌────────┐ ┌────────┐
-      │ 42 min │ │ 7 días │ │   12   │   <- hoy (+ páginas), racha, terminados este año
+      │ 42 min │ │ 7 days │ │   12   │   <- today (+ pages), streak, finished this year
       └────────┘ └────────┘ └────────┘
-      ÚLTIMOS 7 DÍAS · 4 h 10 min
-      ▁ ▅ ▂   ▇ ▄ ▆                       <- barras por día (tocar: calendario de KOReader)
-      L M X J V S D
-      LEYENDO AHORA
-      [portada] Título · 3 h 20 min · quedan ~2 h 50 min   (tocar: abrir)
-      ESTE MES
-      9 h 05 min      612 págs.      41 págs./h
+      LAST 7 DAYS · 4 h 10 min
+      ▁ ▅ ▂   ▇ ▄ ▆                       <- daily bars (tap: KOReader calendar)
+      M T W T F S S
+      CURRENTLY READING
+      [cover] Title · 3 h 20 min · ~2 h 50 min left        (tap: open)
+      THIS MONTH
+      9 h 05 min      612 pp.        41 pp./h
       [dock]
 
-    Datos: statistics.sqlite3 del plugin de Estadísticas (páginas leídas con
-    hora y duración). Los terminados salen del estado de los libros del
-    historial (fecha de "summary.modified").
-    Se carga desde main.lua como "mixin" y reparte el resto en su carpeta:
-    data (datos), charts (gráficos), parts (piezas comunes), goals (objetivos),
-    calendar (calendario) y recap (resúmenes y hábitos).
-    OJO: no usar "_" como variable.
+    Data: statistics.sqlite3 from Stats plugin (pages read with
+    timestamp and duration). Finished count comes from history book
+    status ("summary.modified" date).
+    Loaded from main.lua as a mixin and splits the rest in its folder:
+    data (data), charts (charts), parts (shared pieces), goals (goals),
+    calendar (calendar), and recap (recaps and habits).
+    NOTE: do not use "_" as a variable.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -56,7 +56,7 @@ local GRAY_TEXT = Blitbuffer.COLOR_DARK_GRAY
 local STATS_DIR = (debug.getinfo(1, "S").source or ""):match("^@(.*)/[^/]*$") or "plugins/aire.koplugin/views/stats"
 local StatsData = dofile(STATS_DIR .. "/data.lua")
 local Charts = dofile(STATS_DIR .. "/charts.lua")(StatsData)
-package.loaded.aire_ui.WeekBars = Charts.WeekBars -- (también en Progreso de lectura)
+package.loaded.aire_ui.WeekBars = Charts.WeekBars -- (also in Reading progress)
 
 return function(Aire, ctx)
     local Parts = dofile(STATS_DIR .. "/parts.lua")(ctx, StatsData)
@@ -68,8 +68,8 @@ return function(Aire, ctx)
     local WeekBars = Charts.WeekBars
     local card, sectionLabel, sectionRow, deltaText, subtitleWithDelta, freeStatsCovers = Parts.card, Parts.sectionLabel, Parts.sectionRow, Parts.deltaText, Parts.subtitleWithDelta, Parts.freeStatsCovers
 
-    -- Tarjeta pequeña del bento (columna derecha): título izq, detalle dcha, cifra grande.
-    -- Alto fijo (igual con o sin objetivo); sin objetivo, centra el contenido en vertical.
+    -- Small bento card (right column): title left, detail right, large figure.
+    -- Fixed height (same with or without goal); without goal, centers content vertically.
     local function bentoSmallCard(cw, title, big, right_sub, progress)
         local pad = S(10)
         local inner_w = cw - 2 * (pad + Size.border.thin)
@@ -98,7 +98,7 @@ return function(Aire, ctx)
         return card(LeftContainer:new{ dimen = Geom:new{ w = inner_w, h = fixed_inner_h }, vg }, cw, { padding = pad })
     end
 
-    -- Tarjeta grande del bento (columna izquierda): Racha protagonista igualada a la altura de la columna derecha
+    -- Large bento card (left column): prominent Streak matched to right column height
     local function bentoStreakCard(cw, ch, title, big, sub)
         local pad = S(12)
         local inner_w = cw - 2 * Size.border.thin
@@ -115,7 +115,7 @@ return function(Aire, ctx)
         return card(CenterContainer:new{ dimen = Geom:new{ w = inner_w, h = inner_h }, vg }, cw, { padding = 0, height = ch })
     end
 
-    -- Tarjeta compacta de Recap para fila de 3 columnas (Mensual | Anual | Total)
+    -- Compact Recap card for 3-column row (Monthly | Annual | All time)
     local function recapMiniCard(cw, card_title, card_sub, extra_h)
         local pad_h = S(9)
         local pad_v = S(9) + math.floor((extra_h or 0) / 2)
@@ -144,7 +144,7 @@ return function(Aire, ctx)
         }
     end
 
-    -- Tarjeta de libro empezado (reutilizada en Estadísticas con cabecera "EMPEZADOS" y en la vista Empezados)
+    -- Started book card (reused in Stats with "STARTED" header and in Started view)
     function Aire:buildBookStatCard(w, item, opts)
         opts = opts or {}
         local file = item and item.file
@@ -220,7 +220,7 @@ return function(Aire, ctx)
             end
         end
         if not cover then
-            -- Sin portada: el título en un recuadro, como en la Librería
+            -- No cover: title in a box, like in Library
             local pw, tpad = math.floor(cover_h * 2 / 3), S(3)
             local rounded = config and config.rounded_covers == true
             cover = FrameContainer:new{
@@ -236,7 +236,7 @@ return function(Aire, ctx)
                 },
             }
         end
-        -- Ancho de la portada y del % siempre iguales: así todas las barras miden lo mismo
+        -- Cover width and % width always equal: so all bars have the same length
         local cover_w = math.max(cover:getSize().w, math.floor(cover_h * 0.75) + 2 * Size.border.thin)
         local col_w = inner_w - cover_w - S(10)
         local pct_w = TextWidget:new{
@@ -303,7 +303,7 @@ return function(Aire, ctx)
         else
             sub_txt = _("Activity summary")
         end
-        -- Subtítulo común (ui/screen.lua); al tocarlo, el calendario
+        -- Shared subtitle (ui/screen.lua); tapping opens calendar
         local sub_row = subtitleWithDelta(w, sub_txt, sub_delta)
         table.insert(content, tappable(sub_row, function() self:showCalendarView() end, nil, { h = 0, v = S(6) }))
         table.insert(content, VerticalSpan:new{ width = S(10) })
@@ -323,7 +323,7 @@ return function(Aire, ctx)
         local avail_h = sh - dock_area - header_h - S(8)
         local card_gap = S(10)
 
-        -- 1. BENTO ASIMÉTRICO (sin iconos): Racha grande a la izquierda | Hoy + Libros terminados a la derecha
+        -- 1. ASYMMETRIC BENTO (no icons): large Streak on left | Today + Finished books on right
         local left_w = math.floor((w - card_gap) / 2)
         local right_w = w - left_w - card_gap
         local today_prog = daily_goal > 0 and (st.today_secs / (daily_goal * 60)) or nil
@@ -364,7 +364,7 @@ return function(Aire, ctx)
             right_col,
         }
 
-        -- 3. LIBROS EMPEZADOS (título dentro de la tarjeta; tocar abre la lista de todos los empezados)
+        -- 3. STARTED BOOKS (title inside card; tap opens full list of started books)
         local lead_book = in_prog[1] or st.current
         local ok_cur, started_block = pcall(self.buildBookStatCard, self, w, lead_book, {
             header_title = _("STARTED BOOKS"),
@@ -377,7 +377,7 @@ return function(Aire, ctx)
             started_block = nil
         end
 
-        -- 4. RECAPS EN 1 SOLA FILA (Mensual | Anual | Todo el tiempo)
+        -- 4. RECAPS IN 1 SINGLE ROW (Monthly | Annual | All time)
         local rw = math.floor((w - 2 * card_gap) / 3)
         local rw3 = w - 2 * (rw + card_gap)
         local now_m = tonumber(os.date("%m"))
@@ -396,7 +396,7 @@ return function(Aire, ctx)
         end
         local recaps_block = buildRecapsBlock(0)
 
-        -- 2. TARJETA ÚLTIMOS 7 DÍAS: altura dinámica del gráfico; el sobrante se reparte a los Recaps
+        -- 2. LAST 7 DAYS CARD: dynamic chart height; leftover goes to Recaps
         local hpad = S(10)
         local h_inner = w - 2 * (hpad + Size.border.thin)
         local ref_secs, ref_label
@@ -407,8 +407,8 @@ return function(Aire, ctx)
             ref_secs = math.floor(st.week_total / 7)
             ref_label = T(_("avg %1"), T(_("%1/day"), fmtDuration(ref_secs)))
         end
-        -- Total y, a su lado, la referencia de la línea discontinua del gráfico (en
-        -- el gráfico tapaba las barras)
+        -- Total and, next to it, the dashed chart reference line label (on
+        -- the chart it covered the bars)
         local hero_total = TextWidget:new{ text = fmtDuration(st.week_total), face = face(true, 19), fgcolor = BLACK, padding = 0 }
         local hero_row = HorizontalGroup:new{ align = "top", hero_total }
         if ref_label then
@@ -418,7 +418,7 @@ return function(Aire, ctx)
                 forced_height = hero_total:getSize().h, forced_baseline = hero_total:getBaseline(),
             })
         end
-        -- La comparación, a la derecha del total o, si no cabe, en la fila del título
+        -- Comparison, right of total or, if it does not fit, on the title row
         local week_lbl = sectionLabel(_("LAST 7 DAYS"))
         local delta_txt = deltaText(st.week_delta_pct, "week")
         if delta_txt then
@@ -449,7 +449,7 @@ return function(Aire, ctx)
         local fits_one_page = free_for_bars >= min_bars_h
         local bars_h = fits_one_page and math.min(S(112), free_for_bars) or S(82)
         if not fits_one_page then
-            -- Horizontal: racha y últimos 7 días en la misma página, si caben
+            -- Landscape: streak and last 7 days on the same page, if they fit
             local with_bento = avail_h - S(32) - S(8) - bento_block:getSize().h - week_chrome_h
             if with_bento >= S(48) then bars_h = math.min(bars_h, with_bento) end
         end
@@ -472,7 +472,7 @@ return function(Aire, ctx)
         }
         local week_block = tappable(card(hero_body, w, { padding = hpad }), function() self:showCalendarView() end)
 
-        -- Lista ordenada de bloques
+        -- Ordered list of blocks
         local blocks = { bento_block, week_block }
         if started_block then table.insert(blocks, started_block) end
         table.insert(blocks, recaps_block)
@@ -487,7 +487,7 @@ return function(Aire, ctx)
             return package.loaded.aire_screen.root(HorizontalGroup:new{ HorizontalSpan:new{ width = side }, content }, dock)
         end
 
-        -- Respaldo para pantallas pequeñas / modo horizontal: paginación automática sin pisar el dock
+        -- Fallback for small screens / landscape: auto pagination without overlapping dock
         local pager_h = S(32)
         local page_budget = math.max(S(120), avail_h - pager_h - S(8))
         local pages = { {} }
@@ -519,7 +519,7 @@ return function(Aire, ctx)
             table.insert(content, blk)
         end
         if npages > 1 then
-            -- El paginador, siempre abajo (sobre el dock), haya lo que haya encima
+            -- Pager always at bottom (above dock), regardless of what is above
             local shown_h = 0
             for i, blk in ipairs(pages[page]) do shown_h = shown_h + (i > 1 and card_gap or 0) + blk:getSize().h end
             table.insert(content, VerticalSpan:new{ width = math.max(S(8), avail_h - pager_h - shown_h) })
@@ -551,7 +551,7 @@ return function(Aire, ctx)
         return ic
     end
 
-    -- Para los widgets de Inicio: hoy, racha, terminados del año…
+    -- For Home widgets: today, streak, finished this year…
     function Aire:getStartedBooks()
         return loadInProgressBooks(true)
     end
@@ -608,7 +608,7 @@ return function(Aire, ctx)
                 face = face(false, 14), fgcolor = GRAY_TEXT, max_width = w, padding = 0,
             })
         else
-            -- Paginación sencilla según los que quepan encima del dock
+            -- Simple pagination based on how many fit above dock
             local per_page = math.max(1, math.floor((sh - dock_area - content:getSize().h - S(36)) / S(92)))
             local pages = math.max(1, math.ceil(#list / per_page))
             local page = math.max(1, math.min(pages, self._inprog_page or 1))
@@ -621,7 +621,7 @@ return function(Aire, ctx)
                 if ok_c then table.insert(content, book_card) end
             end
             if pages > 1 then
-                -- (el paginador, siempre abajo, sobre el dock)
+                -- (pager always at bottom, above dock)
                 content:resetLayout()
                 table.insert(content, VerticalSpan:new{ width = math.max(S(4), sh - dock_area - S(32) - content:getSize().h) })
                 table.insert(content, tappable(package.loaded.aire_screen.Pager:new{ width = w, height = S(32), page = page, pages = pages }, function()

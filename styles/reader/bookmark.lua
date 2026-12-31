@@ -1,11 +1,11 @@
 --[[
     aire.koplugin/styles/reader/bookmark.lua
-    Rediseño moderno (Opción C sin píldora) de ReaderBookmark ("Marcadores y notas"):
-      - Cada marcador en tarjeta blanca redondeada (radius S(10), borde gris fino)
-        con el alto de su contenido (hasta 6 por página)
-      - Cabecera superior: TIPO · CAPÍTULO · FECHA (traducida) a la izquierda y página (sin píldora) a la derecha
-      - Cita en negrita y bloque gris interior si tiene nota personal
-      - Subtítulo con Título · Autor cuando no hay filtro activo
+    Modern redesign (Option C without pill) of ReaderBookmark ("Bookmarks and notes"):
+      - Each bookmark in a rounded white card (radius S(10), thin gray border)
+        sized to its content (up to 6 per page)
+      - Top header: TYPE · CHAPTER · DATE (translated) on the left and page (no pill) on the right
+      - Quote in bold and inner gray block if it has a personal note
+      - Subtitle with Title · Author when no filter is active
 --]]
 
 local FrameContainer = require("ui/widget/container/framecontainer")
@@ -32,7 +32,7 @@ local TYPE_LABELS = {
     bookmark = _("BOOKMARK"),
 }
 
--- "2026-11-17 18:43:00" -> fecha corta de Aire ("17 nov 2026")
+-- "2026-11-17 18:43:00" -> Aire short date ("17 Nov 2026")
 local function shortDate(dt)
     local y, m, d = dt:match("^(%d%d%d%d)-(%d%d)-(%d%d)")
     if not y then return dt:sub(1, 10) end
@@ -41,11 +41,11 @@ local function shortDate(dt)
     return ok and str or dt:sub(1, 10)
 end
 
--- Mantener pulsado: la tarjeta en negro un momento y los detalles. KOReader
--- invertía un rectángulo que ya no coincide con la tarjeta (franja negra) y no
--- hacía nada si aún no tenía su posición; en el Kindle no se abrían.
+-- Hold: card turns black briefly and shows details. KOReader
+-- inverted a rectangle that no longer matches the card (black strip) and did
+-- nothing if it had no position yet; on Kindle they did not open.
 
--- Nota personal: recuadro gris con dos líneas como mucho
+-- Personal note: gray box with at most two lines
 local function noteBox(text, inner_w)
     local L = package.loaded.aire_screen.LIST
     local note_pad = S(6)
@@ -55,9 +55,9 @@ local function noteBox(text, inner_w)
         radius = S(6), padding = note_pad, tb }
 end
 
--- Marcadores por página: 6 o, si hay notas, los que quepan contando con la
--- tarjeta más alta posible (una línea de texto y dos de nota). Con 6 fijos, las
--- tarjetas con nota pisaban la siguiente.
+-- Bookmarks per page: 6 or, if there are notes, as many as fit assuming the
+-- tallest possible card (one line of text and two of note). With a fixed 6,
+-- cards with notes overlapped the next one.
 local MAX_PER_PAGE = 6
 local function perPage(menu)
     local has_note = false
@@ -79,16 +79,16 @@ local function perPage(menu)
     return math.max(1, math.min(MAX_PER_PAGE, math.floor(menu.available_height / need)))
 end
 
--- Tarjeta con el alto de su contenido (hasta item_h): KOReader reparte el alto
--- de la página entre items_per_page y las tarjetas cortas dejaban mucho hueco.
--- El MenuItem se encoge al alto de la tarjeta (su dimen es también la zona táctil).
+-- Card sized to its content (up to item_h): KOReader splits page height
+-- across items_per_page and short cards left a lot of gap.
+-- MenuItem shrinks to card height (its dimen is also the touch zone).
 local function styleBookmarkItem(item, item_w, item_h, pad_h)
     local entry = item.entry
     if not entry or item._aire_bm_card_done then return end
     item._aire_bm_card_done = true
-    -- Tarjeta común (ui/list.lua): TIPO · CAPÍTULO · FECHA arriba con la
-    -- página a la derecha, el subrayado (normal: es un elemento final) con el
-    -- alto que quepa y, si hay nota, su recuadro gris debajo (propio de aquí)
+    -- Shared card (ui/list.lua): TYPE · CHAPTER · DATE at top with
+    -- page on the right, highlight (regular: leaf item) with whatever
+    -- height fits, and if there is a note, its gray box below (local to here)
     local Lst = package.loaded.aire_list
     local card_w, max_card_h, gap_b = Lst.geometry(item_w, item_h, pad_h)
 
@@ -100,8 +100,8 @@ local function styleBookmarkItem(item, item_w, item_h, pad_h)
         table.insert(meta_parts, shortDate(entry.datetime))
     end
     local page_str = entry.mandatory and tostring(entry.mandatory) or ""
-    -- Texto principal: el subrayado sin el icono ni la nota que KOReader le añade
-    -- (entry.text); la nota va solo en el recuadro gris
+    -- Main text: highlight without the icon or note KOReader prepends
+    -- (entry.text); note goes only in the gray box
     local main_txt = entry.text_orig
     if type(main_txt) ~= "string" or main_txt == "" then main_txt = entry.text or "" end
     local note_txt = type(entry.note) == "string" and entry.note ~= "" and entry.note or nil
@@ -139,11 +139,11 @@ safeWrap(ReaderBookmark, "onShowBookmark", function(orig_onShowBookmark, self, .
         end
 
         safeWrap(bm_menu, "updateItems", function(orig_update, self, select_number, ...)
-            -- (editar o borrar una nota con la lista abierta puede cambiarlo)
+            -- (editing or deleting a note while the list is open can change it)
             self.items_per_page = perPage(self)
             orig_update(self, select_number, ...)
             if not self.item_group then return end
-            -- Filas con el margen común (ui/list.lua)
+            -- Rows with shared margin (ui/list.lua)
             package.loaded.aire_list.eachItem(self, function(child, avail_w, ih, pad_h)
                 styleBookmarkItem(child, avail_w, ih, pad_h)
             end, S(84))
@@ -155,23 +155,23 @@ safeWrap(ReaderBookmark, "onShowBookmark", function(orig_onShowBookmark, self, .
 end, TAG)
 
 --===========================================================================
--- Detalles de un marcador (mantener pulsado en la lista, o desde el lector):
--- hoja inferior con la misma tarjeta que la lista (tipo · capítulo · fecha,
--- página, texto y nota en gris), acciones en píldoras ("Ir al marcador" en
--- negro) y los puntos de página abajo: deslizar a los lados cambia de
--- marcador. Mismas acciones y mismas actualizaciones que el TextViewer de KOReader.
+-- Bookmark details (hold in the list, or from the reader):
+-- bottom sheet with the same card as the list (type · chapter · date,
+-- page, text, and note in gray), pill actions ("Go to bookmark" in
+-- black), and page dots below: swiping sideways switches
+-- bookmark. Same actions and updates as KOReader's TextViewer.
 --===========================================================================
 local ConfirmBox = require("ui/widget/confirmbox")
 local HorizontalGroup = require("ui/widget/horizontalgroup")
 local HorizontalSpan = require("ui/widget/horizontalspan")
 
--- Pantallas comunes (ui/pages.lua, cargado una vez en main.lua)
+-- Shared screens (ui/pages.lua, loaded once in main.lua)
 local function getP() return package.loaded.aire_pages end
 
--- Hoja común (ui/sheet.lua): marco, tocar fuera / Atrás y refresco
+-- Shared sheet (ui/sheet.lua): frame, tap outside / Back, and refresh
 local DetailsSheet = package.loaded.aire_sheet.Sheet
 
--- Tipos de marcador con mayúscula en los menús y filtros ("Subrayados (4)")
+-- Bookmark types capitalized in menus and filters ("Highlights (4)")
 do
     local RB = require("apps/reader/modules/readerbookmark")
     for k, v in pairs(RB.display_type or {}) do RB.display_type[k] = package.loaded.aire_ui.capitalize(v) end
@@ -218,7 +218,7 @@ local function showDetailsSheet(bookmark, item_or_index)
 
     local in_w = package.loaded.aire_screen.sheetInnerWidth()
 
-    -- Cabecera: TIPO · capítulo · fecha y la página a la derecha
+    -- Header: TYPE · chapter · date and page on the right
     local btype = ReaderBookmark.getBookmarkType(item)
     local meta = { TYPE_LABELS[btype] or TYPE_LABELS.bookmark }
     if type(item.chapter) == "string" and item.chapter ~= "" then table.insert(meta, item.chapter) end
@@ -288,7 +288,7 @@ local function showDetailsSheet(bookmark, item_or_index)
             if bm_menu then bm_menu.close_callback() end
         end, { primary = true, disabled = bm_menu and bm_menu.select_count ~= nil }),
     })
-    -- Un solo marcador: sin puntos de página ni deslizar a los lados
+    -- Single bookmark: no page dots or horizontal swipe
     sheet = DetailsSheet:new{ close_callback = close_callback, content = content }
     UIManager:show(sheet)
     return true

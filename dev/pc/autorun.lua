@@ -1,23 +1,23 @@
 --[[
     aire.koplugin/dev/pc/autorun.lua
-    Parche de usuario de KOReader: lo copia dev/pc/run.sh en la carpeta patches/
-    de los datos del PC. Con AIRE_TESTS lanza la suite al arrancar, guarda el
-    informe en AIRE_REPORT y cierra KOReader. Nunca se usa en el Kindle.
-      AIRE_TESTS=all            todas las pruebas
-      AIRE_TESTS=kindle         las que se ofrecen en el Kindle
-      AIRE_TESTS=speed          medir la velocidad (speed.lua)
-      AIRE_TESTS=units,grid     las que contengan alguno de esos textos
-                                (con ^ delante, las que empiecen por él)
-    Con AIRE_INDEX lee portadas y datos de todos los libros y cierra; con
-    AIRE_README (la carpeta de los libros) hace las capturas del README.
+    KOReader user patch: copied by dev/pc/run.sh into the patches/ folder
+    of PC data. With AIRE_TESTS it runs the suite on startup, saves the
+    report to AIRE_REPORT, and closes KOReader. Never used on Kindle.
+      AIRE_TESTS=all            all tests
+      AIRE_TESTS=kindle         those offered on Kindle
+      AIRE_TESTS=speed          measure speed (speed.lua)
+      AIRE_TESTS=units,grid     those matching any of those strings
+                                (with leading ^, those starting with it)
+    With AIRE_INDEX it reads covers and metadata for all books and exits; with
+    AIRE_README (the books folder) it takes the README screenshots.
 --]]
 local wanted = os.getenv("AIRE_TESTS")
 local index = os.getenv("AIRE_INDEX")
 local readme = os.getenv("AIRE_README")
 if not index and not readme and (not wanted or wanted == "") then return end
 
--- Como el Kindle: sin teclado físico (KOReader pondría una letra delante de
--- cada fila de las listas y no enseñaría el teclado en pantalla)
+-- Like Kindle: no physical keyboard (KOReader would put a letter before
+-- each list row and would not show the on-screen keyboard)
 local Device = require("device")
 local function no() return false end
 Device.hasKeyboard, Device.hasDPad, Device.hasKeys = no, no, no
@@ -49,7 +49,7 @@ local function matches(id)
     return false
 end
 
--- Lo mismo que hace KOReader en segundo plano al ver una carpeta, de una vez
+-- Same as what KOReader does in the background when viewing a folder, all at once
 local function indexBooks()
     local BIM = require("bookinfomanager")
     local DocumentRegistry = require("document/documentregistry")
@@ -61,8 +61,8 @@ local function indexBooks()
         if path:find("%.sdr/") or not DocumentRegistry:hasProvider(path) then return end
         local ok, done = pcall(BIM.extractBookInfo, BIM, path, { max_cover_w = 600, max_cover_h = 900 })
         if ok and done then ok_count = ok_count + 1 else table.insert(bad, path:match("[^/]+$")) end
-        -- Sin esta versión, KOReader cree que el libro se empezó hace años y
-        -- propone actualizarlo al abrirlo
+        -- Without this version, KOReader thinks the book was started years ago and
+        -- offers to update it when opened
         if path:match("%.epub$") and DocSettings:hasSidecarFile(path) then
             local settings = DocSettings:open(path)
             settings:saveSetting("cre_dom_version", dom_version)
@@ -83,7 +83,7 @@ local function start()
         or userpatch.getUpValue(aire.init, "config")
     if not config then return finish({ "ERROR: no encuentro los ajustes de Aire" }, 2) end
 
-    -- Avisos del primer arranque de KOReader: fuera antes de empezar
+    -- KOReader first-run notices: dismiss before starting
     local notices = {}
     for _i, w in ipairs(UIManager._window_stack) do
         if w.widget ~= fm then table.insert(notices, w.widget) end
@@ -109,7 +109,7 @@ local function start()
     if #tests == 0 then return finish({ "ERROR: ninguna prueba coincide con " .. wanted }, 2) end
 
     if wanted == "kindle" then
-        -- Allí se lanzan desde la hoja, abierta con el menú de arriba
+        -- There they are launched from the sheet, opened via the top menu
         fm.menu:onShowMenu()
         local sheet = runner.showMenu(aire, config, dir, { tests = {} })
         fm.menu:onCloseFileManagerMenu()

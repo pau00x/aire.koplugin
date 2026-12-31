@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/styles/ui/pagination.lua
-    Paginación por puntos en todo KOReader (Menu, KeyValuePage, TouchMenu, calendario, vocabulario) y aviso gris en listas vacías.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    Dot pagination across KOReader (Menu, KeyValuePage, TouchMenu, calendar, vocabulary) and gray notice in empty lists.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -24,25 +24,25 @@ local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 
 -- stylua: ignore start
-local DOT_PAGINATION            = uiOpt("dots")   -- activar paginación por puntos global
-local TOUCHMENU_DOTS            = 6      -- máximo de puntos en el pie del menú desplegable
-local BAR_HEIGHT                = package.loaded.aire_screen.METRICS.DOTS_H -- alto del indicador
-local EMPTY_LIST_MESSAGE        = true   -- aviso gris centrado en listas vacías (Historial, colecciones…)
+local DOT_PAGINATION            = uiOpt("dots")   -- enable global dot pagination
+local TOUCHMENU_DOTS            = 6      -- max dots in dropdown menu footer
+local BAR_HEIGHT                = package.loaded.aire_screen.METRICS.DOTS_H -- indicator height
+local EMPTY_LIST_MESSAGE        = true   -- centered gray notice in empty lists (History, collections…)
 -- stylua: ignore end
 
 --===========================================================================
--- 2) PAGINACIÓN POR PUNTOS GLOBAL (SIN ZONAS TÁCTILES)
+-- 2) GLOBAL DOT PAGINATION (NO TOUCH ZONES)
 --===========================================================================
 if DOT_PAGINATION and not Menu._dot_pagination_patched then
     Menu._dot_pagination_patched = true
 
-    -- Puntos de página: la pieza común (ui/screen.lua), la misma que usan
-    -- la cuadrícula de la Librería y ui/pages.lua
+    -- Page dots: shared piece (ui/screen.lua), same one used by
+    -- the Library grid and ui/pages.lua
     local DotPager = package.loaded.aire_screen.Pager
     Menu._aire_dot_pager_cls = DotPager
 
-    -- Pie de los puntos (ui/screen.lua): las pantallas completas sin dock
-    -- (en el lector…) dejan debajo el mismo hueco que hay hasta el dock
+    -- Dots footer (ui/screen.lua): full-screen views without dock
+    -- (in reader…) leave the same bottom gap as up to the dock
     local AireScreen = package.loaded.aire_screen
     local function wantsBottomGap(w)
         if w._aire_has_dock or w.is_popout or w.name == "filemanager" then return false end
@@ -50,7 +50,7 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
     end
     local function dotsFooter(w)
         if not w._dot_footer then w._dot_footer = AireScreen.pagerFooter(w._dot_pager, not wantsBottomGap(w)) end
-        -- El ancho de los puntos cambia con el nº de páginas: volver a medir
+        -- Dots width changes with page count: re-measure
         if w._dot_footer ~= w._dot_pager and w._dot_footer.resetLayout then w._dot_footer:resetLayout() end
         return w._dot_footer
     end
@@ -64,7 +64,7 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
         if group.resetLayout then group:resetLayout() end
     end
 
-    -- 2.1) Menu (Explorador, Historial, Colecciones, TOC, Marcadores, Búsqueda…)
+    -- 2.1) Menu (File browser, History, Collections, TOC, Bookmarks, Search…)
     local function installMenuDots(menu)
         if not menu or not menu.page_info then return end
         if not menu._dot_pager then
@@ -85,8 +85,8 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
         end
     end
 
-    -- Con los puntos ya no se ve el "No items" de serie: en una lista vacía se
-    -- muestra un aviso gris en el centro del área de la lista.
+    -- With dots, the default "No items" is no longer shown: an empty list
+    -- shows a gray notice centered in the list area.
     local K = require("gettext")
     local EMPTY_BY_TITLE = {
         [K("Table of contents")] = _("This book has no table of contents"),
@@ -105,7 +105,7 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
             return _("This collection is empty")
         elseif menu.genItemTableFromPath then -- FileChooser
             return _("Empty folder")
-        -- Listas de KOReader, por su título: qué es lo que falta
+        -- KOReader lists, by title: what is missing
         elseif EMPTY_BY_TITLE[menu.title or ""] then
             return EMPTY_BY_TITLE[menu.title]
         end
@@ -115,11 +115,11 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
     local function showEmptyMessage(menu)
         if menu.item_table and #menu.item_table > 0 then return end
         local group = menu.item_group
-        if not group or #group > 0 then return end -- ya hay algo (o ya está el aviso)
+        if not group or #group > 0 then return end -- already has items (or notice is already shown)
         local w = (menu.item_dimen and menu.item_dimen.w) or (menu.inner_dimen and menu.inner_dimen.w)
         local h = menu.available_height
         if not h and menu.inner_dimen then
-            -- Modos de portadas (CoverBrowser) no rellenan available_height
+            -- Cover modes (CoverBrowser) do not set available_height
             h = menu.inner_dimen.h
                 - ((menu.title_bar and not menu.no_title) and menu.title_bar:getHeight() or 0)
                 - (menu.page_return_arrow and menu.page_return_arrow:getSize().h or 0)
@@ -146,8 +146,8 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
         installMenuDots(self)
     end, TAG)
 
-    -- Tanto Menu:updateItems como CoverMenu:updateItems (mosaico/lista con
-    -- portadas) llaman a updatePageInfo justo después de rellenar item_group.
+    -- Both Menu:updateItems and CoverMenu:updateItems (mosaic/list with
+    -- covers) call updatePageInfo right after populating item_group.
     safeWrap(Menu, "updatePageInfo", function(orig_Menu_updatePageInfo, self, select_number)
         orig_Menu_updatePageInfo(self, select_number)
         installMenuDots(self)
@@ -157,12 +157,12 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
         end
     end, TAG)
 
-    -- 2.2) KeyValuePage (Información del libro, Estadísticas, Estado del sistema…)
+    -- 2.2) KeyValuePage (Book information, Stats, System status…)
     local function installKeyValueDots(kvp)
         if not kvp or not kvp.page_info then return end
         if not kvp._dot_pager then
-            -- Mismo alto que en el resto (antes, el del pie de KOReader, más
-            -- alto: los puntos quedaban más arriba)
+            -- Same height as the rest (previously KOReader's taller footer:
+            -- dots sat higher up)
             kvp._dot_pager = DotPager:new{
                 height = Screen:scaleBySize(BAR_HEIGHT),
                 get_state = function()
@@ -183,7 +183,7 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
         installKeyValueDots(self)
     end, TAG)
 
-    -- 2.3) TouchMenu (menús desplegables superiores con más de 1 página)
+    -- 2.3) TouchMenu (top dropdown menus with more than 1 page)
     safeWrap(TouchMenu, "updateItems", function(orig_TouchMenu_updateItems, self, target_page, target_item_id)
         orig_TouchMenu_updateItems(self, target_page, target_item_id)
         if not self.page_info then return end
@@ -204,8 +204,8 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
         end
     end, TAG)
 
-    -- Se exporta en Menu: styles/plugins/vocabbuilder.lua lo aplica a la clase cuando la
-    -- encuentra (al cargar el plugin o, si no, al abrir el vocabulario)
+    -- Exported on Menu: styles/plugins/vocabbuilder.lua applies it to the class when
+    -- found (on plugin load or, if not, when opening vocabulary)
     local function patchVocabFooter(VocabularyBuilderWidget)
         if type(VocabularyBuilderWidget) ~= "table" or VocabularyBuilderWidget._dot_pager_patched then return end
         VocabularyBuilderWidget._dot_pager_patched = true
@@ -216,8 +216,8 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
             local center_w = 4 * (self.footer_button_width or 0) + (self.footer_center_width or 0)
             local first_item = self.page_info[1]
             local last_item = self.page_info[#self.page_info]
-            -- Mismo alto que en las demás listas; más solo si están los botones
-            -- de sincronizar o buscar (si no, en los lados hay huecos de alto 0)
+            -- Same height as other lists; taller only if sync or search
+            -- buttons are present (otherwise sides have 0-height spacers)
             local h = Screen:scaleBySize(BAR_HEIGHT)
             for _i, side in ipairs({ first_item, last_item }) do
                 local ok, sz = pcall(side.getSize, side)
@@ -236,8 +236,8 @@ if DOT_PAGINATION and not Menu._dot_pagination_patched then
             for i = #self.page_info, 1, -1 do
                 self.page_info[i] = nil
             end
-            -- Debajo, el mismo hueco hasta el borde que en las demás pantallas
-            -- sin dock (ui/screen.lua); los botones de los lados, arriba
+            -- Below, same gap to edge as other dockless screens
+            -- (ui/screen.lua); side buttons at top
             local has_dock = self._aire_has_dock
             local bottom = has_dock and 0 or Screen:scaleBySize(AireScreen.METRICS.DOTS_BOTTOM)
             self.page_info.align = "top"

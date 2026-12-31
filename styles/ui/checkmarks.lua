@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/styles/ui/checkmarks.lua
-    Casillas (CheckMark) y opciones (RadioMark) con los iconos SVG aire.checkbox.* y aire.radio.*.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    Checkboxes (CheckMark) and radio buttons (RadioMark) with SVG icons aire.checkbox.* and aire.radio.*.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
 
--- Letra de las casillas y opciones (búsqueda, ordenar, pickers…): la de las
--- filas de las hojas (ui/screen.lua, ROW_FONT). Si quien las crea pasa su
--- propia letra (p. ej. el selector de fuentes, que enseña cada una), se respeta.
+-- Font for checkboxes and radio options (search, sort, pickers…): sheet
+-- row font (ui/screen.lua, ROW_FONT). If the caller passes its
+-- own font (e.g. font picker, which previews each), respect it.
 do
     local Font_ = require("ui/font")
     local row_face = Font_:getFace("cfont", package.loaded.aire_screen.SHEET.ROW_FONT)
@@ -16,7 +16,7 @@ do
     if ok_cb and type(CheckButton_) == "table" then
         CheckButton_.face = row_face
         CheckButton_.checkmark_face = row_face
-        -- "guardar metadatos en archivo": con mayúscula, como todo lo demás
+        -- "save metadata to file": capitalized, like everything else
         package.loaded.aire_ui.safeWrap(CheckButton_, "init", function(orig, self, ...)
             if type(self.text) == "string" and not self.radio then
                 self.text = package.loaded.aire_ui.capitalize(self.text)
@@ -27,14 +27,14 @@ do
     local ok_rt, RadioButtonTable_ = pcall(require, "ui/widget/radiobuttontable")
     if ok_rt and type(RadioButtonTable_) == "table" then RadioButtonTable_.face = row_face end
 
-    -- Alto de cada casilla u opción: el de las filas de las hojas (ROW_H), para
-    -- no tocar la de al lado. Menos solo donde no cabe:
-    --   · opciones sin desplazamiento (RadioButtonWidget, Abrir con): el 60 % del
-    --     alto de la pantalla para todas
-    --   · con el teclado debajo: en horizontal o con más de dos campos, sin aire
+    -- Height of each checkbox or radio option: sheet row height (ROW_H), to
+    -- avoid touching the neighbor. Shorter only where it does not fit:
+    --   · non-scrolling options (RadioButtonWidget, Open with): 60 % of
+    --     screen height for all of them
+    --   · with keyboard below: in landscape or with more than two fields, no extra space
     local Screen_ = require("device").screen
     local safeWrap_ = package.loaded.aire_ui.safeWrap
-    local list_row_h -- mientras se crea una lista de opciones
+    local list_row_h -- while creating an option list
     local function rowHeight(btn)
         local full = Screen_:scaleBySize(package.loaded.aire_screen.SHEET.ROW_H)
         if btn.radio then return list_row_h or full end
@@ -53,7 +53,7 @@ do
             if extra <= 0 then return end
             self._frame.padding_top = math.floor(extra / 2)
             self._frame.padding_bottom = extra - self._frame.padding_top
-            self.dimen.h = self._frame:getSize().h -- (la misma tabla que usan los gestos)
+            self.dimen.h = self._frame:getSize().h -- (same table gestures use)
         end, "Aire/UI")
     end
     if ok_rt and type(RadioButtonTable_) == "table" then
@@ -62,7 +62,7 @@ do
             local rows = #(self.radio_buttons or {})
             local before = list_row_h
             list_row_h = full
-            -- (scroll = false: la ventana no se desplaza)
+            -- (scroll = false: window does not scroll)
             if self.scroll == false and rows > 0 then
                 list_row_h = math.min(full, math.floor(Screen_:getHeight() * 0.6 / rows))
             end
@@ -72,7 +72,7 @@ do
         end, "Aire/UI")
     end
 
-    -- Casillas y rayas alineadas con la caja de texto y con las opciones
+    -- Checkboxes and lines aligned with the text box and options
     local ok_id, InputDialog_ = pcall(require, "ui/widget/inputdialog")
     if ok_id and type(InputDialog_) == "table" then
         safeWrap_(InputDialog_, "getAddedWidgetAvailableWidth", function(orig, self, ...)
@@ -124,17 +124,17 @@ local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 
 -- stylua: ignore start
-local MODERN_CHECKMARKS         = uiOpt("checkmarks")   -- usar aire.checkbox.* y aire.radio.*
-local CHECKMARK_ICON_SCALE      = 0.68   -- tamaño del icono respecto al alto de línea
+local MODERN_CHECKMARKS         = uiOpt("checkmarks")   -- use aire.checkbox.* and aire.radio.*
+local CHECKMARK_ICON_SCALE      = 0.68   -- icon size relative to line height
 -- stylua: ignore end
 
 --===========================================================================
--- 4) CASILLAS Y BOTONES DE OPCIÓN MODERNOS (SVG)
+-- 4) MODERN CHECKBOXES AND RADIO BUTTONS (SVG)
 --===========================================================================
 if MODERN_CHECKMARKS and not CheckMark._modern_checkmarks then
     CheckMark._modern_checkmarks = true
 
-    -- Vienen con el plugin (icons/); también valen los de koreader/icons/ del usuario
+    -- Bundled with the plugin (icons/); user's koreader/icons/ also work
     local icons_dir = DataStorage:getDataDir() .. "/icons/"
     local function iconExists(name)
         if IconWidget._aire_icon_path then
@@ -213,9 +213,9 @@ if MODERN_CHECKMARKS and not CheckMark._modern_checkmarks then
         end
     end, TAG)
 
-    -- Botones marcados con ✓ (tanto los de checked_func como los que pegan
-    -- "  ✓" al final del texto, p. ej. Leyendo / En pausa / Terminado en
-    -- filemanagerutil.genStatusButtonsRow): sustituye el ✓ Unicode por aire.check.
+    -- Buttons checked with ✓ (both checked_func ones and those appending
+    -- "  ✓" to the text, e.g. Reading / On hold / Finished in
+    -- filemanagerutil.genStatusButtonsRow): replaces Unicode ✓ with aire.check.
     if available["aire.check"] then
         local Button = require("ui/widget/button")
         local HorizontalGroup = require("ui/widget/horizontalgroup")

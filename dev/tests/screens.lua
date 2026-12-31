@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/dev/tests/screens.lua
-    Recorrido para la revisión visual: abre las pantallas, menús y diálogos que
-    las demás suites no enseñan (también los de KOReader sin rediseñar) y hace
-    una captura de cada uno. Solo en el PC, con las bibliotecas de prueba.
+    Walkthrough for visual review: opens screens, menus, and dialogs that
+    other suites do not show (including unstyled KOReader ones) and takes
+    a screenshot of each. PC only, with test libraries.
 --]]
 
 local Event = require("ui/event")
@@ -11,7 +11,7 @@ local UIManager = require("ui/uimanager")
 local function fm() return require("apps/filemanager/filemanager").instance end
 local function noop() end
 
--- Cierra lo que haya quedado por encima de "keep" (nº de ventanas)
+-- Closes anything left above "keep" (number of windows)
 local function closeExtra(keep)
     for _i = 1, 12 do
         local st = UIManager._window_stack
@@ -20,8 +20,8 @@ local function closeExtra(keep)
     end
 end
 
--- Un paso por pantalla. Si una falla se anota y se sigue con las demás; al
--- final, la prueba falla con la lista completa.
+-- One step per screen. If one fails, log it and continue with the rest; at
+-- the end, the test fails with the full list.
 local function tour(T, list)
     local steps, errors, base = {}, {}, nil
     for _i, s in ipairs(list) do
@@ -52,8 +52,8 @@ local function onlyPC(T)
     T.config.demo, T.config.demo_stats, T.config.demo_widgets = false, false, false
 end
 
--- Lo que hay en la cuadrícula abierta (elementos, filtros y órdenes), tomado
--- al montarla
+-- What is in the open grid (items, filters, and sort orders), captured
+-- when building it
 local function watchGrid(T)
     local aire = T.aire
     local seen = {}
@@ -69,7 +69,7 @@ local function watchGrid(T)
     return seen
 end
 
--- Página de un día: se abre tocando una casilla de la vista Libros
+-- Day page: opened by tapping a cell in the Books view
 local function openDay()
     local cv = UIManager._window_stack[#UIManager._window_stack].widget
     local best
@@ -81,7 +81,7 @@ local function openDay()
     best.callback()
 end
 
--- Toca el botón de la derecha de la cabecera (texto con flecha)
+-- Taps the right header button (text with arrow)
 local function tapHeaderButton(root)
     local seen, button = {}, nil
     local function find(w, depth)
@@ -96,7 +96,7 @@ end
 
 local function win(name, fn, wait) return { name, fn, window = true, wait = wait } end
 
--- Teclado abierto sobre una ventana para escribir
+-- Keyboard open over an input window
 local function openKeyboard()
     local d = require("ui/widget/inputdialog"):new{ title = "Nueva colección", input = "", buttons = { { { text = "Cancelar", id = "close" }, { text = "Crear", is_enter_default = true } } } }
     UIManager:show(d)
@@ -104,7 +104,7 @@ local function openKeyboard()
     return d._input_widget.keyboard
 end
 
--- Ajustes del teclado durante la prueba; al acabar, los de antes
+-- Keyboard settings during the test; restored at the end
 local function keyboardSettings(T, values)
     for k, v in pairs(values) do
         local old = G_reader_settings:readSetting(k)
@@ -115,7 +115,7 @@ local function keyboardSettings(T, values)
     end
 end
 
--- Menú superior: una captura por pestaña y, de la de Aire, una por submenú
+-- Top menu: one screenshot per tab and, in Aire's tab, one per submenu
 local function menuShots(T, get_menu, prefix, close)
     local function touch()
         local m = get_menu()
@@ -127,7 +127,7 @@ local function menuShots(T, get_menu, prefix, close)
             local tm = touch()
             T.ok(tm and #tm.tab_item_table > 0, "Menú superior con pestañas")
             for i, tab in ipairs(tm.tab_item_table) do
-                -- (la pestaña que vuelve al explorador cierra el libro)
+                -- (the tab that returns to the file browser closes the book)
                 if tab.callback then goto continue end
                 tm:switchMenuTab(i)
                 if tm.bar and tm.bar.switchToTab then pcall(tm.bar.switchToTab, tm.bar, i) end
@@ -145,7 +145,7 @@ local function menuShots(T, get_menu, prefix, close)
                         if tm.bar and tm.bar.switchToTab then pcall(tm.bar.switchToTab, tm.bar, i) end
                         tm:onMenuSelect(item)
                         local shot = string.format("%s_tab%d_%02d", prefix, i, k)
-                        -- (el nombre, para rotular las capturas)
+                        -- (the name, to label screenshots)
                         require("logger").info("Aire/Test: submenú", shot, "=", item.text or item.text_func and item.text_func())
                         T.shot(shot)
                     end
@@ -230,7 +230,7 @@ return {
                     for _i, e in ipairs(seen.entries or {}) do
                         if e.title == "Para el verano" then return aire:showCollectionOptions(e) end
                     end
-                    aire:showCollectionOptions(seen.entries[#seen.entries]) -- (biblioteca vacía: Favoritos)
+                    aire:showCollectionOptions(seen.entries[#seen.entries]) -- (empty library: Favorites)
                 end),
                 { "home_card_white", function() T.config.card_white = true; aire:showHome(); aire:apply(); UIManager:setDirty("all", "full") end },
                 { "home_no_synopsis", function() T.config.card_white = false; T.config.card_synopsis = false; aire:apply(); UIManager:setDirty("all", "full") end },
@@ -253,7 +253,7 @@ return {
             onlyPC(T)
             local aire = T.aire
             local Screen = require("device").screen
-            -- (en la biblioteca vacía no hay libro: vale cualquier archivo que exista)
+            -- (in the empty library there is no book: any existing file works)
             local openable = G_reader_settings:readSetting("lastfile")
                 or require("datastorage"):getDataDir() .. "/settings.reader.lua"
             local steps = tour(T, {
@@ -268,7 +268,7 @@ return {
                 { "landscape_habits", function() T.config.grid_cols = 4; aire:showHabitsView() end, wait = 0.12 },
                 { "landscape_in_progress", function() aire:showInProgressView() end, wait = 0.12 },
                 { "landscape_explorer", function()
-                    -- Mosaico con 4 columnas elegidas: 6 en horizontal, como la Librería
+                    -- Mosaic with 4 chosen columns: 6 in landscape, like Library
                     local BIM = require("bookinfomanager")
                     local get, mode = BIM.getSetting, BIM:getSetting("filemanager_display_mode")
                     T.patch(BIM, "saveSetting", function() end)
@@ -288,7 +288,7 @@ return {
                 { "landscape_recap_2", function() aire._recap.page = 2; aire:apply(); UIManager:setDirty("all", "ui") end, wait = 0.12 },
                 { "landscape_recap_4", function() aire._recap.page = 4; aire:apply(); UIManager:setDirty("all", "ui") end, wait = 0.12 },
                 win("landscape_menu", function() fm().menu:onShowMenu() end),
-                -- El menú dice las columnas que se ven en horizontal (6), no las de vertical (4)
+                -- The menu shows the columns visible in landscape (6), not portrait (4)
                 win("landscape_grid_columns", function()
                     fm().menu:onShowMenu()
                     local tm = fm().menu.menu_container[1]
@@ -307,7 +307,7 @@ return {
                     end
                     T.ok(false, "«" .. title .. "» en el menú")
                 end),
-                -- Listas y casillas con su alto: que quepan en horizontal
+                -- Lists and cells with their height: must fit in landscape
                 win("landscape_open_with", function() fm():showOpenWithDialog(openable) end),
                 win("landscape_fonts", function()
                     UIManager:show(require("ui/widget/fontchooser"):new{ title = "Letra", callback = function() end })
@@ -424,7 +424,7 @@ return {
                 end, 0.3),
                 win("battery", function() fm().batterystat:onShowBatteryStatistics() end),
                 win("battery_data", function()
-                    -- Con datos: 5 h despierto, 30 h en suspensión, carga de 2 h
+                    -- With data: 5 h awake, 30 h suspended, 2 h charging
                     local stat = fm().batterystat:stat()
                     local time = require("ui/time")
                     local function set(name, h, pct)
@@ -452,7 +452,7 @@ return {
                 win("stats_calendar", function()
                     fm().statistics:onShowCalendarView()
                 end),
-                -- Desde el menú: Libros y sin dock
+                -- From the menu: Books and no dock
                 win("menu_calendar", function() fm().menu:onShowMenu(); fm().statistics:onShowCalendarView() end),
                 win("menu_battery", function() fm().menu:onShowMenu(); fm().batterystat:onShowBatteryStatistics() end),
                 win("calendar_views_sheet", function()
@@ -460,7 +460,7 @@ return {
                     tapHeaderButton(T.aire.ui[1])
                 end),
                 win("stats_calendar_day", function() T.aire:showBooksCalendar(); openDay() end),
-                -- Mes de 6 semanas (agosto de 2026)
+                -- 6-week month (August 2026)
                 win("stats_calendar_6_weeks", function() T.aire:showBooksCalendar("2026-08") end),
                 win("stats_day", function() fm().statistics:onShowCalendarDayView() end),
                 win("stats_progress", function() fm().statistics:onShowReaderProgress() end),
@@ -514,7 +514,7 @@ return {
                     key.hold_callback()
                 end),
                 win("keyboard_plain", function()
-                    -- Ajustes de KOReader: sin bordes, compacto, negrita, letra pequeña
+                    -- KOReader settings: borderless, compact, bold, small font
                     keyboardSettings(T, { keyboard_key_border = false, keyboard_key_compact = true, keyboard_key_bold = true, keyboard_key_font_size = 16 })
                     openKeyboard()
                 end),
@@ -523,14 +523,14 @@ return {
                     openKeyboard()
                 end),
                 win("keyboard_all_layouts", function()
-                    -- Todas las distribuciones, en todas sus capas
+                    -- All layouts, across all their layers
                     local kb = openKeyboard()
                     for lang in pairs(kb.lang_to_keyboard_layout) do
                         kb:setKeyboardLayout(lang)
                         for layer = kb.min_layer, kb.max_layer do kb:initLayer(layer) end
                         T.ok(#kb.layout > 0, "Teclado " .. lang)
                     end
-                    -- (al cambiar de alto, la ventana monta otro teclado: abrir uno nuevo)
+                    -- (when height changes, the window builds another keyboard: open a new one)
                     closeExtra(#UIManager._window_stack - 2)
                     G_reader_settings:saveSetting("keyboard_layout", "ja")
                     openKeyboard()
@@ -593,7 +593,7 @@ return {
                     r().statistics:onShowBookStats()
                 end),
                 win("calendar", function()
-                    -- En el lector, siempre Libros
+                    -- In the reader, always Books
                     r().statistics:onShowCalendarView()
                 end),
                 win("calendar_day", function() r().statistics:onShowCalendarView(); openDay() end),
@@ -621,12 +621,12 @@ return {
             local steps = menuShots(T, function() return ReaderUI.instance.menu end, "ReaderMenu",
                 function(menu) menu:onCloseReaderMenu() end)
             table.insert(steps, 1, { wait = 1, no_shot = true, fn = noop })
-            -- Con el solapamiento activado, su valor sí se ve en la pestaña Documento
+            -- With overlap enabled, its value is shown in the Document tab
             table.insert(steps, { name = "solapamiento", wait = 0.1, no_shot = true, fn = function()
                 local ui = ReaderUI.instance
                 local before = ui.view.page_overlap_enable
                 ui.view.page_overlap_enable = true
-                -- (KOReader solo lo permite en modo desplazamiento)
+                -- (KOReader only allows it in scroll mode)
                 ui.view.isOverlapAllowed = function() return true end
                 ui.menu:onShowMenu(2)
                 T.shot("ReaderMenu_overlap_on")

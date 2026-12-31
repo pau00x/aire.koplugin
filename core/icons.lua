@@ -170,7 +170,7 @@ function M.register(plugin_dir)
         return
     end
     IconWidget._aire_icons_hooked = true
-    -- Para otros módulos (p. ej. las casillas de styles/ui/checkmarks.lua)
+    -- For other modules (e.g. checkboxes in styles/ui/checkmarks.lua)
     IconWidget._aire_icons_dir = plugin_dir .. "/icons"
     IconWidget._aire_icon_path = M.path
     IconWidget._aire_icon_overrides = M.OVERRIDES

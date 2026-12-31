@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/styles/ui/dialogs.lua
-    Diálogos y avisos: esquinas redondeadas, botones y títulos limpios, InfoMessage/ConfirmBox centrados, 'Abriendo «Título»…' y avisos rápidos.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    Dialogs and notices: rounded corners, clean buttons and titles, centered InfoMessage/ConfirmBox, 'Opening "Title"…', and toasts.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -35,32 +35,32 @@ local T = require("ffi/util").template
 local Screen = Device.screen
 
 -- stylua: ignore start
-local WINDOW_RADIUS             = 12     -- radio de las esquinas de los diálogos
-local NO_BOLD_IN_BUTTONS        = true   -- botones en texto normal (no negrita)
-local BOLD_TITLE                = true   -- título en negrita en ButtonDialog
-local SINGLE_GROUP_SEPARATOR    = true   -- una sola línea entre grupos de botones
-local GROUP_SEPARATOR_BLACK     = true   -- false: línea gris como las demás
-local CLEAN_INFO_MESSAGE        = true   -- quitar icono gigante en InfoMessage y centrar
-local CLEAN_CONFIRM_BOX         = true   -- quitar icono "?" en ConfirmBox y centrar
+local WINDOW_RADIUS             = 12     -- dialog corner radius
+local NO_BOLD_IN_BUTTONS        = true   -- buttons in regular text (not bold)
+local BOLD_TITLE                = true   -- bold title in ButtonDialog
+local SINGLE_GROUP_SEPARATOR    = true   -- single line between button groups
+local GROUP_SEPARATOR_BLACK     = true   -- false: gray line like the rest
+local CLEAN_INFO_MESSAGE        = true   -- remove giant icon in InfoMessage and center
+local CLEAN_CONFIRM_BOX         = true   -- remove "?" icon in ConfirmBox and center
 local CONFIRM_BOX_AS_SHEET = B.CONFIRM_BOX_AS_SHEET
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
-local OPENING_BOOK_TITLE        = uiOpt("opening_title")   -- mostrar "Abriendo «Título»…"
-local PILL_NOTIFICATIONS        = true   -- esquinas redondeadas como los diálogos
+local OPENING_BOOK_TITLE        = uiOpt("opening_title")   -- show "Opening «Title»…"
+local PILL_NOTIFICATIONS        = true   -- rounded corners like dialogs
 -- stylua: ignore end
 
 --===========================================================================
--- 1) DIÁLOGOS Y VENTANAS EMERGENTES
+-- 1) DIALOGS AND POPUPS
 --===========================================================================
 if WINDOW_RADIUS and WINDOW_RADIUS > 0 then
     Size.radius.window = Screen:scaleBySize(WINDOW_RADIUS)
 
-    -- Repintar el borde redondeado después de los hijos y mantener redondeado el
-    -- fondo blanco de los botones sin borde para no comer 1 píxel en las esquinas
-    -- inferiores de los diálogos.
+    -- Repaint the rounded border after children and keep borderless
+    -- buttons' white background rounded so they do not eat 1 pixel at the
+    -- bottom corners of dialogs.
     if not FrameContainer._rounded_border_after_patched then
         FrameContainer._rounded_border_after_patched = true
-        -- Dobladillo en la esquina superior derecha (lector y miniaturas de explorador de páginas)
+        -- Dog-ear in top-right corner (reader and page browser thumbnails)
         function FrameContainer._aire_draw_top_right_fold(bb, X, Y, sz, t, r)
             local WHITE = Blitbuffer.COLOR_WHITE
             local BLACK = Blitbuffer.COLOR_BLACK
@@ -68,7 +68,7 @@ if WINDOW_RADIUS and WINDOW_RADIUS > 0 then
                 local rf = math.min(r, math.floor(sz * 0.35))
                 bb:paintRoundedRect(X, Y, sz, sz, WHITE, rf)
                 bb:paintBorder(X, Y, sz, sz, t, BLACK, rf, true)
-                -- Conservar solo la esquina inferior izquierda (X, Y + sz) redondeada
+                -- Keep only the bottom-left corner (X, Y + sz) rounded
                 bb:paintRect(X, Y, rf, rf, WHITE)
                 bb:paintRect(X + sz - rf, Y + sz - rf, rf, rf, WHITE)
                 bb:paintRect(X, Y, t, sz - rf, BLACK)
@@ -88,9 +88,9 @@ if WINDOW_RADIUS and WINDOW_RADIUS > 0 then
             end
         end
         local orig_FrameContainer_paintTo = FrameContainer.paintTo
-        -- "Suavizado de la interfaz": se lee una vez y se actualiza solo cuando
-        -- cambia (el menú de KOReader lo cambia con flipNilOrTrue/saveSetting),
-        -- en vez de consultar los ajustes en cada marco pintado
+        -- "UI anti-aliasing": read once and updated only when it
+        -- changes (KOReader's menu toggles it via flipNilOrTrue/saveSetting),
+        -- instead of querying settings on every painted frame
         local anti_alias = G_reader_settings:nilOrTrue("anti_alias_ui")
         for _i, m in ipairs({ "flipNilOrTrue", "saveSetting", "delSetting", "makeTrue", "makeFalse", "toggle" }) do
             local orig_m = G_reader_settings[m]
@@ -103,9 +103,9 @@ if WINDOW_RADIUS and WINDOW_RADIUS > 0 then
             end
         end
 
-        -- Lo que Aire pinta encima del marco (esquinas, borde, cinta, etiqueta).
-        -- Va aparte y protegido: este paintTo es el de TODOS los marcos de
-        -- KOReader y un fallo aquí lo cerraría entero.
+        -- What Aire paints over the frame (corners, border, ribbon, badge).
+        -- Separate and protected: this paintTo is for ALL KOReader frames
+        -- and an error here would crash the whole app.
         local function paintAireExtras(self, bb, x, y)
             if self.bordersize and self.bordersize > 0 and self.radius and self.radius > 0 and self[1] then
                 local my_size = self:getSize()
@@ -132,8 +132,8 @@ if WINDOW_RADIUS and WINDOW_RADIUS > 0 then
                 local my_size = self:getSize()
                 local cw = (self.width or my_size.w) - self.margin * 2
                 local cx, cy = x + self.margin, y + self.margin
-                -- Miniatura con marcador: cinta negra colgando del borde de
-                -- arriba (antes, un dobladillo como el del lector)
+                -- Bookmarked thumbnail: black ribbon hanging from the top
+                -- edge (previously a dog-ear like the reader)
                 local rw = math.max(Screen:scaleBySize(10), math.floor(cw * 0.09))
                 local rh = math.floor(rw * 1.7)
                 local rx = cx + cw - rw - math.max(Screen:scaleBySize(6), (self.radius or 0))
@@ -170,7 +170,7 @@ if WINDOW_RADIUS and WINDOW_RADIUS > 0 then
         end
         function FrameContainer:paintTo(bb, x, y)
             orig_FrameContainer_paintTo(self, bb, x, y)
-            -- (la mayoría de marcos no tiene nada de esto: salir sin más)
+            -- (most frames have none of this: exit immediately)
             if not ((self.radius and self.radius > 0 and self.bordersize and self.bordersize > 0)
                     or self._aire_bookmark_fold or self._aire_page_label) then
                 return
@@ -233,7 +233,7 @@ local function collapseEmptyRows(bt)
     while i <= #c do
         local w = c[i]
         if isA(w, HorizontalGroup) and #w == 0 then
-            -- Esperado: [Línea] [Hueco] [fila vacía] [Hueco] [Línea]
+            -- Expected: [Line] [Gap] [empty row] [Gap] [Line]
             local before_line = c[i - 2]
             local first = (isA(c[i - 1], VerticalSpan)) and i - 1 or i
             local last = (isA(c[i + 1], VerticalSpan)) and i + 1 or i
@@ -243,7 +243,7 @@ local function collapseEmptyRows(bt)
             end
             for _ = first, last do table.remove(c, first) end
             local keep = isA(before_line, LineWidget) and before_line or nil
-            if keep then keep._aire_group_sep = true end -- hojas: separador de grupo
+            if keep then keep._aire_group_sep = true end -- sheets: group separator
             if keep and GROUP_SEPARATOR_BLACK then
                 keep.background = Blitbuffer.COLOR_BLACK
             end
@@ -342,7 +342,7 @@ if CLEAN_CONFIRM_BOX and not ConfirmBox._modern_style_patched then
 end
 
 --===========================================================================
--- 5) MENSAJE "ABRIENDO «TÍTULO»…" AL ABRIR UN LIBRO
+-- 5) "OPENING «TITLE»…" MESSAGE WHEN OPENING A BOOK
 --===========================================================================
 if OPENING_BOOK_TITLE and not ReaderUI._opening_book_title then
     ReaderUI._opening_book_title = true
@@ -397,7 +397,7 @@ if OPENING_BOOK_TITLE and not ReaderUI._opening_book_title then
 end
 
 --===========================================================================
--- 6) AVISOS RÁPIDOS (NOTIFICATION / TOASTS) ARRIBA CON ESTILO DE HOJA
+-- 6) TOASTS (NOTIFICATION) AT TOP WITH SHEET STYLE
 --===========================================================================
 if PILL_NOTIFICATIONS and not Notification._pill_patched then
     Notification._pill_patched = true

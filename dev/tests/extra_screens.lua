@@ -1,6 +1,6 @@
 --[[
     aire.koplugin/dev/tests/extra_screens.lua
-    Tests de variantes de configuración de Inicio y pantallas adicionales de styles/.
+    Tests for Home config variants and additional screens in styles/.
 --]]
 
 local UIManager = require("ui/uimanager")
@@ -159,7 +159,7 @@ return {
             local coll = fm and fm.collections
             if not (coll and coll.onShowCollList) then T.skip("FileManagerCollection no disponible") end
             local base = T.windowCount()
-            -- Un archivo que no está en ninguna colección: no se guarda nada (no se confirma)
+            -- A file not in any collection: nothing is saved (not confirmed)
             coll:onShowCollList("/tmp/aire_test_books/no_existe.epub", function() end)
             checkModal(T, "Collections_select", base)
             coll.selected_collections = nil

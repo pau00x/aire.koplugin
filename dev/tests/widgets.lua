@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/dev/tests/widgets.lua
-    Tests de widgets de Inicio: tandas demo en Inicio (todos los widgets con
-    datos), presets, modo edición, picker y opciones.
+    Home widget tests: demo batches on Home (all widgets with
+    data), presets, edit mode, picker, and options.
 --]]
 
 
@@ -62,7 +62,7 @@ return {
                 opts = opts or {}
                 T.ok(not w.cond or w.cond(fake), id)
                 local d = w.data(fake, opts)
-                -- (sin las marcas de dirección de los tiempos en árabe, hebreo y persa)
+                -- (without the direction marks of times in Arabic, Hebrew, and Persian)
                 if value then T.eq((d.value:gsub("\226\129[\166-\169]", "")), value, id) end
                 action = nil
                 w.tap(fake, d, opts)
@@ -123,7 +123,7 @@ return {
                 T.ok(not W[id].cond(fake), id)
             end
 
-            -- Comparar los dos tamaños con los mismos datos, sin abrir libros.
+            -- Compare both sizes with the same data, without opening books.
             local manager = require("ui/uimanager")
             local screen = Device.screen
             local width, height = math.floor(screen:getWidth() * 0.23), math.floor(screen:getHeight() / 6)
@@ -197,7 +197,7 @@ return {
                     no_shot = true,
                     wait = 0.08,
                     fn = function()
-                        T.config.home_widgets = nil -- como una instalación nueva
+                        T.config.home_widgets = nil -- like a fresh install
                         aire.view = "home"
                         aire:apply()
                         require("ui/uimanager"):setDirty("all", "ui")
@@ -238,7 +238,7 @@ return {
             local first_key = nil
             for k, v in pairs(T.config.home_widgets) do
                 if type(k) == "string" and k:match("^%d+:%d+$") and type(v) == "table" and v.id
-                        and (not first_key or k < first_key) then -- (siempre la misma celda)
+                        and (not first_key or k < first_key) then -- (always the same cell)
                     first_key = k
                 end
             end

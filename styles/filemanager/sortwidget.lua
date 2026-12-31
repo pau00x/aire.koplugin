@@ -1,15 +1,15 @@
 --[[
     aire.koplugin/styles/filemanager/sortwidget.lua
-    Pantalla de ordenar de KOReader (SortWidget): "Ordenar colecciones" y
-    otras listas que se ordenan a mano. Se carga una vez desde main.lua,
-    después de styles/ui/init.lua (que ya le pone la barra de título de Aire).
+    KOReader sort screen (SortWidget): "Sort collections" and
+    other manually sorted lists. Loaded once from main.lua,
+    after styles/ui/init.lua (which already gives it Aire's title bar).
 
-      - Cada fila en una tarjeta redondeada; la elegida para mover, en negro
-        (KOReader invertía el rectángulo entero, con esquinas cuadradas).
-      - Abajo: puntos de página (como el resto de listas de Aire; deslizar
-        cambia de página, igual que antes) y cuatro botones: Cerrar / Cancelar,
-        primera página o subir al principio, última página o bajar al final,
-        y Aplicar. Hacen lo mismo que los de KOReader, que siguen ahí sin verse.
+      - Each row in a rounded card; the one selected to move, in black
+        (KOReader inverted the whole rectangle, with square corners).
+      - Bottom: page dots (like other Aire lists; swiping
+        turns pages, as before) and four buttons: Close / Cancel,
+        first page or move to top, last page or move to bottom,
+        and Apply. They do the same as KOReader's, which stay hidden.
 --]]
 
 local BottomContainer = require("ui/widget/container/bottomcontainer")
@@ -29,7 +29,7 @@ local logger = require("logger")
 local _ = require("gettext")
 local AireUI = package.loaded.aire_ui
 local S, face, BLACK, WHITE, GRAY_DARK, GRAY_LINE = AireUI.S, AireUI.face, AireUI.BLACK, AireUI.WHITE, AireUI.GRAY_DARK, AireUI.GRAY_LINE
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local safeWrap = AireUI.safeWrap
 local TAG = "Aire/SortWidget"
 
@@ -39,7 +39,7 @@ SortWidget._aire_styled = true
 local BTN_H = 44
 local GAP = 8
 
--- Filas: tarjeta redondeada (la marcada para mover, en negro)
+-- Rows: rounded card (the one marked to move, in black)
 local SortItemWidget = AireUI.getUpValue(SortWidget._populateItems, "SortItemWidget")
 if SortItemWidget and not SortItemWidget._aire_card then
     SortItemWidget._aire_card = true
@@ -54,7 +54,7 @@ if SortItemWidget and not SortItemWidget._aire_card then
             check_w = self.checkmark_widget:getSize().w
             table.insert(row, CenterContainer:new{ dimen = Geom:new{ w = check_w + S(8), h = inner_h }, self.checkmark_widget })
         else
-            -- (relleno de las tarjetas de lista: ui/screen.lua)
+            -- (list card padding: ui/screen.lua)
             table.insert(row, HorizontalSpan:new{ width = S(package.loaded.aire_screen.LIST.CARD_PAD) })
             check_w = S(package.loaded.aire_screen.LIST.CARD_PAD) - S(8)
         end
@@ -71,7 +71,7 @@ if SortItemWidget and not SortItemWidget._aire_card then
             bordersize = Size.border.thin,
             color = inv and BLACK or GRAY_LINE,
             background = inv and BLACK or WHITE,
-            radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (tarjeta de lista: ui/screen.lua)
+            radius = S(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (list card: ui/screen.lua)
             padding = 0,
             focusable = true,
             focus_border_size = Size.border.thin,
@@ -80,7 +80,7 @@ if SortItemWidget and not SortItemWidget._aire_card then
     end, TAG)
 end
 
--- Botón redondeado con texto o icono; apagado si no se puede usar
+-- Rounded button with text or icon; dimmed when unusable
 local function pill(sw, w, label, icon, primary, enabled, cb)
     local inner
     if icon then
@@ -112,11 +112,11 @@ local function buildFooter(sw)
     local function tapBtn(btn) return function() if btn and btn.callback then btn.callback() end end end
     local row
     if #sw.item_table == 0 then
-        -- Lista vacía: nada que mover ni que aplicar
+        -- Empty list: nothing to move or apply
         row = pill(sw, w - 2 * side, _("Close"), nil, false, true, tapBtn(sw.footer_cancel))
     elseif sw.sort_disabled then
-        -- Lista solo para elegir ("Mover a libro"…): nada que subir o bajar, y
-        -- de página se cambia con los puntos o deslizando. Solo Cerrar y Aplicar.
+        -- Selection-only list ("Move to book"…): nothing to move up or down, and
+        -- pages change with dots or swiping. Only Close and Apply.
         local hw = math.floor((w - 2 * side - gap) / 2)
         row = HorizontalGroup:new{
             align = "center",
@@ -138,8 +138,8 @@ local function buildFooter(sw)
             pill(sw, bw, _("Apply"), nil, true, true, tapBtn(sw.footer_ok)),
         }
     end
-    -- Como los puntos sobre el dock (ui/screen.lua): puntos, el mismo
-    -- hueco, los botones y el margen inferior del dock
+    -- Like dots above the dock (ui/screen.lua): dots, same
+    -- gap, buttons, and dock bottom margin
     local MT = package.loaded.aire_screen.METRICS
     local vg = VerticalGroup:new{ align = "center" }
     if DotPager then
@@ -151,8 +151,8 @@ local function buildFooter(sw)
     return BottomContainer:new{ dimen = sw.dimen:copy(), vg }
 end
 
--- Pie de página: el de Aire en lugar del de KOReader (se rehace en cada
--- página, porque los botones cambian al elegir una fila)
+-- Footer: Aire's instead of KOReader's (rebuilt on each
+-- page, because buttons change when selecting a row)
 local function placeFooter(sw)
     local content = sw[1] and sw[1][1]
     if type(content) ~= "table" or not content[2] then return end
@@ -162,23 +162,23 @@ end
 safeWrap(SortWidget, "init", function(orig, self, ...)
     local res = { orig(self, ...) }
     local MT = package.loaded.aire_screen.METRICS
-    -- Márgenes de Aire (ui/screen.lua): tarjetas a SIDE de los lados (KOReader
-    -- dejaba su padding.large) y separadas como las demás listas (GAP)
+    -- Aire margins (ui/screen.lua): cards at SIDE from edges (KOReader
+    -- used its padding.large) and spaced like other lists (GAP)
     self.item_width = self.dimen.w - 2 * S(SIDE)
     self.item_margin = S(GAP)
-    -- Hueco bajo la barra de título: el común, contando el margen que KOReader
-    -- pone encima de cada tarjeta. Con varias páginas KOReader centraba la lista
-    -- con un hueco calculado para su pie (no el de Aire): la lista y los puntos
-    -- quedaban descolocados (p. ej. "Mover a libro" del vocabulario)
-    local top_gap = -self.item_margin -- (la cabecera ya deja CONTENT_GAP)
+    -- Gap under title bar: shared one, accounting for the margin KOReader
+    -- puts above each card. With multiple pages KOReader centered the list
+    -- using a gap sized for its footer (not Aire's): list and dots
+    -- ended up misaligned (e.g. vocab "Move to book")
+    local top_gap = -self.item_margin -- (header already leaves CONTENT_GAP)
     local frame_content = self[1] and self[1][1] and self[1][1][1]
     local vg = frame_content and frame_content[1]
     if type(vg) == "table" and vg[2] and vg[2].width ~= nil and vg.resetLayout then
         vg[2].width = top_gap
         vg:resetLayout()
     end
-    -- Filas por página con este pie (KOReader las calculó con el suyo) y el
-    -- hueco común entre la última tarjeta y los puntos
+    -- Rows per page with this footer (KOReader computed them with its own) and
+    -- shared gap between last card and dots
     local footer_h = buildFooter(self)[1]:getSize().h
     local th = self.title_bar and self.title_bar:getHeight() or 0
     local line_h = (self.item_height or S(48)) + self.item_margin
@@ -194,7 +194,7 @@ end, TAG)
 safeWrap(SortWidget, "_populateItems", function(orig, self, ...)
     local res = { orig(self, ...) }
     placeFooter(self)
-    -- Lista vacía (p. ej. sin diccionarios): el mismo aviso que en las demás
+    -- Empty list (e.g. no dictionaries): same notice as in others
     if #self.item_table == 0 and self.main_content then
         self.main_content:clear()
         local top = self.title_bar and self.title_bar:getHeight() or 0
@@ -207,8 +207,8 @@ safeWrap(SortWidget, "_populateItems", function(orig, self, ...)
     return unpack(res)
 end, TAG)
 
--- Menú ≡ de SortWidget ("Ordenar de la A a la Z"…): como hoja inferior de
--- Aire en lugar de popup flotante anclado al icono.
+-- SortWidget ≡ menu ("Sort A to Z"…): as an Aire bottom sheet
+-- instead of a floating popup anchored to the icon.
 if type(SortWidget.onShowWidgetMenu) == "function" then
     local ButtonDialog = require("ui/widget/buttondialog")
     safeWrap(SortWidget, "onShowWidgetMenu", function(orig, self, ...)

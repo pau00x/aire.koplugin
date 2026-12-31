@@ -1,20 +1,20 @@
 --[[
     aire.koplugin/ui/screen.lua
-    Estructura común de las pantallas completas de Aire (vistas propias,
-    ui/pages.lua y pantallas de KOReader restiladas):
+    Shared layout of Aire full-screen views (plugin views,
+    ui/pages.lua, and restyled KOReader screens):
 
-      METRICS    márgenes y espacios base (en píxeles sin escalar; S() al usarlos)
-      SHEET      medidas de las hojas inferiores y submenús (sheetWidth, sheetInnerWidth)
-      LIST       medidas de las listas de contenido en tarjetas (ui/list.lua)
-      Pager      paginación por puntos (● activo alargado), por grupos si hay muchas
-      statusBar  barra de estado (hora, indicadores, energía); los datos los
-                 da views/topbar.lua con setStatusSource
-      header     fila del título: "‹ Título" (subpágina) o "Título" (sección),
-                 con icono de menú opcional a la derecha
-      subtitle   fila del subtítulo (texto gris, alto mínimo común)
+      METRICS    base margins and spacing (unscaled pixels; call S() when used)
+      SHEET      bottom sheet and submenu metrics (sheetWidth, sheetInnerWidth)
+      LIST       card content list metrics (ui/list.lua)
+      Pager      dot pagination (elongated active ●), grouped if many pages
+      statusBar  status bar (time, indicators, power); data provided
+                 by views/topbar.lua via setStatusSource
+      header     title row: "‹ Title" (subpage) or "Title" (section),
+                 with optional menu icon on the right
+      subtitle   subtitle row (gray text, shared min height)
 
-    Se carga una vez desde main.lua en package.loaded.aire_screen, antes de
-    ui/pages.lua y de styles/.
+    Loaded once from main.lua into package.loaded.aire_screen, before
+    ui/pages.lua and styles/.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -42,82 +42,82 @@ local M = {}
 
 -- stylua: ignore start
 M.METRICS = {
-    SIDE               = 16, -- margen lateral de todo el contenido
-    TOP_PAD            = 10, -- encima de la barra de estado
-    TOP_GAP_BELOW      = 12, -- debajo de la cabecera (modo Explorador)
-    HEADER_GAP         = 12, -- entre la barra de estado y el título
-    DOCK_GAP_ABOVE     = 6,  -- entre el contenido (o los puntos) y el dock
-    DOCK_MARGIN_BOTTOM = 12, -- debajo del dock
-    DOTS_H             = 26, -- alto de la fila de puntos de página
-    DOTS_GAP           = 6,  -- entre el contenido y los puntos de página
-    DOTS_BOTTOM        = 6,  -- debajo de los puntos: hasta el dock (es DOCK_GAP_ABOVE)
-                             -- o, sin dock, hasta el borde inferior
-    TITLE_PAD_V        = 3,  -- encima y debajo de la fila del título
-    ICON               = 24, -- iconos de la cabecera (‹, menú)
-    SUB_GAP            = 2,  -- entre el título y el subtítulo
-    SUB_MIN_H          = 28, -- alto mínimo de la fila del subtítulo
-    CONTENT_GAP        = 12, -- entre la cabecera (o el subtítulo) y el contenido
+    SIDE               = 16, -- side margin for all content
+    TOP_PAD            = 10, -- above the status bar
+    TOP_GAP_BELOW      = 12, -- below the header (Explorer mode)
+    HEADER_GAP         = 12, -- between status bar and title
+    DOCK_GAP_ABOVE     = 6,  -- between content (or dots) and dock
+    DOCK_MARGIN_BOTTOM = 12, -- below the dock
+    DOTS_H             = 26, -- height of page dots row
+    DOTS_GAP           = 6,  -- between content and page dots
+    DOTS_BOTTOM        = 6,  -- below dots: up to dock (equals DOCK_GAP_ABOVE)
+                             -- or, without dock, to bottom edge
+    TITLE_PAD_V        = 3,  -- above and below title row
+    ICON               = 24, -- header icons (‹, menu)
+    SUB_GAP            = 2,  -- between title and subtitle
+    SUB_MIN_H          = 28, -- minimum height of subtitle row
+    CONTENT_GAP        = 12, -- between header (or subtitle) and content
 }
 
--- Hojas inferiores y submenús (styles/ui/sheet_*.lua, hojas propias de Aire,
--- menú superior y del lector): única fuente de sus medidas
+-- Bottom sheets and submenus (styles/ui/sheet_*.lua, Aire's own sheets,
+-- top and reader menus): single source of truth for their metrics
 M.SHEET = {
-    MARGIN          = 6,  -- hueco con los bordes de la pantalla
-    RADIUS          = 14, -- esquinas de la hoja
-    PAD             = 14, -- relleno interior
-    BTN_H           = 44, -- alto de los botones
-    BTN_RADIUS      = 10, -- esquinas de los botones
-    BTN_GAP         = 8,  -- hueco entre botones
-    BTN_FONT        = 16, -- letra de los botones (si no piden otra)
-    MENU_SIDE_INSET = 14, -- margen lateral del menú superior (= PAD)
-    -- Contenido (ui/sheet.lua: title, section, row, buttons, choices)
-    ROW_H           = 44, -- alto de las filas (= BTN_H: misma zona táctil)
-    TITLE_FONT      = 15, -- título de la hoja (negrita)
-    SUB_FONT        = 13, -- subtítulo de la hoja (gris; como el de las pantallas completas)
-    SUB_GAP         = 2,  -- entre el título y el subtítulo (y entre líneas del subtítulo)
-    ROW_FONT        = 15, -- texto de las filas
-    BODY_FONT       = 15, -- texto del contenido (avisos, sinopsis, diccionario, lo que se escribe)
-    LABEL_FONT      = 11, -- etiqueta de sección (negrita, mayúsculas, gris)
-    ICON            = 22, -- icono, casilla o círculo de una fila
-    TITLE_GAP       = 12, -- debajo del título
-    LABEL_GAP       = 8,  -- debajo de una etiqueta de sección
-    GROUP_GAP       = 12, -- entre grupos (y a cada lado de un separador)
+    MARGIN          = 6,  -- gap from screen edges
+    RADIUS          = 14, -- sheet corner radius
+    PAD             = 14, -- inner padding
+    BTN_H           = 44, -- button height
+    BTN_RADIUS      = 10, -- button corner radius
+    BTN_GAP         = 8,  -- gap between buttons
+    BTN_FONT        = 16, -- button font (unless another is requested)
+    MENU_SIDE_INSET = 14, -- top menu side margin (= PAD)
+    -- Content (ui/sheet.lua: title, section, row, buttons, choices)
+    ROW_H           = 44, -- row height (= BTN_H: same touch zone)
+    TITLE_FONT      = 15, -- sheet title (bold)
+    SUB_FONT        = 13, -- sheet subtitle (gray; same as full-screen views)
+    SUB_GAP         = 2,  -- between title and subtitle (and between subtitle lines)
+    ROW_FONT        = 15, -- row text
+    BODY_FONT       = 15, -- body text (notices, synopsis, dictionary, input)
+    LABEL_FONT      = 11, -- section label (bold, uppercase, gray)
+    ICON            = 22, -- row icon, checkbox, or radio circle
+    TITLE_GAP       = 12, -- below title
+    LABEL_GAP       = 8,  -- below section label
+    GROUP_GAP       = 12, -- between groups (and on each side of a separator)
 }
 
--- Listas de contenido en tarjetas (ui/list.lua)
+-- Card content lists (ui/list.lua)
 M.LIST = {
-    CARD_RADIUS = 10,  -- esquinas de las tarjetas
-    CARD_GAP    = 8,   -- hueco entre tarjetas
-    CARD_MIN_W  = 120, -- ancho mínimo de una tarjeta
-    CARD_PAD    = 12,  -- relleno interior de la tarjeta
-    TITLE       = 15,  -- título (negrita si abre otra lista o es el actual)
-    SUB         = 13,  -- subtítulo (gris)
-    VALUE       = 13,  -- valor a la derecha (página, recuento…)
-    META        = 11,  -- etiqueta de arriba (negrita, mayúsculas, gris)
-    META_GAP    = 4,   -- entre la etiqueta y el texto
-    ICON        = 22,  -- icono o casilla a la izquierda / derecha
-    ICON_GAP    = 10,  -- entre el icono y el texto
-    ROW_H       = 40,  -- alto de las filas clave / valor (ui/list.lua: row)
-    MENU_ROW_H  = 52,  -- alto cómodo de una fila con tarjeta (44 + CARD_GAP)
+    CARD_RADIUS = 10,  -- card corner radius
+    CARD_GAP    = 8,   -- gap between cards
+    CARD_MIN_W  = 120, -- minimum card width
+    CARD_PAD    = 12,  -- inner card padding
+    TITLE       = 15,  -- title (bold if it opens another list or is current)
+    SUB         = 13,  -- subtitle (gray)
+    VALUE       = 13,  -- right-side value (page, count…)
+    META        = 11,  -- top label (bold, uppercase, gray)
+    META_GAP    = 4,   -- between label and text
+    ICON        = 22,  -- left / right icon or checkbox
+    ICON_GAP    = 10,  -- between icon and text
+    ROW_H       = 40,  -- height of key / value rows (ui/list.lua: row)
+    MENU_ROW_H  = 52,  -- comfortable height of a card row (44 + CARD_GAP)
 }
 
 local PAGER = {
-    MAX_DOTS      = 9,  -- con más páginas, por grupos (ver Pager:_marks)
-    DOT_SIZE      = 7,  -- diámetro de los puntos / alto de la raya
-    ACTIVE_PILL_W = 28, -- largo de la raya de la página actual
-    DOT_GAP       = 9,  -- separación entre puntos
+    MAX_DOTS      = 9,  -- with more pages, grouped (see Pager:_marks)
+    DOT_SIZE      = 7,  -- dot diameter / dash height
+    ACTIVE_PILL_W = 28, -- active page dash length
+    DOT_GAP       = 9,  -- spacing between dots
 }
 -- stylua: ignore end
 M.PAGER = PAGER
 
 --===========================================================================
--- Pager: página actual en raya negra; las demás, puntos con borde fino.
---   get_state = function() -> cur, total   (o los campos page / pages)
---   height    alto de la fila (por defecto METRICS.DOTS_H)
---   width     opcional: ancho fijo; los puntos se centran dentro
---   max_dots  opcional: cuántas páginas caben sin agrupar
--- Con más páginas (elegido por el usuario: nunca números) se ve solo el grupo
--- de la página actual, y una raya hueca en cada lado donde hay más páginas.
+-- Pager: current page as black dash; others as thin-bordered dots.
+--   get_state = function() -> cur, total   (or page / pages fields)
+--   height    row height (defaults to METRICS.DOTS_H)
+--   width     optional: fixed width; dots centered inside
+--   max_dots  optional: how many pages fit without grouping
+-- With more pages (user's choice: never numbers) only the current
+-- page's group is shown, with a hollow dash on each side with more pages.
 --===========================================================================
 local Pager = WidgetContainer:extend{
     get_state = nil,
@@ -143,12 +143,12 @@ function Pager:_state()
     return cur, total
 end
 
--- Piezas de izquierda a derecha: "page" (la actual), "dot" y "more" (raya hueca)
+-- Pieces left to right: "page" (current), "dot", and "more" (hollow dash)
 function Pager:_marks(cur, total)
     local first, last = 1, total
     if total > self.max_dots then
-        local edge = math.max(2, self.max_dots - 1)   -- primer y último grupo
-        local middle = math.max(1, self.max_dots - 3) -- los demás llevan dos rayas huecas
+        local edge = math.max(2, self.max_dots - 1)   -- first and last group
+        local middle = math.max(1, self.max_dots - 3) -- middle groups have two hollow dashes
         if cur <= edge then
             last = edge
         elseif cur > total - edge then
@@ -170,7 +170,7 @@ local function markWidth(mark)
     return mark == "dot" and d or math.max(d, Screen:scaleBySize(PAGER.ACTIVE_PILL_W))
 end
 
--- Ancho de lo que se dibuja
+-- Width of what is drawn
 function Pager:_contentWidth(cur, total)
     if total <= 1 then return 0 end
     local w = 0
@@ -212,8 +212,8 @@ function Pager:paintTo(bb, x, y)
     end
 end
 
--- Ancho exterior de cualquier hoja (pantalla menos MARGIN a cada lado) y
--- ancho útil dentro de ella (sin relleno ni borde)
+-- Outer width of any sheet (screen minus MARGIN on each side) and
+-- usable width inside it (excluding padding and border)
 function M.sheetWidth()
     return Screen:getWidth() - 2 * Screen:scaleBySize(M.SHEET.MARGIN)
 end
@@ -221,14 +221,14 @@ function M.sheetInnerWidth()
     return M.sheetWidth() - 2 * Screen:scaleBySize(M.SHEET.PAD) - 2 * Size.border.thin
 end
 
--- Hueco bajo las hojas: su margen. En el lector también pisan la barra de
--- estado de abajo (elegido así), así que no se deja su alto
+-- Gap below sheets: their margin. In the reader they also cover the
+-- bottom status bar (by design), so its height is not reserved
 function M.sheetBottom()
     return Screen:scaleBySize(M.SHEET.MARGIN)
 end
 
--- Pie con los puntos: con dock, los puntos tal cual (el hueco hasta el dock
--- ya va en dockReserve); sin dock, con el mismo hueco hasta el borde inferior
+-- Footer with dots: with dock, dots as is (gap to dock is
+-- already in dockReserve); without dock, same gap to bottom edge
 function M.pagerFooter(pager, has_dock)
     if has_dock then return pager end
     return VerticalGroup:new{
@@ -239,13 +239,13 @@ function M.pagerFooter(pager, has_dock)
 end
 
 --===========================================================================
--- Barra de estado: hora a la izquierda; indicadores (iconos propios) y botón
--- de energía (con punto de actualización opcional) a la derecha. Tocar la
--- zona de la izquierda o deslizar hacia abajo abre el menú superior.
+-- Status bar: time on the left; indicators (custom icons) and power
+-- button (with optional update dot) on the right. Tapping the
+-- left area or swiping down opens the top menu.
 --   setStatusSource{ clock = fn, data = fn, power = fn, menu = fn }
 --   statusBar(w, { hide_clock = bool }) -> widget, parts
---     parts.clock / parts.status / parts.group (widgets vivos)
---     parts.update()  vuelve a leer la hora, los indicadores y el aviso
+--     parts.clock / parts.status / parts.group (live widgets)
+--     parts.update()  re-reads time, indicators, and update dot
 --===========================================================================
 local status_src = {}
 function M.setStatusSource(src) status_src = src or {} end
@@ -253,9 +253,9 @@ function M.setStatusSource(src) status_src = src or {} end
 local function emptyGeom() return Geom:new{ x = 0, y = 0, w = 0, h = 0 } end
 local function call(fn) if fn then return fn() end end
 
--- Píldora horizontal de batería dibujada en Blitbuffer: contorno fino redondeado
--- (acorde al resto de iconos de Aire), porcentaje centrado dentro, relleno
--- proporcional invertido (estilo iOS) y rayo a la derecha al cargar.
+-- Horizontal battery pill drawn in Blitbuffer: thin rounded outline
+-- (matching other Aire icons), centered percentage inside, proportional
+-- inverted fill (iOS style), and lightning bolt on right when charging.
 local BatteryGlyph = WidgetContainer:extend{
     level = 0,
     charging = false,
@@ -302,21 +302,21 @@ function BatteryGlyph:paintTo(bb, x, y)
     self.dimen.x, self.dimen.y = x, y
     local bw, bh = self._body_w, self._body_h
     local r = math.max(2, math.floor(bh * 0.25 + 0.5))
-    -- Mismo grosor fino que las tarjetas, el botón de energía y los iconos de Aire
+    -- Same thin stroke as cards, power button, and Aire icons
     local t = math.max(1, Size.border.thin)
     local pad = t + math.max(2, math.floor(S(1.2) + 0.5))
     local max_fw = math.max(0, bw - 2 * pad)
     local fh = math.max(2, bh - 2 * pad)
     local inner_r = math.max(1, math.min(math.floor(fh / 2), r - pad + 1))
 
-    -- Cuerpo fino redondeado + interior blanco + relleno proporcional en gris claro
+    -- Thin rounded body + white interior + proportional light gray fill
     bb:paintRoundedRect(x, y, bw, bh, Blitbuffer.COLOR_BLACK, r)
     bb:paintRoundedRect(x + t, y + t, bw - 2 * t, bh - 2 * t, Blitbuffer.COLOR_WHITE, math.max(0, r - t))
     if self._pct > 0 and max_fw > 0 then
         local fw = math.max(math.min(max_fw, inner_r * 2 + 1), math.floor(max_fw * self._pct / 100 + 0.5))
         bb:paintRoundedRect(x + pad, y + pad, fw, fh, Blitbuffer.COLOR_GRAY_B, math.min(inner_r, math.floor(fw / 2)))
     end
-    -- Número siempre en negro puro, centrado ópticamente por altura de cifras
+    -- Number always in pure black, optically centered by digit height
     if self._label then
         local ls = self._label:getSize()
         local bl = self._label.getBaseline and self._label:getBaseline()
@@ -327,7 +327,7 @@ function BatteryGlyph:paintTo(bb, x, y)
     local ny = y + math.floor((bh - self._nub_h) / 2)
     bb:paintRoundedRect(x + bw + self._nub_gap, ny, self._nub_w, self._nub_h,
         Blitbuffer.COLOR_BLACK, math.max(1, math.floor(self._nub_w / 2)))
-    -- Rayo junto al borne mientras carga (sin tapar el número)
+    -- Lightning bolt next to terminal while charging (not covering the number)
     if self._bolt then
         local bs = self._bolt:getSize()
         local bx = x + bw + self._nub_gap + self._nub_w + (self._bolt_gap or 0)
@@ -347,8 +347,8 @@ function BatteryGlyph:free()
 end
 M.BatteryGlyph = BatteryGlyph
 
--- Intensidad de señal Wi-Fi (0..100) sin bloquear ni lanzar escaneos:
--- /proc/net/wireless → Kindle LIPC → wpa_supplicant / respaldo 100.
+-- Wi-Fi signal strength (0..100) without blocking or triggering scans:
+-- /proc/net/wireless → Kindle LIPC → wpa_supplicant / fallback 100.
 local function wifiSignalQuality()
     local NetworkMgr = require("ui/network/manager")
     if not NetworkMgr:isConnected() then return 0 end
@@ -407,8 +407,8 @@ function M.wifiStatusIcon()
     return "aire.status.wifi.100"
 end
 
--- Envoltorio del botón de energía que pinta un punto negro discreto (con halo
--- blanco) en la esquina superior derecha cuando hay actualización disponible.
+-- Power button wrapper that paints a subtle black dot (with white
+-- halo) in the top-right corner when an update is available.
 local PowerBadge = WidgetContainer:extend{
     show_dot = false,
 }
@@ -437,8 +437,8 @@ function PowerBadge:paintTo(bb, x, y)
     end
 end
 
--- Grupo de indicadores de estado (iconos vectoriales + texto limpio sin puntos).
--- Solo reconstruye los hijos cuando cambia la firma de los datos.
+-- Status indicator group (vector icons + clean text without dots).
+-- Only rebuilds children when the data signature changes.
 local StatusCluster = WidgetContainer:extend{}
 
 local function statusSignature(items)
@@ -571,27 +571,27 @@ function M.statusBar(w, opts)
 end
 
 --===========================================================================
--- Cabecera: fila del título, de ancho w (sin márgenes laterales). Dos
--- variantes:
---   subpágina  on_back: "‹ Título" (toda la fila vuelve atrás) y, si la
---              pantalla tiene acciones, menu_icon (≡) a la derecha
---   sección    sin on_back: "Título" y, si hay, menu_text a la derecha
---              (botón con texto y ▾, p. ej. el filtro y el orden actuales)
+-- Header: title row, width w (without side margins). Two
+-- variants:
+--   subpage    on_back: "‹ Title" (whole row goes back) and, if the
+--              screen has actions, menu_icon (≡) on the right
+--   section    without on_back: "Title" and, if any, menu_text on right
+--              (button with text and ▾, e.g. current filter and sort)
 -- opts:
 --   title, on_back
---   menu_icon | menu_text, con on_menu / on_menu_hold
---   tap_left     px que la zona de volver se extiende a la izquierda (margen)
---   tap_v        px que se extiende arriba y abajo (por defecto S(8))
+--   menu_icon | menu_text, with on_menu / on_menu_hold
+--   tap_left     px the back zone extends left (margin)
+--   tap_v        px it extends above and below (default S(8))
 --   -> widget, parts  (parts.title, parts.menu_icon, parts.setTitle(text),
 --                      parts.setMenuIcon(icon))
 --===========================================================================
--- Mapeo centralizado en core/icons.lua (M.OVERRIDES)
+-- Centralized mapping in core/icons.lua (M.OVERRIDES)
 function M.menuIcon(icon)
     local Icons = package.loaded.aire_icons
     return (Icons and Icons.resolve(icon)) or icon
 end
 
--- Zona pulsable con margen extra alrededor (iconos y botones de la derecha)
+-- Touch zone with extra margin around it (icons and right buttons)
 local function rightTappable(widget, on_tap, on_hold, eh_left, eh_right, ev_top, ev_bottom)
     local ic = InputContainer:new{ widget }
     local range = function()
@@ -625,7 +625,7 @@ function M.header(w, opts)
     local side_pad = S(MT.SIDE)
     local parts = {}
 
-    -- Derecha: icono (subpágina) o botón con texto (sección); llega hasta el borde derecho
+    -- Right: icon (subpage) or text button (section); reaches the right edge
     local right, menu_reserve = nil, 0
     if opts.menu_icon then
         local icon_w = IconWidget:new{ icon = M.menuIcon(opts.menu_icon), width = icon_sz, height = icon_sz, alpha = true }
@@ -674,7 +674,7 @@ function M.header(w, opts)
     local pad_v = S(MT.TITLE_PAD_V)
     local frame = FrameContainer:new{
         bordersize = 0, padding = 0, padding_top = pad_v, padding_bottom = pad_v,
-        width = w, -- toda la fila responde, no solo el texto
+        width = w, -- entire row responds, not just the text
         og,
     }
     local widget = frame
@@ -713,9 +713,9 @@ function M.header(w, opts)
 end
 
 --===========================================================================
--- Subtítulo: texto gris de una línea en una fila de alto mínimo común.
+-- Subtitle: one-line gray text in a row of shared min height.
 --   subtitle(w, text, opts) -> widget, text_widget
---   opts.truncate_left  si no cabe, se corta por la izquierda (rutas)
+--   opts.truncate_left  if it does not fit, truncate from the left (paths)
 --===========================================================================
 function M.subtitle(w, text, opts)
     opts = opts or {}
@@ -735,18 +735,18 @@ function M.subtitle(w, text, opts)
 end
 
 --===========================================================================
--- Dock en las pantallas completas
+-- Dock in full-screen views
 --   setDockSource{ active = fn, build = fn(owner) }   (views/dock.lua)
---   dockAvailable(owner)  ¿lleva dock? Sí si se abre desde una página con
---                         dock; no si se abre desde un menú, en el lector, con
---                         la pantalla de inicio desactivada o con _aire_no_dock
---   openedFromMenu(owner) ¿viene de un menú? Se decide una vez y se queda
---                         apuntado en la ventana (_aire_from_menu)
---   fullscreenDock(owner) -> dock, reserve   (nil, 0 si no hay)
---   dockReserve(dock)     alto que el contenido deja libre abajo para el dock
+--   dockAvailable(owner)  has dock? Yes if opened from a page with
+--                         dock; no if opened from a menu, in reader, with
+--                         home screen disabled, or with _aire_no_dock
+--   openedFromMenu(owner) came from a menu? Decided once and stored
+--                         on the window (_aire_from_menu)
+--   fullscreenDock(owner) -> dock, reserve   (nil, 0 if none)
+--   dockReserve(dock)     height content leaves free at bottom for dock
 --===========================================================================
--- Columnas de portadas que se ven con la opción del menú (3 o 4). En horizontal
--- son 5 o 6, que dan dos filas (con 3 o 4 solo cabía una).
+-- Cover columns shown for the menu option (3 or 4). In landscape
+-- they are 5 or 6, giving two rows (with 3 or 4 only one fit).
 local LANDSCAPE_COLS = { [3] = 5, [4] = 6 }
 function M.gridColumns(option)
     local n = tonumber(option) == 3 and 3 or 4
@@ -754,13 +754,13 @@ function M.gridColumns(option)
 end
 
 local dock_src = {}
-local calendar_src = {} -- setCalendarSource, más abajo
+local calendar_src = {} -- setCalendarSource, below
 function M.setDockSource(src) dock_src = src or {} end
 
--- Origen de cada ventana: con el menú superior abierto, viene del menú; si hay
--- otra ventana debajo, lo mismo que ella (una lista, su detalle, una hoja…). Si
--- la anterior se ha cerrado en la misma acción (sin otro toque en medio), lo que
--- valía para la cerrada.
+-- Origin of each window: with top menu open, came from menu; if there is
+-- another window below, same as it (a list, its detail, a sheet…). If
+-- the previous one closed in the same action (no tap in between), whatever
+-- applied to the closed one.
 local closed_from_menu
 
 function M.openedFromMenu(owner)
@@ -771,7 +771,7 @@ function M.openedFromMenu(owner)
     local menu = fm and fm.menu and fm.menu.menu_container
     local stack = require("ui/uimanager")._window_stack
     if menu then
-        -- (abierto de verdad: puede quedar apuntado después de cerrarse)
+        -- (actually open: may remain recorded after closing)
         if owner == menu then res = true end
         for _i, win in ipairs(stack) do
             if win.widget == menu then res = true end
@@ -794,14 +794,14 @@ function M.openedFromMenu(owner)
     return res
 end
 
--- Al cerrarse una ventana (los avisos llegan de styles/ui/titlebar.lua)
+-- When a window closes (notices arrive from styles/ui/titlebar.lua)
 function M.noteClosed(widget)
     if widget and widget._aire_from_menu ~= nil and not widget.toast then
         closed_from_menu = widget._aire_from_menu
     end
 end
 
--- Otro toque o tecla: empieza otra acción
+-- Another tap or key: starts another action
 function M.newAction() closed_from_menu = nil end
 
 function M.dockAvailable(owner)
@@ -814,8 +814,8 @@ function M.dockAvailable(owner)
     return true
 end
 
--- Casillas de los calendarios (Días y Libros), iguales en los dos: hueco, ancho
--- y alto. El alto es como mucho 0,82 del ancho, y menos si no cabe en max_h.
+-- Calendar cells (Days and Books), identical in both: gap, width,
+-- and height. Height is at most 0.82 of width, less if it does not fit in max_h.
 function M.calendarCells(w, rows, max_h)
     local gap = AireUI.S(5)
     local cell = math.floor((w - 6 * gap) / 7)
@@ -827,7 +827,7 @@ function M.calendarCells(w, rows, max_h)
     return gap, cell, cell_h
 end
 
--- Letras de los días de la semana, encima de las casillas. first: 1 = domingo
+-- Weekday letters, above the cells. first: 1 = Sunday
 function M.calendarLetters(w, first)
     local S = AireUI.S
     local gap, cell = M.calendarCells(w, 1)
@@ -843,30 +843,30 @@ function M.calendarLetters(w, first)
     return row
 end
 
--- Alto libre para las casillas: top es lo que ya hay encima, y debajo quedan el
--- dock y el detalle del día (cabecera y 3 libros). En horizontal, la vista
--- Libros (detail = false) no reserva el detalle: sus barras no se leerían.
+-- Free height for cells: top is what is already above, and below sit the
+-- dock and day detail (header and 3 books). In landscape, Books view
+-- (detail = false) does not reserve detail: its bars would be unreadable.
 function M.calendarRoom(top, dock, detail)
     local S = AireUI.S
     local below = detail and (S(16) + S(20) + S(8) + 3 * S(M.LIST.ROW_H)) or 0
     return Screen:getHeight() - top - M.dockReserve(dock) - below
 end
 
--- Vista Días del calendario (views/stats/calendar.lua), para la vista Libros
+-- Calendar Days view (views/stats/calendar.lua), for Books view
 -- (styles/plugins/calendar.lua): open(month, no_dock), is_current(), back(),
--- no_dock() y choose(vista, callback), la hoja para cambiar de vista
+-- no_dock(), and choose(view, callback), the sheet to switch views
 function M.setCalendarSource(src) calendar_src = src or {} end
--- nil en el lector o con la pantalla de inicio desactivada: solo hay Libros
+-- nil in reader or with home screen disabled: only Books exists
 function M.calendarSource()
     return calendar_src.open and M.dockAvailable() and calendar_src or nil
 end
 
--- Periodo con flechas a los lados: ‹ Diciembre 2026 ›, pegadas a los bordes
--- para que queden alineadas con el "‹" de la cabecera.
---   o.on_prev, o.on_next    al tocar cada flecha
---   o.no_prev, o.no_next    esa flecha en gris y sin acción
---   o.compact               más baja (páginas con mucho contenido)
--- El widget se puede cambiar después: setTitle(texto), setArrows(prev, next)
+-- Period with arrows on the sides: ‹ December 2026 ›, flush with edges
+-- so they align with the header's "‹".
+--   o.on_prev, o.on_next    on tapping each arrow
+--   o.no_prev, o.no_next    that arrow in gray and inactive
+--   o.compact               shorter (pages with lots of content)
+-- Widget can be updated later: setTitle(text), setArrows(prev, next)
 function M.periodNav(w, title, o)
     local S = AireUI.S
     local h, icon_sz = S(o.compact and 32 or 36), S(o.compact and 22 or 24)
@@ -912,20 +912,20 @@ function M.fullscreenDock(owner)
 end
 
 --===========================================================================
--- withTitleBar(opts, fn, ...): ejecuta fn(...) ajustando las barras de título
--- (TitleBar) que KOReader cree dentro, y deja TitleBar.new como estaba pase lo
--- que pase. Es la forma de dar la cabecera de Aire a una pantalla de KOReader
--- sin tocar su código. opts:
---   once             solo la primera barra que se cree
---   only_fullscreen  solo las que ya vienen con fullscreen = true
---   fullscreen       la pone a pantalla completa
---   title            título (siempre) / default_title (solo si viene vacío)
---   subtitle         subtítulo de Aire (si la pantalla no trae uno propio)
---   back, back_hold  "‹" a la izquierda (sustituye a la X de cerrar)
---   menu_icon, on_menu, on_menu_hold   icono de menú a la derecha
---   close_fallback   cierre si la pantalla no trae ni cerrar ni icono izquierdo
---   set              campos que se ponen tal cual ({ subtitle = "" }…)
---   clear            lista de campos que se quitan ({ "info_text" }…)
+-- withTitleBar(opts, fn, ...): runs fn(...) adjusting TitleBar instances
+-- KOReader creates inside, and restores TitleBar.new no matter what.
+-- This is how to give Aire's header to a KOReader screen
+-- without touching its code. opts:
+--   once             only the first bar created
+--   only_fullscreen  only those already having fullscreen = true
+--   fullscreen       makes it full-screen
+--   title            title (always) / default_title (only if empty)
+--   subtitle         Aire subtitle (if screen does not bring its own)
+--   back, back_hold  "‹" on left (replaces close X)
+--   menu_icon, on_menu, on_menu_hold   menu icon on right
+--   close_fallback   close if screen has neither close nor left icon
+--   set              fields set directly ({ subtitle = "" }…)
+--   clear            list of fields removed ({ "info_text" }…)
 --===========================================================================
 function M.withTitleBar(opts, fn, ...)
     local TitleBar = require("ui/widget/titlebar")
@@ -961,8 +961,8 @@ function M.withTitleBar(opts, fn, ...)
 end
 
 --===========================================================================
--- root(body, dock): raíz blanca a pantalla completa. body arriba a la
--- izquierda; el dock (si hay) centrado abajo, con su margen inferior.
+-- root(body, dock): full-screen white root. body at top
+-- left; dock (if any) centered at bottom, with its bottom margin.
 --===========================================================================
 function M.root(body, dock)
     local BottomContainer = require("ui/widget/container/bottomcontainer")

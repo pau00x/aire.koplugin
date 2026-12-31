@@ -1,20 +1,20 @@
 --[[
     aire.koplugin/styles/filemanager/bookinfo/data.lua
-    Información del libro: datos (metadatos, estado, tiempo de lectura) y filas en
-    secciones. Lo de la cabecera va en _bi_header (header.lua la dibuja).
-    Lo carga styles/filemanager/bookinfo/init.lua.
+    Book information: data (metadata, status, reading time) and rows in
+    sections. Header data goes in _bi_header (header.lua draws it).
+    Loaded by styles/filemanager/bookinfo/init.lua.
 --]]
 
 -- stylua: ignore start
-local MERGE_SERIES        = true   -- "Serie #2.5" en una sola fila
-local HIDE_EMPTY_ROWS     = true   -- ocultar filas "N/D" y la reseña vacía
-local HIDE_RATING         = true   -- sin fila de valoración (va en una tarjeta de la cabecera)
-local ITEMS_PER_PAGE      = 24     -- filas por página en esta pantalla (más = filas más bajas)
-local COMPACT_FILE_ROWS   = true   -- "EPUB · 2,4 MB · 18 feb 2026" en una sola fila
-local HIDE_MISSING_NOTEBOOK = true -- ocultar "Archivo de notas" si no se ha creado
-local CLEAN_VALUES        = true   -- tamaño sin bytes y fecha corta
-local READING_ROWS        = true   -- estado/progreso, última lectura, subrayados, tiempo
-local COVER_HEADER        = true   -- cabecera con portada, título, autor y serie
+local MERGE_SERIES        = true   -- "Series #2.5" in a single row
+local HIDE_EMPTY_ROWS     = true   -- hide "N/A" rows and empty review
+local HIDE_RATING         = true   -- no rating row (goes in a header card)
+local ITEMS_PER_PAGE      = 24     -- rows per page on this screen (more = shorter rows)
+local COMPACT_FILE_ROWS   = true   -- "EPUB · 2.4 MB · 18 Feb 2026" in a single row
+local HIDE_MISSING_NOTEBOOK = true -- hide "Note file" if not created yet
+local CLEAN_VALUES        = true   -- size without bytes and short date
+local READING_ROWS        = true   -- status/progress, last read, highlights, time
+local COVER_HEADER        = true   -- header with cover, title, author, and series
 -- stylua: ignore end
 
 local BookInfo = require("apps/filemanager/filemanagerbookinfo")
@@ -43,7 +43,7 @@ local LANGUAGES = {
     ru = _("Russian"), ja = _("Japanese"), zh = _("Chinese"), ko = _("Korean"), la = _("Latin"),
 }
 
--- "es", "es-ES", "spa"… -> "Español"; si no se conoce, se deja tal cual
+-- "es", "es-ES", "spa"… -> "Spanish"; if unknown, leave as is
 local function languageName(code)
     code = tostring(code)
     local base = code:lower():match("^(%a%a%a?)")
@@ -80,7 +80,7 @@ local function formatDuration(secs)
     return package.loaded.aire_ui.duration(secs)
 end
 
--- Datos de lectura de un libro (sidecar, historial y estadísticas) ----------
+-- Reading data for a book (sidecar, history, and stats) ----------
 local function getDocSettings(book_info_module, file)
     local ui = book_info_module.ui
     if ui and ui.document and ui.document.file == file and ui.doc_settings then
@@ -109,7 +109,7 @@ local function lastReadText(file, is_current)
     end
 end
 
--- Tiempo total de lectura según el plugin Estadísticas (solo lectura de la BD)
+-- Total reading time according to the Stats plugin (read-only DB access)
 local function readingTimeText(file, ds)
     local db = DataStorage:getSettingsDir() .. "/statistics.sqlite3"
     if lfs.attributes(db, "mode") ~= "file" then return nil end
@@ -143,8 +143,8 @@ local function readingTimeText(file, ds)
     return formatDuration(secs)
 end
 
--- Identificar cada fila por su etiqueta original ---------------------------
-local CUSTOM_MARK = "\u{F040} " -- lápiz que KOReader antepone a los metadatos editados
+-- Identify each row by its original label ---------------------------
+local CUSTOM_MARK = "\u{F040} " -- pencil that KOReader prepends to edited metadata
 
 local function buildKeyIds()
     local ids = {
@@ -210,14 +210,14 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         if type(entry) == "table" then
             local plain = stripMark(entry[1])
             local id = key_ids[plain]
-            entry.separator = nil -- las líneas las ponen las secciones
+            entry.separator = nil -- lines are drawn by sections
             entries[id or entry] = entry
             local section = id and SECTION_OF[id] or "book"
             table.insert(by_section[section], { id = id, entry = entry })
         end
     end
 
-    -- Serie + índice en una sola fila
+    -- Series + index in a single row
     local series, index = entries.series, entries.series_index
     if MERGE_SERIES and series and series[2] ~= n_a then
         if index and index[2] ~= n_a and index[2] ~= "" then
@@ -244,7 +244,7 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         end
     end
 
-    -- Cabecera: título, autor, serie, sinopsis y portada salen de la lista
+    -- Header: title, author, series, synopsis, and cover move out of the list
     if COVER_HEADER and header_out and entries.title then
         local function val(e)
             if e and not e._hidden and e[2] ~= n_a and e[2] ~= "" then return e[2] end
@@ -260,7 +260,7 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         h.series_hold = series and series.hold_callback
         local desc = val(entries.description)
         if desc then
-            -- Limpiar HTML, entidades y espacios raros (NBSP, ZWSP, tabulaciones, saltos, dobles espacios)
+            -- Clean HTML, entities, and odd spaces (NBSP, ZWSP, tabs, newlines, double spaces)
             desc = AireUI.plainHtml(desc):gsub("%.%.%.+$", "…")
         end
         h.description = desc
@@ -274,7 +274,7 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         local keywords = val(entries.keywords)
         h.keywords = keywords and (tostring(keywords):gsub("\n+", ", ")) or nil
         h.keywords_hold = entries.keywords and entries.keywords.hold_callback
-        -- Si la cabecera fallara, estas filas se vuelven a poner arriba
+        -- If the header fails, these rows are put back on top
         h.fallback = {}
         for _, e in ipairs({ entries.title, entries.authors, series, entries.language,
                              entries.keywords, entries.description, entries.cover }) do
@@ -286,13 +286,13 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         h.ok = true
     end
 
-    -- Valoración y reseña: van en dos tarjetas de la cabecera (como en Estado
-    -- del libro), no como filas. Mantener pulsado / tocar abre el editor de
-    -- KOReader (estrellas + reseña); desde el lector KOReader no lo ofrece.
+    -- Rating and review: go in two header cards (like in Book
+    -- status), not as rows. Hold / tap opens KOReader's
+    -- editor (stars + review); from the reader KOReader does not offer it.
     if header_out then
         local summary_cb = (entries.rating and entries.rating.hold_callback)
             or (entries.review and entries.review.hold_callback)
-        -- Desde el lector: abrir Estado del libro (ahí se editan) cerrando esta página
+        -- From the reader: open Book status (they can be edited there) closing this page
         if not summary_cb and book_info_module and book_info_module.ui and book_info_module.ui.document
                 and book_info_module.ui.status and book_info_module.ui.status.onShowBookStatus then
             local ui = book_info_module.ui
@@ -316,24 +316,24 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         entries.review._hidden = true
     end
 
-    -- Formato, tamaño y fecha en una sola fila
+    -- Format, size, and date in a single row
     if COMPACT_FILE_ROWS and entries.format then
         local parts = { tostring(entries.format[2]) }
         for _, id in ipairs({ "size", "file_date" }) do
             local e = entries[id]
             if e and e[2] ~= n_a and e[2] ~= nil and e[2] ~= "" then
-                table.insert(parts, tostring(e[2])) -- (decimales según el idioma: styles/ui/base.lua)
+                table.insert(parts, tostring(e[2])) -- (decimals per locale: styles/ui/base.lua)
                 e._hidden = true
             end
         end
         entries.format[2] = table.concat(parts, SEPARATOR)
-        -- Etiqueta corta: con "Nombre de archivo:" la columna de valores se iba
-        -- muy a la derecha y el nombre quedaba pegado al borde.
+        -- Short label: with "Filename:" the value column shifted
+        -- far right and the name sat flush against the edge.
         if entries.filename then entries.filename[1] = _("Name:") end
         entries.format[1] = _("Format:")
     end
 
-    -- "Archivo de notas" solo si existe de verdad
+    -- "Note file" only if it actually exists
     if HIDE_MISSING_NOTEBOOK and entries.notebook and file then
         local ok, path = pcall(function()
             local ds = getDocSettings(book_info_module, file)
@@ -355,7 +355,7 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         end
     end
 
-    -- Tarjeta ARCHIVO en cabecera (Opción A)
+    -- FILE card in header (Option A)
     if COVER_HEADER and header_out then
         local l1, l2 = {}, {}
         if entries.format and not entries.format._hidden and entries.format[2] then
@@ -384,7 +384,7 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
             or (entries.folder and entries.folder.hold_callback)
     end
 
-    -- Métricas para las 4 tarjetas de la cabecera (Opción A)
+    -- Metrics for the 4 header cards (Option A)
     if READING_ROWS and file then
         local ok, err = pcall(function()
             local ds, is_current = getDocSettings(book_info_module, file)
@@ -414,7 +414,7 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
                     or nil
                 if entries.current_page then entries.current_page._hidden = true end
                 header_out.m_time_val = readingTimeText(file, ds) or "—"
-                -- Subrayados y, debajo, cuántos llevan nota; sin ellos, marcadores
+                -- Highlights and, below, how many have a note; otherwise bookmarks
                 local anns = ds and ds:readSetting("annotations")
                 local hl, nt, bm = 0, 0, 0
                 if type(anns) == "table" then
@@ -447,9 +447,9 @@ local function rebuildKvPairs(book_info_module, kv_pairs, file, header_out)
         if not ok then logger.warn("Aire/BookInfo: métricas de lectura:", err) end
     end
 
-    -- Montar de nuevo: cabecera + filas visibles + línea al final de cada sección.
-    -- Desde el lector no va la sección "Lectura" (página, valoración, reseña):
-    -- el progreso ya está en las tarjetas de arriba y lo demás en Estado del libro.
+    -- Rebuild: header + visible rows + line at the end of each section.
+    -- From the reader, omit the "Reading" section (page, rating, review):
+    -- progress is already in the top cards and the rest in Book status.
     local in_reader = book_info_module and book_info_module.ui and book_info_module.ui.document ~= nil
     local result = {}
     for _, sec in ipairs(SECTIONS) do
@@ -477,7 +477,7 @@ safeWrap(BookInfo, "show", function(orig_BookInfo_show, self, doc_settings_or_fi
     end
     local book_info_module = self
 
-    -- KeyValuePage se crea dentro de show(): interceptar solo esa creación
+    -- KeyValuePage is created inside show(): intercept only that creation
     local done = false
     AireUI.withTemporaryNew(KeyValuePage, function(base_new, cls, o)
         if not done and cls == KeyValuePage and type(o) == "table" and type(o.kv_pairs) == "table" then
@@ -491,7 +491,7 @@ safeWrap(BookInfo, "show", function(orig_BookInfo_show, self, doc_settings_or_fi
             elseif not ok then
                 logger.warn("Aire/BookInfo: no se pudo reorganizar:", res)
             end
-            -- Filas más bajas solo en esta pantalla (para que quepa en una página)
+            -- Shorter rows only on this screen (so it fits on one page)
             local orig_items = KeyValuePage.getCurrentItemsPerPage
             if ITEMS_PER_PAGE and type(orig_items) == "function" then
                 KeyValuePage.getCurrentItemsPerPage = function(...)
@@ -499,7 +499,7 @@ safeWrap(BookInfo, "show", function(orig_BookInfo_show, self, doc_settings_or_fi
                     return math.max(landscape or 0, ITEMS_PER_PAGE), math.max(portrait or 0, ITEMS_PER_PAGE)
                 end
             end
-            -- Subtítulo de la cabecera de Aire (ui/screen.lua)
+            -- Aire header subtitle (ui/screen.lua)
             local ok_new, res_new = pcall(package.loaded.aire_screen.withTitleBar, {
                 subtitle = o._bi_header and o._bi_header.subtitle or nil,
             }, base_new, cls, o)

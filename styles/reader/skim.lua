@@ -1,13 +1,13 @@
 --[[
     aire.koplugin/styles/reader/skim.lua
-    Vista rápida del documento (SkimToWidget), opción B, como hoja inferior:
-      - Arriba, el título del capítulo en grande y "Capítulo X de Y · pág.".
-      - Barra partida en capítulos: los leídos en negro, el actual hasta la
-        página en la que estás. Tocarla salta a esa parte del libro.
-      - "Capítulo anterior" / "Siguiente capítulo" y −10 −1 +1 +10.
-      - Tocar fuera cierra.
-    Se mantiene la clase de KOReader (goToPage, pila de posiciones, modo
-    vista rápida de PDF); solo cambia cómo se monta. Si falla, la de KOReader.
+    Document skim (SkimToWidget), option B, as a bottom sheet:
+      - At top, large chapter title and "Chapter X of Y · p.".
+      - Bar split into chapters: read ones in black, current one up to
+        your current page. Tapping it jumps to that part of the book.
+      - "Previous chapter" / "Next chapter" and −10 −1 +1 +10.
+      - Tapping outside closes it.
+    Keeps KOReader's class (goToPage, position stack, PDF skim
+    mode); only changes how it is built. If it fails, KOReader's.
 --]]
 
 local Device = require("device")
@@ -31,10 +31,10 @@ local TAG = "Aire/Skim"
 if SkimToWidget._aire_skim then return end
 SkimToWidget._aire_skim = true
 
--- Pantallas comunes (ui/pages.lua, cargado una vez en main.lua)
+-- Shared screens (ui/pages.lua, loaded once in main.lua)
 local function getP() return package.loaded.aire_pages end
 
--- Barra por capítulos
+-- Bar by chapters
 local ChapterBar = Widget:extend{ width = 0, height = 0, ticks = nil, page_count = 1, curr = 1 }
 function ChapterBar:getSize() return Geom:new{ w = self.width, h = self.height } end
 function ChapterBar:paintTo(bb, x, y)
@@ -45,7 +45,7 @@ function ChapterBar:paintTo(bb, x, y)
         if t > 1 and t <= n and t > starts[#starts] then table.insert(starts, t) end
     end
     local gap = Screen:scaleBySize(3)
-    -- Demasiados capítulos para separarlos: barra continua
+    -- Too many chapters to separate: continuous bar
     if #starts * (gap + Screen:scaleBySize(4)) > total then starts = { 1 }; gap = 0 end
     local avail = total - gap * (#starts - 1)
     local r = math.floor(self.height / 3)
@@ -90,7 +90,7 @@ local function build(self)
     local next_ch = toc and toc:getNextChapter(self.curr_page)
     local content = VerticalGroup:new{
         align = "left",
-        -- Cabecera común de las hojas (ui/sheet.lua): capítulo y "Capítulo X de Y · pág."
+        -- Shared sheet header (ui/sheet.lua): chapter and "Chapter X of Y · p."
         package.loaded.aire_sheet.header(title, { sub }, in_w),
         self._aire_bar,
         VerticalSpan:new{ width = S(12) },
@@ -111,8 +111,8 @@ local function build(self)
             package.loaded.aire_sheet.button("+10", q, go(self.curr_page + 10)),
         },
     }
-    -- Marco y posición de hoja comunes (ui/sheet.lua); el cierre y los
-    -- toques son los de SkimToWidget (KOReader)
+    -- Shared sheet frame and position (ui/sheet.lua); closing and
+    -- taps are SkimToWidget's (KOReader)
     self.skimto_frame, self[1] = package.loaded.aire_sheet.frame(content, self)
 end
 

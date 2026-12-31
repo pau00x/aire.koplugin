@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/views/stats/data.lua
-    Datos de la pestaña Estadísticas (views/stats/init.lua): lectura de la base de
-    datos de KOReader (statistics.sqlite3), resúmenes, mes, día, recapitulación,
-    géneros más leídos, hábitos horarios/semanales y caché de sesión. Sin widgets.
-    state.FAKE: estadísticas de prueba (devtools.lua); lo fija el mixin.
+    Data for Stats tab (views/stats/init.lua): reading KOReader's
+    database (statistics.sqlite3), summaries, month, day, recap,
+    top genres, hourly/weekly habits, and session cache. No widgets.
+    state.FAKE: test stats (devtools.lua); set by the mixin.
 --]]
 
 local BookList = require("ui/widget/booklist")
@@ -16,14 +16,14 @@ local DB_FILE = DataStorage:getSettingsDir() .. "/statistics.sqlite3"
 local BOOKINFO_DB = DataStorage:getSettingsDir() .. "/bookinfo_cache.sqlite3"
 local state = { FAKE = nil }
 
--- Caché de sesión: se invalida sola si cambia statistics.sqlite3,
--- bookinfo_cache.sqlite3, el día, el idioma o el modo de prueba.
+-- Session cache: auto-invalidates if statistics.sqlite3,
+-- bookinfo_cache.sqlite3, day, language, or test mode changes.
 local cache = {
     stats_key = nil, stats = nil,
     kw_key = nil, kw_map = nil,
     months = {},
     recaps = {},
-    md5 = {}, -- [archivo] = { sig, md5 } (no depende de las estadísticas)
+    md5 = {}, -- [file] = { sig, md5 } (independent of stats)
 }
 
 local function invalidateCache()
@@ -55,9 +55,9 @@ local function calcDelta(cur, prev)
     return math.floor(((cur or 0) - prev) / prev * 100 + 0.5)
 end
 
--- Abre statistics.sqlite3, ejecuta fn(conn) y cierra SIEMPRE la conexión
--- (también si fn falla: así no quedan la base ni sentencias abiertas).
--- Solo lectura, salvo con mode = "rw" (borrar registros).
+-- Opens statistics.sqlite3, runs fn(conn), and ALWAYS closes connection
+-- (even if fn fails: leaves neither DB nor statements open).
+-- Read-only, except with mode = "rw" (deleting records).
 local function withDB(fn, mode)
     local SQ3 = require("lua-ljsqlite3/init")
     local conn = SQ3.open(DB_FILE, mode or "ro")
@@ -66,7 +66,7 @@ local function withDB(fn, mode)
     if not ok then error(err, 0) end
 end
 
--- Abre bookinfo_cache.sqlite3 en solo lectura para cruzar géneros (keywords)
+-- Opens bookinfo_cache.sqlite3 read-only to cross-reference genres (keywords)
 local function withBookinfoDB(fn)
     if lfs.attributes(BOOKINFO_DB, "mode") ~= "file" then return false end
     local SQ3 = require("lua-ljsqlite3/init")
@@ -89,8 +89,8 @@ local function fileSig(path)
     return tostring(attr.modification or 0) .. ":" .. tostring(attr.size or 0)
 end
 
--- Huella (md5) de un libro como la calcula el plugin de Estadísticas. Se guarda
--- mientras el archivo no cambie: leerlo cada vez cuesta en el Kindle
+-- Fingerprint (md5) of a book as computed by Stats plugin. Cached
+-- while file is unchanged: reading it every time is slow on Kindle
 local function bookMD5(file)
     local sig = fileSig(file)
     local c = cache.md5[file]
@@ -102,7 +102,7 @@ local function bookMD5(file)
     return c.md5
 end
 
--- Clave de la caché. Lo guardado con otra base, día o idioma ya no vale: se borra
+-- Cache key. Entries saved with another DB, day, or language are invalid: cleared
 local function cacheKey(extra)
     local lang = G_reader_settings and G_reader_settings:readSetting("language") or ""
     local fake = state.FAKE and "1" or "0"
@@ -116,7 +116,7 @@ end
 
 
 ---------------------------------------------------------------------------
--- Géneros, autores y rachas
+-- Genres, authors, and streaks
 ---------------------------------------------------------------------------
 local function getGenresMod()
     return package.loaded.aire_genres
@@ -175,7 +175,7 @@ local function lookupKeywords(kw_map, title, authors)
     return kw_map.by_t[tk]
 end
 
--- Calcula top géneros a partir de una lista de libros { title, authors, secs, pages }
+-- Computes top genres from a book list { title, authors, secs, pages }
 local function computeTopGenres(books_rows, kw_map, limit)
     local Genres = getGenresMod()
     if not Genres or not books_rows or #books_rows == 0 then return {} end
@@ -227,7 +227,7 @@ local function computeTopGenres(books_rows, kw_map, limit)
     return out
 end
 
--- Agrupa autores normalizados (sin separar por mayúsculas, tildes ni coautores en líneas)
+-- Groups normalized authors (ignoring case, accents, or line-separated coauthors)
 local function computeTopAuthor(books_rows)
     if not books_rows or #books_rows == 0 then return nil end
     local Genres = getGenresMod()
@@ -262,7 +262,7 @@ local function computeTopAuthor(books_rows)
     return best
 end
 
--- Número de día civil independiente de zona horaria / DST (H. Hinnant)
+-- Civil day number independent of timezone / DST (H. Hinnant)
 local function civilDay(y, m, d)
     if m <= 2 then y = y - 1 end
     local era = math.floor(y / 400)
@@ -271,7 +271,7 @@ local function civilDay(y, m, d)
     return era * 146097 + yoe * 365 + math.floor(yoe / 4) - math.floor(yoe / 100) + doy
 end
 
--- Mejor racha (días consecutivos) a partir de una lista ordenada de "YYYY-MM-DD"
+-- Best streak (consecutive days) from a sorted list of "YYYY-MM-DD"
 local function computeBestStreak(sorted_days)
     local best, run, prev = 0, 0, nil
     for _i, ds in ipairs(sorted_days) do
@@ -292,13 +292,13 @@ end
 
 
 ---------------------------------------------------------------------------
--- Consultas compartidas de hábitos y libros en un rango [t0, t1)
+-- Shared queries for habits and books in a range [t0, t1)
 ---------------------------------------------------------------------------
 local SLOT_IDS = { "morning", "afternoon", "evening", "night" }
 
--- Hábitos en [t0, t1), en una sola pasada: franjas horarias (morning 06-11,
--- afternoon 12-17, evening 18-23, night 00-05) y días de la semana (1 = lunes ..
--- 7 = domingo). Devuelve franjas, la preferida, días y el preferido
+-- Habits in [t0, t1), in one pass: time slots (morning 06-11,
+-- afternoon 12-17, evening 18-23, night 00-05) and weekdays (1 = Monday ..
+-- 7 = Sunday). Returns slots, favorite slot, weekdays, and favorite day
 local function queryHabits(conn, t0, t1)
     local slot_secs = { morning = 0, afternoon = 0, evening = 0, night = 0 }
     local day_secs = { 0, 0, 0, 0, 0, 0, 0 }
@@ -319,7 +319,7 @@ local function queryHabits(conn, t0, t1)
         elseif h >= 18 then id = "evening"
         else id = "night" end
         slot_secs[id] = slot_secs[id] + secs
-        local idx = w == 0 and 7 or w -- SQLite: 0=domingo .. 6=sábado
+        local idx = w == 0 and 7 or w -- SQLite: 0=Sunday .. 6=Saturday
         day_secs[idx] = day_secs[idx] + secs
         grand = grand + secs
         row = stmt:step()
@@ -341,13 +341,13 @@ local function queryHabits(conn, t0, t1)
     for i = 1, 7 do
         local secs = day_secs[i]
         if secs > best then fav_day, best = i, secs end
-        -- dayLetter: 1=domingo, 2=lunes .. 7=sábado
+        -- dayLetter: 1=Sunday, 2=Monday .. 7=Saturday
         table.insert(days, { wday = i, letter = dayLetter((i % 7) + 1), secs = secs, pct = pct(secs) })
     end
     return slots, fav_slot, days, fav_day
 end
 
--- Todos los libros leídos en [t0, t1), ordenados por tiempo descendente
+-- All books read in [t0, t1), sorted by time descending
 local function queryBooksInRange(conn, t0, t1)
     local list = {}
     local stmt = conn:prepare(
@@ -382,7 +382,7 @@ end
 
 
 ---------------------------------------------------------------------------
--- Calendario: utilidades de meses/días (se definen aquí para usarlas en stats y recap)
+-- Calendar: month/day utilities (defined here for use in stats and recap)
 ---------------------------------------------------------------------------
 local MONTHS, WEEKDAYS_LONG = {}, {}
 do
@@ -407,7 +407,7 @@ end
 
 
 ---------------------------------------------------------------------------
--- Resumen principal (pestaña Estadísticas + widgets de inicio)
+-- Main summary (Stats tab + Home widgets)
 ---------------------------------------------------------------------------
 local function loadStats()
     local lastfile = G_reader_settings and G_reader_settings:readSetting("lastfile") or ""
@@ -436,9 +436,9 @@ local function loadStats()
         ok = false,
     }
 
-    -- Días de la semana: de hace 6 días a hoy
+    -- Week days: from 6 days ago to today
     for i = 6, 0, -1 do
-        local t = today0 - i * 86400 + 3600 * 12 -- mediodía, para no pisar cambios de hora
+        local t = today0 - i * 86400 + 3600 * 12 -- noon, to avoid DST shifts
         table.insert(st.week, {
             key = os.date("%Y-%m-%d", t),
             letter = package.loaded.aire_ui.dayLetter(os.date("*t", t).wday),
@@ -446,7 +446,7 @@ local function loadStats()
         })
     end
 
-    -- Pruebas: datos inventados (devtools.lua, opción "Estadísticas de prueba")
+    -- Tests: fake data (devtools.lua, "Test stats" option)
     if state.FAKE and state.FAKE.fakeStats then
         local ok_f, res = pcall(state.FAKE.fakeStats, st)
         if ok_f and res then
@@ -458,8 +458,8 @@ local function loadStats()
 
     if lfs.attributes(DB_FILE, "mode") == "file" then
         local ok, err = pcall(withDB, function(conn)
-            -- Hoy, este mes, este año y siempre: tiempo y páginas distintas, en
-            -- una sola pasada (una página cuenta si se leyó desde esa fecha)
+            -- Today, this month, this year, and all time: time and distinct pages, in
+            -- one pass (a page counts if read since that date)
             local month0 = os.time{ year = now_t.year, month = now_t.month, day = 1, hour = 0 }
             local year0 = os.time{ year = now_t.year, month = 1, day = 1, hour = 0 }
             local inner, outer = { "max(start_time) AS last", "sum(duration) AS d" }, { "count(*)", "sum(d)" }
@@ -474,8 +474,8 @@ local function loadStats()
             st.month_pages, st.month_secs = tonumber(mp) or 0, tonumber(ms) or 0
             st.year_pages, st.year_secs = tonumber(yp) or 0, tonumber(ys) or 0
 
-            -- Tiempo de cada día con lectura: de aquí salen la semana, las
-            -- comparaciones, los días leídos del mes y las rachas
+            -- Time per reading day: feeds the week, comparisons,
+            -- month reading days, and streaks
             local by_day, sorted_days = {}, {}
             local stmt = conn:prepare("SELECT date(start_time, 'unixepoch', 'localtime') AS day, sum(duration) "
                 .. "FROM page_stat_data GROUP BY day ORDER BY day")
@@ -489,7 +489,7 @@ local function loadStats()
                 row = stmt:step()
             end
             stmt:close()
-            -- Suma de los días [from, to) ("AAAA-MM-DD"; sin to, hasta el final) y cuántos son
+            -- Sum of days [from, to) ("YYYY-MM-DD"; without to, until end) and count
             local function daysBetween(from, to)
                 local secs, n = 0, 0
                 for _i, d in ipairs(sorted_days) do
@@ -506,14 +506,14 @@ local function loadStats()
             st.month_speed = calcSpeed(st.month_pages, st.month_secs)
             st.year_speed = calcSpeed(st.year_pages, st.year_secs)
 
-            -- Comparativa mes anterior (mismos días transcurridos del mes anterior)
+            -- Previous month comparison (same elapsed days of previous month)
             local prev0 = dayKey(now_t.year, now_t.month - 1, 1)
             local prev1, this0 = dayKey(now_t.year, now_t.month - 1, now_t.day + 1), dayKey(now_t.year, now_t.month, 1)
             if prev1 > this0 then prev1 = this0 end
             st.prev_month_secs = daysBetween(prev0, prev1)
             st.month_delta_pct = calcDelta(st.month_secs, st.prev_month_secs)
 
-            -- Últimos 7 días + los 7 anteriores para comparar
+            -- Last 7 days + previous 7 for comparison
             for _i, d in ipairs(st.week) do
                 d.secs = by_day[d.key] or 0
                 st.week_total = st.week_total + d.secs
@@ -522,7 +522,7 @@ local function loadStats()
                 dayKey(now_t.year, now_t.month, now_t.day - 6))
             st.week_delta_pct = calcDelta(st.week_total, st.prev_week_total)
 
-            -- Racha actual y mejor racha histórica
+            -- Current streak and all-time best streak
             local t = today0 + 3600 * 12
             if not by_day[os.date("%Y-%m-%d", t)] then t = t - 86400 end
             while by_day[os.date("%Y-%m-%d", t)] do
@@ -531,7 +531,7 @@ local function loadStats()
             end
             st.best_streak = computeBestStreak(sorted_days)
 
-            -- Libro actual: tiempo leído y velocidad en ese libro
+            -- Current book: time read and speed in that book
             if lastfile ~= "" and lfs.attributes(lastfile, "mode") == "file" then
                 local md5 = bookMD5(lastfile)
                 if md5 then
@@ -560,9 +560,9 @@ local function loadStats()
     return st
 end
 
--- Las mismas, con los hábitos del año en curso (franjas horarias, días de la
--- semana, géneros) o, si este año aún no hay lectura, del histórico completo.
--- Aparte porque son un tercio del tiempo y solo los enseña "Géneros y hábitos".
+-- Same, with current year's habits (time slots, weekdays,
+-- genres) or, if no reading this year yet, all-time.
+-- Separate because they take a third of the time and only "Genres and habits" shows them.
 local function loadHabits()
     local st = loadStats()
     if st.has_habits or not st.ok or state.FAKE then return st end
@@ -586,8 +586,8 @@ local function loadHabits()
     return st
 end
 
--- Respaldo de countFinishedYear: libros del historial con estado terminado
--- y fecha de "summary.modified" de este año (lee los .sdr: solo si hace falta)
+-- Fallback for countFinishedYear: history books with finished status
+-- and "summary.modified" date this year (reads .sdr files: only if needed)
 local function historyFinishedYear(year)
     local n = 0
     local ok_h, ReadHistory = pcall(require, "readhistory")
@@ -607,9 +607,9 @@ end
 
 
 ---------------------------------------------------------------------------
--- Calendario: datos de un mes y de un día
+-- Calendar: data for a month and a day
 ---------------------------------------------------------------------------
--- days[d] = { secs, pages }, más totales del mes
+-- days[d] = { secs, pages }, plus month totals
 local function loadMonth(year, month)
     local ckey = cacheKey("m:" .. year .. ":" .. month)
     if cache.months[ckey] then return cache.months[ckey] end
@@ -650,7 +650,7 @@ local function loadMonth(year, month)
     return res
 end
 
--- Libros leídos un día: { id_book, title, secs, pages }, de más a menos tiempo
+-- Books read on a day: { id_book, title, secs, pages }, most to least time
 local function loadDay(year, month, day)
     if state.FAKE and state.FAKE.fakeDay then
         local ok_f, flist = pcall(state.FAKE.fakeDay, year, month, day)
@@ -683,7 +683,7 @@ end
 
 
 ---------------------------------------------------------------------------
--- Recapitulación mensual o anual
+-- Monthly or annual recap
 ---------------------------------------------------------------------------
 local function populateRecapFinished(self, res, mode, year, month)
     local out = {}
@@ -832,7 +832,7 @@ local function loadRecap(self, mode, year, month)
         end
     elseif mode == "month" then
         local best_d = res.best_day and res.best_day.day
-        -- Mejor semana natural (lunes–domingo dentro del mes)
+        -- Best calendar week (Monday–Sunday within the month)
         local cur_start, cur_end, cur_secs = 1, 1, 0
         local bw_start, bw_end, bw_secs = nil, nil, 0
         for d = 1, ndays do
@@ -872,17 +872,17 @@ end
 
 
 ---------------------------------------------------------------------------
--- Borrar registros y terminados del año
+-- Delete records and finished this year
 ---------------------------------------------------------------------------
--- Borrar registros de lectura de un libro (solo de un día o de todos)
--- y restaurar su posición en ReadHistory según el último registro restante
+-- Delete reading records for a book (single day or all)
+-- and restore its ReadHistory position from the last remaining record
 local function deleteBookStats(id_book, year, month, day)
     if not id_book or lfs.attributes(DB_FILE, "mode") ~= "file" then return false end
     local md5, prev_time
     id_book = tonumber(id_book)
     if not id_book then return false end
     local ok, err = pcall(withDB, function(conn)
-        -- Todo en una transacción: o se borra y se recalcula todo, o nada
+        -- All in one transaction: either everything is deleted and recalculated, or nothing
         conn:exec("BEGIN IMMEDIATE;")
         local ok_tx, err_tx = pcall(function()
             local stmt
@@ -908,9 +908,9 @@ local function deleteBookStats(id_book, year, month, day)
             prev_time = r2 and tonumber(r2[1]) or nil
             q2:close()
 
-            -- Totales del libro como los calcula el plugin de Estadísticas
-            -- (si no, "tiempo leído" y la estimación de lo que queda
-            -- seguirían contando lo borrado hasta volver a abrir el libro)
+            -- Book totals as computed by the Stats plugin
+            -- (otherwise "time read" and remaining time estimate
+            -- would still count deleted data until reopening the book)
             local pages, secs = conn:rowexec(string.format(
                 "SELECT count(DISTINCT page), sum(duration) FROM page_stat WHERE id_book = %d;", id_book))
             local u1 = conn:prepare("UPDATE book SET last_open = ?, total_read_time = ?, total_read_pages = ? WHERE id = ?")
@@ -938,7 +938,7 @@ local function deleteBookStats(id_book, year, month, day)
                         if prev_time and prev_time > 0 then
                             ReadHistory:addItem(item.file, prev_time)
                         else
-                            -- índice exacto (sin él KOReader puede quitar otro libro)
+                            -- exact index (without it KOReader may remove another book)
                             ReadHistory:removeItem(item, idx)
                         end
                         break
@@ -950,10 +950,10 @@ local function deleteBookStats(id_book, year, month, day)
     return true
 end
 
--- Terminados del año con la misma fuente que la vista Terminados
--- (historial + Librería), salvo con estadísticas de prueba
+-- Finished this year from the same source as Finished view
+-- (history + Library), except with test stats
 local function countFinishedYear(self, st)
-    if state.FAKE then return end -- las de prueba ya traen su número
+    if state.FAKE then return end -- test stats already include their number
     local ok, books = false, nil
     if self.getFinishedBooks then ok, books = pcall(self.getFinishedBooks, self) end
     if not ok or type(books) ~= "table" then
@@ -969,7 +969,7 @@ local function countFinishedYear(self, st)
 end
 
 
--- Libros empezados (estado "reading" en ReadHistory), más tiempo y páginas desde statistics.sqlite3
+-- Started books ("reading" status in ReadHistory), plus time and pages from statistics.sqlite3
 local function loadInProgressBooks(files_only)
     local list = {}
     local seen = {}
@@ -987,7 +987,7 @@ local function loadInProgressBooks(files_only)
         end
     end
     if files_only then return list end
-    -- Si no salió ninguno pero hay lastfile activo sin terminar, incluirlo
+    -- If none came up but there is an active unfinished lastfile, include it
     if #list == 0 then
         local lf = G_reader_settings and G_reader_settings:readSetting("lastfile")
         if lf and lfs.attributes(lf, "mode") == "file" and BookList.getBookStatus(lf) ~= "complete" then

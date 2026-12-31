@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/styles/plugins/readerprogress.lua
-    Rediseño moderno (Opción B) de ReaderProgress (plugin Estadísticas):
-      - Cabecera unificada de pantalla completa (barra de estado + ‹ Progreso de lectura + subtítulo)
-      - 3 tarjetas métricas arriba (Hoy, 7 días, Media/día)
-      - Gráfico de barras vertical de los últimos 7 días
-      - Tarjeta SESIÓN ACTUAL abajo
+    Modern redesign (Option B) of ReaderProgress (Stats plugin):
+      - Unified full-screen header (status bar + ‹ Reading progress + subtitle)
+      - 3 metric cards at the top (Today, 7 days, Avg/day)
+      - Vertical bar chart of the last 7 days
+      - CURRENT SESSION card at the bottom
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -28,7 +28,7 @@ local TAG = "Aire/ReaderProgress"
 local N_ = _.ngettext
 local T = require("ffi/util").template
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local AireUI = package.loaded.aire_ui
 local S = AireUI.S
 local face = AireUI.face
@@ -49,7 +49,7 @@ local function buildDays(dates)
     for _i, d in ipairs(dates or {}) do
         if d[3] and d[2] then map[d[3]] = tonumber(d[2]) or 0 end
     end
-    -- (a mediodía de cada día: con restas de 24 h, el cambio de hora repetía uno)
+    -- (at noon each day: subtracting 24 h repeated a day on DST change)
     local today = os.date("*t")
     local days, total, active = {}, 0, 0
     for offset = 6, 0, -1 do
@@ -73,7 +73,7 @@ local function patchStatistics()
     ReaderProgress._aire_styled = true
     ReaderProgress._aire_readDailyGoalSecs = readDailyGoalSecs
 
-    -- Con el dock en el explorador, como las demás pantallas de estadísticas
+    -- With the dock in the file browser, like other stats screens
     ReaderProgress._aire_dock_tab = "stats"
     safeWrap(ReaderProgress, "init", function(orig, self, ...)
         local AireScreen = package.loaded.aire_screen
@@ -104,7 +104,7 @@ local function patchStatistics()
             show_parent = self,
         }
 
-        -- 3 tarjetas KPI unificadas (mismo lenguaje que Estadísticas / Recap)
+        -- 3 unified KPI cards (same style as Stats / Recap)
         local gap = S(10)
         local pad = S(10)
         local cw = math.floor((dock_w - 2 * gap) / 3)
@@ -128,7 +128,7 @@ local function patchStatistics()
                 LeftContainer:new{ dimen = Geom:new{ w = in_w, h = vg:getSize().h }, vg },
             }
         end
-        local today_pages = tonumber(self.today_pages) or 0 -- (KOReader lo pasa como texto)
+        local today_pages = tonumber(self.today_pages) or 0 -- (KOReader passes it as text)
         local c1 = makeKpiCard(_("Today"), fmtDur(self.today_duration),
             T(N_("%1 page", "%1 pages", today_pages), today_pages), cw)
         local c2 = makeKpiCard(_("7 days"), fmtDur(week_total),
@@ -142,7 +142,7 @@ local function patchStatistics()
             c3,
         }
 
-        -- Tarjeta inferior: Sesión actual (con velocidad págs./h si hay datos)
+        -- Bottom card: Current session (with pp./h speed if data exists)
         local ses_pad = S(10)
         local ses_in_w = dock_w - 2 * (ses_pad + Size.border.thin)
         local cur_secs = tonumber(self.current_duration) or 0
@@ -177,7 +177,7 @@ local function patchStatistics()
             LeftContainer:new{ dimen = Geom:new{ w = ses_in_w, h = ses_vg:getSize().h }, ses_vg },
         }
 
-        -- Tarjeta central: Actividad 7 días con línea de objetivo/media
+        -- Middle card: 7-day activity with goal/average line
         local sh = Screen:getHeight()
         local ch_pad = S(10)
         local ch_in_w = dock_w - 2 * (ch_pad + Size.border.thin)
@@ -202,7 +202,7 @@ local function patchStatistics()
             align = "left",
             ch_head,
             VerticalSpan:new{ width = S(10) },
-            -- El mismo gráfico que en Estadísticas (views/stats/charts.lua)
+            -- Same chart as in Stats (views/stats/charts.lua)
             AireUI.WeekBars:new{ width = ch_in_w, height = bars_h, days = days, avg_secs = ref_secs },
         }
         local chart_card = FrameContainer:new{
@@ -233,8 +233,8 @@ local function patchStatistics()
     logger.dbg("Aire/ReaderProgress: aplicado desde el plugin")
 end
 
--- Protegido: los parches de plugins se ejecutan dentro de FileManager:init y
--- un error sin pcall impediría arrancar KOReader
+-- Protected: plugin patches run inside FileManager:init and
+-- an uncaught error without pcall would prevent KOReader from starting
 userpatch.registerPatchPluginFunc("statistics", function(plugin)
     local ok, err = pcall(patchStatistics, plugin)
     if not ok then logger.warn("Aire/ReaderProgress: no se pudo aplicar:", err) end

@@ -121,7 +121,7 @@ def cmd_deploy(cfg, a):
                 tar.addfile(info, io.BytesIO(raw))
     data = buf.getvalue()
     print(f"Subiendo {len(data) / 1024:.0f} KB a {cfg['host']}...")
-    # 1) carpeta aparte: hasta el cambio, el Aire instalado no se toca
+    # 1) separate folder: until the swap, the installed Aire is untouched
     remote(cfg, f"[ -d {root}/plugins ] && rm -rf {plug}.new && mkdir {plug}.new && tar -xzf - -C {plug}.new", data)
     # 2) comprobar cada archivo
     bad = remote(cfg, f"cd {plug}.new && {{ md5sum -c - 2>&1 | grep -v ': OK$'; find . -type f | wc -l; }}",
@@ -131,7 +131,7 @@ def cmd_deploy(cfg, a):
     if lines != [str(len(sums))]:
         remote(cfg, f"rm -rf {plug}.new")
         sys.exit("La copia no ha llegado bien; el Aire instalado no se ha tocado:\n" + "\n".join(lines[:10]))
-    # 3) cambiar las carpetas; si falla el segundo paso, se deshace el primero
+    # 3) swap folders; if the second step fails, undo the first
     remote(cfg, f"""
 rm -rf {plug}.old
 if [ -d {plug} ]; then mv {plug} {plug}.old || exit 4; fi

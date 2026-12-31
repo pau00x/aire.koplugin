@@ -1,12 +1,12 @@
 --[[
     aire.koplugin/styles/ui/menulists.lua
-    Listas de KOReader sin estilo propio en Aire (catálogos OPDS, nube, Calibre,
-    marcadores de todos los libros, diccionarios, elegir carpeta, ajustes
-    avanzados, resultados de buscar en el menú…): las mismas tarjetas que las
-    demás listas (ui/list.lua), a pantalla completa y con "‹" para subir un
-    nivel. Las que Aire viste aparte (Índice, Marcadores, Búsqueda, Colecciones,
-    Atajos) se marcan con _aire_own_rows.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    KOReader lists without a custom Aire style (OPDS catalogs, cloud, Calibre,
+    all-books bookmarks, dictionaries, folder picker, advanced settings,
+    menu search results…): same cards as other
+    lists (ui/list.lua), full-screen and with "‹" to go up one
+    level. Lists Aire styles separately (TOC, Bookmarks, Search, Collections,
+    Shortcuts) are marked with _aire_own_rows.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -28,7 +28,7 @@ Menu._aire_lists_styled = true
 
 local MenuItem = getUpValue(Menu.updateItems, "MenuItem")
 
--- Filas de Menu (las de portadas de CoverBrowser las viste covers.lua)
+-- Menu rows (CoverBrowser cover rows are styled by covers.lua)
 local function isPlainRow(child)
     return type(child) == "table" and child.entry and child._underline_container
         and child.do_cover_image == nil and child.do_filename_only == nil
@@ -39,17 +39,17 @@ local function styleRow(menu, child, item_w, item_h, pad_h)
     local entry = child.entry
     local in_files = menu.genItemTableFromPath ~= nil
     local text = Menu.getMenuText(entry):gsub("\n", " ")
-    -- Visor de comprimidos: carpetas sin la barra final y en negrita, como en el explorador
+    -- Archive viewer: folders without trailing slash and in bold, like in file browser
     local is_dir = not in_files and not entry.is_file and type(entry.path) == "string" and text:match("^(.+)/$")
     if is_dir then text = is_dir end
     if child.bidi_wrap_func then text = child.bidi_wrap_func(text) end
     if child.post_text and child.post_text ~= "" then text = text .. "  " .. child.post_text end
-    -- Carpetas y lo que KOReader pone en negrita, en negrita
+    -- Folders and anything KOReader bolds, in bold
     local bold = child.bold == true or is_dir ~= nil and is_dir ~= false
     if in_files then bold = not (entry.is_file or entry.file) end
     local indent = math.min(S(48), entry.indent or 0)
     local value = child.mandatory_func and child.mandatory_func() or child.mandatory
-    -- "Autor • Título" y "(3)" de KOReader: con el separador de Aire y sin paréntesis
+    -- KOReader's "Author • Title" and "(3)": with Aire's separator and without parentheses
     if not in_files then
         text = text:gsub(" • ", " · ")
         if type(value) == "string" then value = value:gsub("%((%d+)%)$", "%1") end
@@ -57,7 +57,7 @@ local function styleRow(menu, child, item_w, item_h, pad_h)
     local card_w, card_h, gap = Lst.geometry(item_w, item_h, pad_h, { indent = indent })
     local card = Lst.card({
         title = text, bold = bold, dim = child.dim,
-        -- (con filas de alto variable o altas, el texto ocupa las líneas que quepan)
+        -- (with variable-height or tall rows, text takes as many lines as fit)
         title_lines = (menu.items_max_lines or not menu.single_line) and "fill" or 1,
         left = entry._aire_icon and { icon = entry._aire_icon } or nil,
         right = value and tostring(value) ~= "" and { text = tostring(value) } or nil,
@@ -80,19 +80,19 @@ local function styleRows(menu)
     end, S(48))
 end
 
--- Listas con sitio para el subtítulo y sin nada que poner: cuántos elementos
--- hay (en lugar de una línea vacía o de "Título (6)")
+-- Lists with room for a subtitle and nothing to show: item count
+-- (instead of a blank line or "Title (6)")
 local function countSubtitle(menu)
     local tb = menu.title_bar
     if menu.genItemTableFromPath or not (tb and tb._aire_custom_bar and tb._aire_subtitle_w) then return end
     local n = menu.item_table and #menu.item_table or 0
-    -- "Título (6)": el número pasa al subtítulo, delante de lo que ya hubiera
+    -- "Title (6)": count moves to subtitle, before anything already there
     local base, num = tostring(tb.title or ""):match("^(.-)%s*%((%d+)%)$")
     local counted = base and base ~= "" and tonumber(num) == n
     if counted then tb:setTitle(base, true) end
     if n == 0 or tb._aire_default_subtitle then return end
     if tb.subtitle and tb.subtitle ~= "" and not menu._aire_count_sub then
-        -- (y las búsquedas: "11 elementos · Consulta: pantalla")
+        -- (and searches: "11 items · Query: screen")
         local is_query = tb.subtitle:find(T(_("Query: %1"), ""), 1, true) == 1
         if counted or is_query then
             tb:setSubTitle(T(N_("%1 item", "%1 items", n), n) .. " · " .. tb.subtitle, true)
@@ -103,21 +103,21 @@ local function countSubtitle(menu)
     tb:setSubTitle(T(N_("%1 item", "%1 items", n), n), true)
 end
 
--- (updatePageInfo se llama justo después de rellenar item_group)
+-- (updatePageInfo is called right after populating item_group)
 safeWrap(Menu, "updatePageInfo", function(orig, self, ...)
     orig(self, ...)
     local ok, err = pcall(styleRows, self)
     if not ok then logger.warn("Aire/Lists: error en las filas:", err) end
     local ok_s, err_s = pcall(countSubtitle, self)
     if not ok_s then logger.warn("Aire/Lists: subtítulo:", err_s) end
-    -- "‹" ya sube un nivel (styles/ui/titlebar.lua): sin la flecha de abajo
+    -- "‹" already goes up one level (styles/ui/titlebar.lua): no bottom arrow
     if self.page_return_arrow and self.title_bar and self.title_bar._aire_custom_bar then
         self.page_return_arrow:hide()
     end
 end, TAG)
 
--- Filas por página: las que quepan con el alto cómodo de las listas, si ni la
--- lista ni el usuario (Elementos por página) piden otra cosa
+-- Rows per page: as many as fit with the comfortable list height, unless the
+-- list or the user (Items per page) asks otherwise
 safeWrap(Menu, "_recalculateDimen", function(orig, self, ...)
     if self._aire_own_rows or self.items_per_page or self.name == "filemanager"
             or G_reader_settings:has("items_per_page") then
@@ -131,8 +131,8 @@ safeWrap(Menu, "_recalculateDimen", function(orig, self, ...)
     if not ok then error(err, 0) end
 end, TAG)
 
--- Listas flotantes casi del tamaño de la pantalla (Buscar en el menú, Ajustes
--- avanzados): a pantalla completa, como las demás
+-- Floating lists nearly full screen (Menu search, Advanced
+-- settings): full-screen, like the rest
 safeWrap(Menu, "init", function(orig, self, ...)
     local sw, sh = Screen:getWidth(), Screen:getHeight()
     if self.is_popout and (self.width or sw) >= 0.85 * sw and (self.height or sh) >= 0.85 * sh then
@@ -145,7 +145,7 @@ safeWrap(Menu, "init", function(orig, self, ...)
 end, TAG)
 
 if MenuItem then
-    -- El elemento con el foco solo se subraya en filas sin tarjeta
+    -- Focused item is only underlined in cardless rows
     safeWrap(MenuItem, "onFocus", function(orig, self, ...)
         if self._aire_card then return true end
         return orig(self, ...)
@@ -153,13 +153,13 @@ if MenuItem then
 end
 
 --===========================================================================
--- Elegir carpeta o archivo (PathChooser): lista sencilla, sin portadas; tocar
--- "Usar esta carpeta" o un archivo ya lo elige (KOReader pide mantener pulsado)
+-- Folder or file picker (PathChooser): plain list, no covers; tapping
+-- "Use this folder" or a file selects it directly (KOReader requires holding)
 --===========================================================================
 local ok_pc, PathChooser = pcall(require, "ui/widget/pathchooser")
 if ok_pc and type(PathChooser) == "table" then
     local plain_recalculate, plain_update = Menu._recalculateDimen, Menu.updateItems
-    -- (como FileChooser:updateItems, que CoverBrowser cambia por la de portadas)
+    -- (like FileChooser:updateItems, which CoverBrowser replaces with covers)
     local function updateItems(self, select_number, ...)
         plain_update(self, select_number, ...)
         self.path_items[self.path] = (self.page - 1) * self.perpage + (select_number or 1)
@@ -179,7 +179,7 @@ if ok_pc and type(PathChooser) == "table" then
         for _i, item in ipairs(items) do
             local path = item.path or ""
             item.text = type(item.text) == "string" and item.text:gsub("/$", "") or item.text
-            -- (sin la estrella de "nuevo" ni los iconos de texto de KOReader)
+            -- (without the "new" star or KOReader's text icons)
             local mandatory = item.mandatory
             if type(mandatory) == "string" then
                 item.mandatory = mandatory:gsub("[\226\238\239][\128-\191][\128-\191]", ""):gsub("^%s+", ""):gsub("%s+$", "")
@@ -206,9 +206,9 @@ if ok_pc and type(PathChooser) == "table" then
 end
 
 --===========================================================================
--- Marcadores de todos los libros (BookmarkBrowser): filas del alto cómodo si el
--- usuario no ha pedido otro número, y "Marcadores" como título (el recuento,
--- debajo, salvo que haya un filtro puesto)
+-- All-books bookmarks (BookmarkBrowser): comfortable row height if the
+-- user has not set another count, and "Bookmarks" as title (count
+-- below, unless a filter is active)
 --===========================================================================
 local ok_bb, BookmarkBrowser = pcall(require, "ui/widget/bookmarkbrowser")
 if ok_bb and type(BookmarkBrowser) == "table" and type(BookmarkBrowser.updateBookmarkList) == "function" then

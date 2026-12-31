@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/views/widgets/catalog.lua
-    Catálogo de definiciones de widgets de Inicio (W y ORDER) y sus helpers
-    de datos exclusivos (nextInSeries, finishedBooks, pickQuote).
+    Home widget definitions catalog (W and ORDER) and their exclusive
+    data helpers (nextInSeries, finishedBooks, pickQuote).
 
-    Lo carga views/widgets/init.lua pasando las dependencias compartidas.
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Loaded by views/widgets/init.lua passing shared dependencies.
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 local BookList = require("ui/widget/booklist")
@@ -30,8 +30,8 @@ return function(deps)
     local openBook = deps.openBook
     local bookSheet = deps.bookSheet
 
-    -- Siguiente libro de la serie del libro actual, buscando en la base de
-    -- datos de CoverBrowser por nombre de serie (no depende de la Librería).
+    -- Next book in the current book's series, querying CoverBrowser's
+    -- database by series name (independent of Library).
     local function nextInSeries(self)
         local last = G_reader_settings:readSetting("lastfile")
         if not fileExists(last) then return nil, _("No current book") end
@@ -53,14 +53,14 @@ return function(deps)
                 row = stmt:step()
             end
         end)
-        -- Cerrar también si falla a medias: la conexión de CoverBrowser es compartida
+        -- Close even if it fails halfway: CoverBrowser's connection is shared
         if stmt then pcall(stmt.close, stmt) end
         if not ok then
             logger.warn("Aire/Widgets: error buscando la serie:", err)
             return nil, _("Could not read database")
         end
-        -- Quitar duplicados (/mnt/us y /mnt/base-us son la misma carpeta):
-        -- se queda una ruta que exista, preferiblemente en la carpeta del libro actual
+        -- Remove duplicates (/mnt/us and /mnt/base-us are the same folder):
+        -- keep an existing path, preferably in the current book's folder
         local last_dir = last:match("^(.*/)") or ""
         local last_name = last:match("([^/]+)$")
         local by_name = {}
@@ -80,7 +80,7 @@ return function(deps)
                 if not best or (b.index or math.huge) < (best.index or math.huge) then best = b end
             end
         end
-        -- Al log solo cuando cambia el resultado (Inicio se redibuja a menudo)
+        -- Log only when result changes (Home redraws often)
         local summary = series .. "#" .. tostring(idx) .. ">" .. (best and best.path or "ninguno")
         if summary ~= self._w_series_logged then
             self._w_series_logged = summary
@@ -92,7 +92,7 @@ return function(deps)
         return best
     end
 
-    -- Terminados por periodo ("month" / "year" / "all"), del más reciente al más antiguo
+    -- Finished by period ("month" / "year" / "all"), most recent to oldest
     local function finishedBooks(self, period)
         local books = self.getFinishedBooks and self:getFinishedBooks() or {}
         local now = os.date("*t")
@@ -108,7 +108,7 @@ return function(deps)
     end
     local PERIOD_LABEL = { month = _("this month"), year = _("this year"), all = _("in total") }
 
-    -- Cita del día (subrayado al azar de los libros del historial)
+    -- Quote of the day (random highlight from history books)
     local function pickQuote(self)
         local ok, RH = pcall(require, "readhistory")
         if not ok then return nil end
@@ -135,9 +135,9 @@ return function(deps)
     end
 
     ---------------------------------------------------------------------
-    -- Widgets. data(self, opts) -> tabla para dibujar; tap / hold (opcional).
-    -- needs_large: solo en grande. options(opts, set) -> filas extra de opciones.
-    -- Regla: tap = acción rápida; hold = abrir algo.
+    -- Widgets. data(self, opts) -> table to draw; tap / hold (optional).
+    -- needs_large: large only. options(opts, set) -> extra option rows.
+    -- Rule: tap = quick action; hold = open something.
     ---------------------------------------------------------------------
     local W, ORDER = {}, {}
     local function def(id, t)
@@ -162,10 +162,10 @@ return function(deps)
         tap = function(self) if self.showCalendarView then self:showCalendarView() end end,
     })
 
-    -- 2) Siguiente de la serie
+    -- 2) Next in series
     def("next_series", {
         title = _("Next in series"), icon = "aire.widget.next",
-        cache = true, -- consulta la base de datos de CoverBrowser y el estado de cada libro
+        cache = true, -- queries CoverBrowser database and each book's status
         data = function(self)
             local best, why = nextInSeries(self)
             if not best then return { label = _("NEXT"), value = "—", sub = why, small_sub = _("Next") } end
@@ -182,7 +182,7 @@ return function(deps)
     -- 3) Libro anterior
     def("previous", {
         title = _("Previous book"), icon = "aire.widget.previous",
-        cache = true, -- historial y metadatos del libro
+        cache = true, -- history and book metadata
         data = function(self)
             local ok, RH = pcall(require, "readhistory")
             local last = G_reader_settings:readSetting("lastfile")
@@ -198,7 +198,7 @@ return function(deps)
         hold = function(self, d) bookSheet(self, d.file) end, -- tocar: nada
     })
 
-    -- 4) Libro al azar (sin empezar; cambia cada vez que vuelves a Inicio)
+    -- 4) Random book (unstarted; changes each time you return to Home)
     def("random", {
         title = _("Random book"), icon = "aire.widget.shuffle",
         data = function(self)
@@ -219,7 +219,7 @@ return function(deps)
         hold = function(self, d) bookSheet(self, d.file) end, -- tocar: nada
     })
 
-    -- 5) Añadido recientemente
+    -- 5) Recently added
     def("recent", {
         title = _("Recently added"), icon = "aire.widget.new",
         data = function(self)
@@ -234,7 +234,7 @@ return function(deps)
         hold = function(self, d) bookSheet(self, d.file) end, -- tocar: nada
     })
 
-    -- 6) Cita del día
+    -- 6) Quote of the day
     def("quote", {
         title = _("Quote of the day"), icon = "aire.widget.quote", needs_large = true,
         data = function(self)
@@ -270,7 +270,7 @@ return function(deps)
         end,
     })
 
-    -- 8) Libros terminados (periodo configurable: mes / año / siempre)
+    -- 8) Finished books (configurable period: month / year / all time)
     def("finished", {
         title = _("Finished books"), icon = "aire.widget.done",
         data = function(self, opts)
@@ -332,7 +332,7 @@ return function(deps)
 
     def("goal", {
         title = _("Reading goal"), icon = "aire.widget.target", cond = hasStats,
-        -- getQuickStats ya tiene caché. El objetivo puede cambiar al cerrar el editor.
+        -- getQuickStats is already cached. Goal may change when closing editor.
         data = function(self, opts)
             local yearly = opts.goal == "yearly"
             local label = yearly and _("Yearly goal") or _("Today's goal")
@@ -483,7 +483,7 @@ return function(deps)
         hold = function(self) if self.ui.vocabbuilder then self.ui.vocabbuilder:onShowVocabBuilder() end end,
     })
 
-    -- Guardar solo el nombre y el tipo, nunca la URL ni las credenciales.
+    -- Save only name and type, never URL or credentials.
     local function sources(ui)
         local list = {}
         local seen = {}
@@ -536,14 +536,14 @@ return function(deps)
                 local opds = self.ui.opds
                 opds:onShowOPDSCatalog()
                 local browser = opds.opds_browser
-                -- La primera fila es la lista de descargas.
+                -- First row is the downloads list.
                 if browser then browser:onMenuSelect(browser.item_table[src.index + 1]) end
             else
                 local cloud = self.ui.cloudstorage
                 local base = require("cloudstorage"):new{
                     title = cloud.title, subtitle = "", settings = cloud.settings, servers = cloud.servers,
                     providers = cloud.providers, _manager = cloud, server_idx = src.index,
-                    -- que se vea en el explorador lo que se haya descargado
+                    -- so whatever was downloaded shows up in the file browser
                     close_callback = function()
                         if self.ui.file_chooser then self.ui.file_chooser:refreshPath() end
                     end,
@@ -610,14 +610,14 @@ return function(deps)
         tap = function() UIManager:setDirty(nil, "full") end,
     })
 
-    -- 15) Captura de pantalla
+    -- 15) Screenshot
     def("screenshot", {
         title = _("Screenshot"), icon = "aire.widget.camera",
         data = function() return { value = _("Capture"), label = _("screen") } end,
         tap = function() fire("Screenshot") end,
     })
 
-    -- 16) Batería
+    -- 16) Battery
     def("battery", {
         title = _("Battery"), icon = "aire.widget.battery",
         cond = function() return Device:hasBattery() end,
@@ -629,7 +629,7 @@ return function(deps)
         tap = function() fire("ShowBatteryStatistics") end,
     })
 
-    -- 17) Almacenamiento (util.diskUsage ya devuelve bytes)
+    -- 17) Storage (util.diskUsage already returns bytes)
     def("storage", {
         title = _("Storage"), icon = "aire.widget.storage",
         data = function()
@@ -647,7 +647,7 @@ return function(deps)
         title = _("Search"), icon = "aire.search",
         data = function() return { value = _("Search"), label = _("files") } end,
         tap = function() fire("ShowFileSearch") end,
-        hold = function() fire("ShowSearchResults") end, -- últimos resultados
+        hold = function() fire("ShowSearchResults") end, -- recent results
     })
 
     -- 20) Diccionario
@@ -664,7 +664,7 @@ return function(deps)
         tap = function() fire("ShowWikipediaLookup") end,
     })
 
-    -- 22) Marcadores y subrayados
+    -- 22) Bookmarks and highlights
     def("bookmarks", {
         title = _("Bookmarks and highlights"), icon = "aire.widget.highlight",
         data = function() return { title = _("Bookmarks"), sub = _("and highlights"), small_sub = _("and highlights") } end,
@@ -678,7 +678,7 @@ return function(deps)
         tap = function() fire("ShowFolderShortcutsDialog") end,
     })
 
-    -- Plugin: temporizador de lectura (readtimer)
+    -- Plugin: reading timer (readtimer)
     def("readtimer", {
         title = _("Read timer"), icon = "aire.widget.timer",
         cond = function(self) return self.ui.readtimer ~= nil end,
@@ -697,7 +697,7 @@ return function(deps)
             elseif rt.settings and rt.settings.remain_time_hours and rt.settings.remain_time_minutes then
                 rt:onStartTimer()
             else
-                rt:onShowTimer() -- aún no hay duración guardada: preguntarla
+                rt:onShowTimer() -- no saved duration yet: prompt for it
             end
             refreshSoon(self, 1)
         end,
@@ -722,7 +722,7 @@ return function(deps)
             refreshSoon(self, 1.5)
         end,
         hold = function(self)
-            -- Ajustes del SSH: las mismas opciones de su menú, en una hoja
+            -- SSH settings: same options as its menu, in a sheet
             local ssh = self.ui.SSH
             if not ssh then return end
             local tmp = {}
@@ -752,7 +752,7 @@ return function(deps)
                     table.insert(rows, {
                         text = textOf(it), checked = checked, enabled = enabled,
                         callback = cb and function(sheet)
-                            -- "touchmenu_instance" falso: updateItems redibuja la hoja
+                            -- fake "touchmenu_instance": updateItems redraws the sheet
                             local rebuilt = false
                             pcall(cb, {
                                 updateItems = function() rebuilt = true; sheet:rebuild() end,

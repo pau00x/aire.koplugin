@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/styles/ui/keyboard.lua
-    Teclado en pantalla de KOReader (VirtualKeyboard) con el estilo de Aire:
-    teclas redondeadas con borde fino, la letra de la interfaz e iconos aire.key.*.
+    KOReader on-screen keyboard (VirtualKeyboard) with Aire's style:
+    rounded keys with thin border, UI font, and aire.key.* icons.
 
-      - Las que no escriben (mayúsculas, borrar, símbolos, idioma, flechas,
-        intro), en gris; la de mayúsculas o símbolos, en negro mientras está activa.
-      - Al pulsar, la tecla sale un momento en negro.
-      - Variantes al mantener pulsada una tecla: las mismas teclas en una hoja.
-    Las distribuciones, el sitio de las teclas, los gestos y los ajustes de
-    KOReader (bordes, compacto, negrita, tamaño de letra) siguen siendo los suyos.
+      - Non-character keys (shift, backspace, symbols, language, arrows,
+        enter) in gray; shift or symbols in black while active.
+      - On press, the key flashes black briefly.
+      - Hold-key variants: same keys in a sheet.
+    Layouts, key placement, gestures, and KOReader settings
+    (borders, compact, bold, font size) remain KOReader's.
 --]]
 
 local B = ...
@@ -34,7 +34,7 @@ end
 VirtualKeyboard._aire_styled = true
 VirtualKeyboard.key_padding = S(4)
 
--- Rótulos de KOReader (los tres primeros, de su letra de símbolos) -> icono
+-- KOReader labels (first three from its symbol font) -> icon
 local ICONS = {
     ["\u{ED35}"] = "aire.key.shift", ["\u{ED31}"] = "aire.key.capslock", ["\u{E76D}"] = "aire.key.backspace",
     ["⮠"] = "aire.key.enter", ["←"] = "aire.key.left", ["→"] = "aire.key.right",
@@ -58,7 +58,7 @@ end
 safeWrap(VirtualKey, "init", function(orig, self, ...)
     local borders = G_reader_settings:nilOrTrue("keyboard_key_border")
     if borders then self.bordersize = Size.border.thin end
-    -- Letra de la interfaz en vez de la de máquina de escribir
+    -- UI font instead of monospace
     local own, get = rawget(Font, "getFace"), Font.getFace
     Font.getFace = function(font, name, ...)
         return get(font, name == "infont" and "cfont" or name, ...)
@@ -73,8 +73,8 @@ safeWrap(VirtualKey, "init", function(orig, self, ...)
     frame.radius = S(7)
     local label = center[1]
     if self.alt_label then
-        -- Rótulo y signo de la esquina, uno sobre otro. El signo, más pequeño
-        -- que en KOReader: con la letra de la interfaz chocaba con el rótulo
+        -- Label and corner symbol, one above the other. Symbol smaller
+        -- than in KOReader: with the UI font it collided with the label
         local corner, old = label[2], label[2][1]
         corner[1] = TextWidget:new{ text = self.alt_label, bold = self.bold or false, fgcolor = old.fgcolor, padding = 0,
             face = Font:getFace("cfont", math.max(8, math.floor(self.face.orig_size * 0.6))) }
@@ -83,14 +83,14 @@ safeWrap(VirtualKey, "init", function(orig, self, ...)
         label = label[1][1]
     elseif not self.icon and ICONS[self.label] then
         label:free()
-        -- (el globo ocupa todo su dibujo; los demás dejan margen)
+        -- (globe fills its whole drawing; others leave margin)
         local scale = self.label == "🌐" and 0.9 or 1.4
         local size = math.min(math.ceil(self.face.size * scale), center.dimen.w, center.dimen.h)
         label = B.ToneIcon:new{ icon = ICONS[self.label], size = size }
         center[1] = label
     end
     self._aire_label = not self.icon and label or nil
-    -- (KOReader marca con COLOR_LIGHT_GRAY la que está activa)
+    -- (KOReader marks the active one with COLOR_LIGHT_GRAY)
     if frame.background == Blitbuffer.COLOR_LIGHT_GRAY then
         setTone(self, BLACK, WHITE)
     elseif isSpecial(self) then
@@ -98,7 +98,7 @@ safeWrap(VirtualKey, "init", function(orig, self, ...)
     end
 end, TAG)
 
--- Al pulsar: en negro. KOReader dibujaba un recuadro cuadrado por dentro
+-- On press: in black. KOReader drew a square box inside
 safeWrap(VirtualKey, "invert", function(orig, self, invert, hold)
     if invert then
         self._aire_rest = self._aire_rest or { self[1].background, self._aire_label and self._aire_label.fgcolor }
@@ -110,7 +110,7 @@ safeWrap(VirtualKey, "invert", function(orig, self, invert, hold)
     self:update_keyboard(hold, true)
 end, TAG)
 
--- Con botones de dirección: la tecla elegida, con el borde negro y grueso
+-- With D-pad buttons: selected key with thick black border
 safeWrap(VirtualKey, "onFocus", function(orig, self)
     self[1].color = BLACK
     return orig(self)
@@ -127,7 +127,7 @@ safeWrap(VirtualKeyPopup, "init", function(orig, self, ...)
     frame.background = WHITE
     frame.color = BLACK
     frame.radius = S(10)
-    -- La letra original (KOReader la pone en gris oscuro)
+    -- Original font (KOReader makes it dark gray)
     for _i, row in ipairs(self.layout) do
         for _j, key in ipairs(row) do
             if key[1].background == Blitbuffer.COLOR_LIGHT_GRAY then key[1].background = AireUI.GRAY_CARD end
@@ -141,7 +141,7 @@ safeWrap(VirtualKeyboard, "addKeys", function(orig, self, ...)
     if not frame then return end
     frame.background = WHITE
     frame.color = WHITE
-    -- Raya de arriba solo si encima no hay una hoja (editor a pantalla completa)
+    -- Top line only if there is no sheet above (full-screen editor)
     safeWrap(frame, "paintTo", function(orig_paint, fr, bb, x, y)
         orig_paint(fr, bb, x, y)
         local parent = self.inputbox and self.inputbox.parent

@@ -1,18 +1,18 @@
 --[[
     aire.koplugin/dev/pc/readme_shots.lua
-    Capturas para el README, con libros libres de derechos. Se lanza desde el PC
-    con "scripts/pc.py readme" (dev/pc/autorun.lua) sobre una copia desechable
-    de la biblioteca y en inglés: no hace falta dejar nada como estaba.
+    Screenshots for the README, with public-domain books. Run from PC
+    with "scripts/pc.py readme" (dev/pc/autorun.lua) on a disposable copy
+    of the library in English: no need to restore anything.
       dofile(...)(aire, config, dir, out, on_done)
-        dir      carpeta con los .epub
-        out      carpeta de las capturas
+        dir      folder with the .epub files
+        out      screenshots folder
         on_done  on_done(error | nil)
 
-    Libro actual = el nº 1 de una serie con más libros (prefiere Anne of Green
-    Gables, luego Sherlock Holmes), sus compañeros de serie sin leer (así
-    "Siguiente" es el nº 2); de los demás, 2 leyéndose, ~40 % terminados
-    (uno cada 17 días), uno en pausa y el resto nuevos. Las estadísticas son una
-    base de datos de verdad con esas lecturas: todas las capturas cuadran.
+    Current book = #1 of a series with more books (prefers Anne of Green
+    Gables, then Sherlock Holmes), its series siblings unread (so
+    "Next" is #2); of the rest, 2 reading, ~40 % finished
+    (one every 17 days), one on hold, and the rest new. Stats are a
+    real database with those readings: all screenshots match up.
 --]]
 
 return function(aire, config, dir, out, on_done)
@@ -38,10 +38,10 @@ return function(aire, config, dir, out, on_done)
     require("device"):getPowerDevice().getCapacity = function() return 80 end
     G_reader_settings:saveSetting("home_dir", dir)
     config.demo, config.demo_stats, config.demo_widgets = false, false, false
-    config.home_widgets = nil -- los de una instalación nueva
+    config.home_widgets = nil -- those of a fresh install
 
-    -- Lecturas de cada libro en la base de datos de Estadísticas: todos los días
-    -- de las últimas tres semanas y casi todos los de antes
+    -- Readings for each book in the Stats database: every day
+    -- of the last three weeks and almost every day before
     local function writeStats(plan_by_file, info)
         math.randomseed(7)
         local conn = require("lua-ljsqlite3/init").open(
@@ -67,7 +67,7 @@ return function(aire, config, dir, out, on_done)
                 for i, day in ipairs(days) do
                     done = done + day.w
                     local upto = i == #days and total or math.floor(total * done / weight)
-                    -- Hoy, justo ahora; los demás días, en uno a tres ratos
+                    -- Today, right now; other days, in one to three sessions
                     local t = os.date("*t", os.time() - day.ago * 86400)
                     local hours = ({ { 21 }, { 8, 22 }, { 14, 20 }, { 8, 15, 21 } })[math.random(4)]
                     if day.ago == 0 then hours = { 0 } end
@@ -92,7 +92,7 @@ return function(aire, config, dir, out, on_done)
         conn:close()
     end
 
-    -- Estados, historial y colecciones, con los datos que ha leído CoverBrowser
+    -- Statuses, history, and collections, using data read by CoverBrowser
     local current, current_series
     local function plan()
         local info = {}
@@ -111,7 +111,7 @@ return function(aire, config, dir, out, on_done)
             local sr = info[f].series
             if sr then series_count[sr] = (series_count[sr] or 0) + 1 end
         end
-        -- Candidatos: nº 1 (o el número más bajo) de cada serie con 2+ libros
+        -- Candidates: #1 (or lowest number) of each series with 2+ books
         local best = {}
         for _i, f in ipairs(books) do
             local sr = info[f].series
@@ -136,7 +136,7 @@ return function(aire, config, dir, out, on_done)
         end
         local now = os.time()
         local n_done = math.max(2, math.floor(#others * 0.4))
-        -- last = hace cuántos días se leyó por última vez; span = días que duró
+        -- last = how many days ago it was last read; span = days it took
         local p = {}
         p[current] = { status = "reading", pct = 0.54, last = 0, span = 9 }
         for i, f in ipairs(others) do
@@ -173,7 +173,7 @@ return function(aire, config, dir, out, on_done)
         G_reader_settings:saveSetting("lastfile", current)
         ReadHistory.hist = {}
         for _i, h in ipairs(hist_items) do pcall(ReadHistory.addItem, ReadHistory, h.f, h.t, true) end
-        -- Colecciones: Favoritos (un libro de cada autor, hasta 4), Gothic y Adventure
+        -- Collections: Favorites (one book per author, up to 4), Gothic, and Adventure
         local coll, coll_settings = {}, {}
         local function addColl(name, files, order)
             if #files == 0 then return end
@@ -203,7 +203,7 @@ return function(aire, config, dir, out, on_done)
 
     local function shot(name)
         UIManager:forceRePaint()
-        -- En grises, como la pantalla del Kindle
+        -- Grayscale, like the Kindle screen
         local bb = Blitbuffer.new(Screen.bb:getWidth(), Screen.bb:getHeight(), Blitbuffer.TYPE_BB8)
         bb:blitFrom(Screen.bb)
         bb:writePNG(out .. "/" .. name .. ".png")
@@ -215,7 +215,7 @@ return function(aire, config, dir, out, on_done)
         if top and top ~= aire.ui then UIManager:close(top) end
     end
     local function reader() return require("apps/reader/readerui").instance end
-    -- Página de un día: la casilla con más libros de la vista Libros
+    -- Day page: the cell with the most books in the Books view
     local function openDay()
         aire.ui.statistics:onShowCalendarView()
         local st, best = UIManager._window_stack, nil
@@ -230,7 +230,7 @@ return function(aire, config, dir, out, on_done)
         { run = function()
             for _i, f in ipairs(books) do BIM:extractBookInfo(f, { max_cover_w = 600, max_cover_h = 900 }) end
         end },
-        -- Ya con los datos de los libros: estados, historial y colecciones
+        -- Once book metadata is ready: statuses, history, and collections
         { run = function() plan() end, wait = 1 },
         { run = function() aire:invalidateWidgetData(); aire:showHome() end, wait = 2 },
         { run = function() shot("home") end },

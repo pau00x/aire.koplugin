@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/views/stats/recap.lua
-    Resumen mensual, anual y de todo el tiempo, y Géneros y hábitos, que usa sus
-    mismas tarjetas.
-      Pág. 1: casillas, ritmo, hitos y más leídos
-      Pág. 2: géneros, cuándo lees y días de la semana
-    Lo carga views/stats/init.lua.
+    Monthly, annual, and all-time recap, and Genres and habits, which uses the
+    same cards.
+      P. 1: cells, rhythm, milestones, and most read
+      P. 2: genres, when you read, and days of the week
+    Loaded by views/stats/init.lua.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -60,7 +60,7 @@ return function(Aire, ctx, Data, Charts, Parts)
         return card(CenterContainer:new{ dimen = Geom:new{ w = inner_w, h = h }, vg }, w, { padding = 0, height = h + 2 * Size.border.thin })
     end
 
-    -- Tarjeta individual de hito: etiqueta izq, dato dcha, valor principal en negrita debajo (2 líneas compactas)
+    -- Individual milestone card: label left, detail right, bold main value below (2 compact lines)
     local function hitCard(cw, label, main_val, sub_val)
         local pad = S(9)
         local inner_w = cw - 2 * (pad + Size.border.thin)
@@ -132,7 +132,7 @@ return function(Aire, ctx, Data, Charts, Parts)
                 end),
         }
 
-        -- Hitos en tarjetas individuales (2x2 en todos los modos)
+        -- Milestones in individual cards (2x2 in all modes)
         local hits = {}
         if mode == "all" and recap.best_year then
             table.insert(hits, { _("Best year"), tostring(recap.best_year.year), fmtDuration(recap.best_year.secs) })
@@ -185,7 +185,7 @@ return function(Aire, ctx, Data, Charts, Parts)
             end
         end
 
-        -- Tarjeta de ritmo + Tarjeta "Más leídos": garantizamos que TODO quepa encima del paginador y dock
+        -- Rhythm card + "Most read" card: ensure EVERYTHING fits above pager and dock
         local rpad = S(9)
         local r_inner = w - 2 * (rpad + Size.border.thin)
         local rhythm_lbl
@@ -202,7 +202,7 @@ return function(Aire, ctx, Data, Charts, Parts)
         if #hits > 0 then base_h = base_h + hits_vg:getSize().h + card_gap end
         local r_chrome = 2 * (rpad + Size.border.thin) + rl_w:getSize().h + S(6)
 
-        -- Probar 3 libros, luego 2, luego 1 en "Más leídos" para no pisar jamás el paginador
+        -- Try 3 books, then 2, then 1 in "Most read" so it never overlaps the pager
         local top_card = nil
         local free_bars = avail_bottom - base_h - r_chrome
         if #recap.top_books > 0 then
@@ -240,13 +240,13 @@ return function(Aire, ctx, Data, Charts, Parts)
         end
     end
 
-    -- Géneros, franjas y días de la semana (Resumen, 2.ª página, y Géneros y hábitos)
+    -- Genres, time slots, and weekdays (Recap, 2nd page, and Genres and habits)
     local function appendHabitCards(content, w, recap, avail_bottom)
         local card_gap = S(10)
         local pad = S(10)
         local inner_w = w - 2 * (pad + Size.border.thin)
 
-        -- 1. Tarjeta Géneros más leídos (Top 5 normalizados en el idioma de KOReader)
+        -- 1. Top genres card (Top 5 normalized in KOReader's language)
         local g_vg = VerticalGroup:new{
             align = "left",
             sectionLabel(_("MOST READ GENRES")),
@@ -272,12 +272,12 @@ return function(Aire, ctx, Data, Charts, Parts)
         end
         local genres_card = card(LeftContainer:new{ dimen = Geom:new{ w = inner_w, h = g_vg:getSize().h }, g_vg }, w, { padding = pad })
 
-        -- En horizontal, Cuándo lees y Días de la semana van una al lado de la otra
+        -- In landscape, When you read and Days of the week sit side by side
         local side_by_side = Screen:getWidth() > Screen:getHeight()
         local card_w = side_by_side and math.floor((w - card_gap) / 2) or w
         inner_w = card_w - 2 * (pad + Size.border.thin)
 
-        -- 2. Tarjeta Cuándo lees (cabecera + 4 franjas horarias dentro de tarjeta)
+        -- 2. When you read card (header + 4 time slots inside card)
         local fav_slot_w = nil
         if recap.fav_slot and recap.time_slots then
             for _i, s in ipairs(recap.time_slots) do
@@ -335,7 +335,7 @@ return function(Aire, ctx, Data, Charts, Parts)
             end
             table.insert(slots_vg, srow)
         end
-        -- 3. Tarjeta Días de la semana (altura dinámica para no pisar jamás el paginador)
+        -- 3. Days of the week card (dynamic height so it never overlaps the pager)
         local fav_wd_w = nil
         if recap.fav_weekday and recap.weekdays and recap.weekdays[recap.fav_weekday] and recap.weekdays[recap.fav_weekday].secs > 0 then
             local lua_wday = (recap.fav_weekday % 7) + 1
@@ -363,7 +363,7 @@ return function(Aire, ctx, Data, Charts, Parts)
             })
         end
         local wd_inner_h = wd_vg:getSize().h
-        if side_by_side then -- (las dos, igual de altas: crecen las franjas)
+        if side_by_side then -- (both same height: time slots stretch)
             local extra = math.max(0, wd_inner_h - slots_h)
             for _i, box in ipairs(slot_boxes) do
                 box.height = box.height + extra
@@ -425,7 +425,7 @@ return function(Aire, ctx, Data, Charts, Parts)
             end,
         })
 
-        -- Subtítulo común (ui/screen.lua): días leídos + comparativa vs periodo anterior
+        -- Shared subtitle (ui/screen.lua): days read + comparison vs. previous period
         local sub_txt, sub_delta
         if recap.total_secs == 0 and #recap.finished_books == 0 then
             sub_txt = mode == "all" and _("All time")
@@ -484,10 +484,10 @@ return function(Aire, ctx, Data, Charts, Parts)
         })
         table.insert(content, VerticalSpan:new{ width = S(8) })
 
-        -- Navegador de periodo (‹ Noviembre 2026 › / ‹ 2026 › / Todo el tiempo centrado)
+        -- Period navigator (‹ November 2026 › / ‹ 2026 › / All time centered)
         if mode == "all" then
             table.insert(content, CenterContainer:new{
-                dimen = Geom:new{ w = w, h = S(32) }, -- (como periodNav)
+                dimen = Geom:new{ w = w, h = S(32) }, -- (like periodNav)
                 TextWidget:new{ text = _("All time"), face = face(true, 16), fgcolor = BLACK, padding = 0 },
             })
         else
@@ -519,7 +519,7 @@ return function(Aire, ctx, Data, Charts, Parts)
         else
             local avail_bottom = sh - dock_area - pager_h - S(10)
             if sw > sh then
-                -- Horizontal: las mismas tarjetas, en las páginas que hagan falta
+                -- Landscape: same cards, across as many pages as needed
                 local gap = S(10)
                 local all = VerticalGroup:new{ align = "left" }
                 appendRecapPage1(self, all, w, recap, mode, sh * 2)
@@ -529,7 +529,7 @@ return function(Aire, ctx, Data, Charts, Parts)
                 local pages, used = { {} }, 0
                 for _i, item in ipairs(all) do
                     local ch = item:getSize().h
-                    if ch > gap then -- (los huecos entre tarjetas se ponen al montar la página)
+                    if ch > gap then -- (gaps between cards are added when building the page)
                         if #pages[#pages] > 0 and used + gap + ch > budget then
                             table.insert(pages, {})
                             used = 0
@@ -657,7 +657,7 @@ return function(Aire, ctx, Data, Charts, Parts)
         table.insert(content, (package.loaded.aire_screen.subtitle(w, table.concat(sub_parts, " · "))))
         table.insert(content, VerticalSpan:new{ width = S(10) })
 
-        -- Las mismas tarjetas que la 2.ª página del Resumen
+        -- Same cards as the 2nd page of Recap
         local dock = self:buildNavBar(w)
         local dock_area = package.loaded.aire_screen.dockReserve(dock)
         appendHabitCards(content, w, st, Screen:getHeight() - dock_area - S(8))

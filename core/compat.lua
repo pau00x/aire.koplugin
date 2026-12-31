@@ -1,17 +1,17 @@
 --[[
     aire.koplugin/core/compat.lua
-    Comprobación al arrancar KOReader (una vez por sesión):
+    Check on KOReader startup (once per session):
 
-      - Busca parches (patches/*.lua) y plugins (*.koplugin) nuevos desde la
-        última vez y los apunta (se avisa de cuáles son).
-      - Si alguno es incompatible con Aire (porque el plugin ya
-        hace lo mismo o choca con él), lo desactiva:
-          · parches: se renombran a "<nombre>.disabled"
-          · plugins: se marcan como desactivados en los ajustes de KOReader
-        y avisa de cuáles y de que hay que reiniciar para que surta efecto.
+      - Finds patches (patches/*.lua) and plugins (*.koplugin) added since the
+        last run and records them (warns which ones they are).
+      - If any is incompatible with Aire (because the plugin already
+        does the same thing or conflicts with it), disables it:
+          · patches: renamed to "<name>.disabled"
+          · plugins: marked as disabled in KOReader settings
+        and warns which ones and that a restart is required for it to take effect.
 
-    Se puede apagar en el menú: Aire → Avanzado → "Comprobar parches y
-    plugins al arrancar" (config.compat_check).
+    Can be turned off in the menu: Aire → Advanced → "Check patches and
+    plugins on startup" (config.compat_check).
 --]]
 
 local DataStorage = require("datastorage")
@@ -20,8 +20,8 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local _ = require("gettext")
 
--- Parches de la comunidad que Aire ya incluye o con los que choca
--- (nombre del archivo -> motivo)
+-- Community patches that Aire already includes or conflicts with
+-- (file name -> reason)
 local CONFLICT_PATCHES = {
     ["2-statusbar-better-compact.lua"] = _("the plugin has its own status bar"),
     ["2-button-dialog-style.lua"]    = _("included in Aire"),
@@ -38,7 +38,7 @@ local CONFLICT_PATCHES = {
     ["20-faded-finished-books.lua"]  = _("conflicts with plugin covers"),
 }
 
--- Plugins que sustituyen el explorador o la pantalla principal
+-- Plugins that replace the file browser or the main screen
 local CONFLICT_PLUGINS = {
     projecttitle = _("replaces the file browser and covers"),
     simpleui     = _("replaces the home screen"),
@@ -46,7 +46,7 @@ local CONFLICT_PLUGINS = {
 }
 
 local M = {}
--- Guarda de sesión en un módulo persistente (por si se llama a M.run más de una vez)
+-- Session guard in a persistent module (in case M.run is called more than once)
 local session = require("apps/filemanager/filemanager")
 
 local function listPatches()
@@ -74,7 +74,7 @@ local function listPlugins()
     return out
 end
 
--- Devuelve la lista de cambios (para poder probarlo); muestra el aviso si hay algo
+-- Returns the list of changes (for testing); shows the notice if anything changed
 function M.run(config, saveConfig)
     if session._aire_compat_done or not config.compat_check then return end
     session._aire_compat_done = true
@@ -82,7 +82,7 @@ function M.run(config, saveConfig)
     local patches, patch_dir = listPatches()
     local plugins = listPlugins()
 
-    -- Nuevos desde la última vez
+    -- New since last time
     local known = type(config.compat_known) == "table" and config.compat_known or nil
     local new_items = {}
     if known then
@@ -125,14 +125,14 @@ function M.run(config, saveConfig)
     end
     if changed_plugins then G_reader_settings:saveSetting("plugins_disabled", plugins_disabled) end
 
-    -- Guardar lo que hay ahora para la próxima vez
+    -- Save what is present now for next time
     local now_known = {}
     for name in pairs(patches) do now_known["patch:" .. name] = true end
     for name in pairs(plugins) do now_known["plugin:" .. name] = true end
     config.compat_known = now_known
     saveConfig()
 
-    -- Lo que se acaba de desactivar ya sale en su apartado: no repetirlo en "nuevos"
+    -- Newly disabled items already appear in their own section: do not repeat in "new"
     if #disabled > 0 and #new_items > 0 then
         local shown = {}
         for _i, n in ipairs(new_items) do

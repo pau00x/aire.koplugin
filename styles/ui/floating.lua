@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/ui/floating.lua
-    Ventanas flotantes de KOReader: tocar fuera para cerrar con su tamaño real y borde fino; con las hojas
-    activadas (opción "sheets"), avisos, diccionario, notas al pie y ventanas con teclado van como hoja
-    inferior (sección 21 y ventanas con teclado). Los menús anclados siguen flotando.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    KOReader floating windows: tap outside to close with real size and thin border; with sheets
+    enabled ("sheets" setting), notices, dictionary, footnotes, and keyboard windows become bottom
+    sheets (section 21 and keyboard windows). Anchored menus keep floating.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -25,9 +25,9 @@ local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 
 --===========================================================================
--- 18) "TOCAR FUERA PARA CERRAR" CON EL TAMAÑO REAL DE LA VENTANA
---     (ver liveRect: el dimen de MovableContainer conserva el tamaño de la
---     primera vez que se pintó)
+-- 18) "TAP OUTSIDE TO CLOSE" WITH REAL WINDOW SIZE
+--     (see liveRect: MovableContainer's dimen keeps the size from the
+--     first time it was painted)
 --===========================================================================
 do
     local ok_bd, BD_ = pcall(require, "ui/widget/buttondialog")
@@ -49,11 +49,11 @@ do
 end
 
 --===========================================================================
--- 19) BORDE FINO EN LAS VENTANAS FLOTANTES
---     Informativas (QR, progreso) y de escribir o buscar (InputDialog,
---     MultiInputDialog, diccionario): su borde grueso (Size.border.window)
---     pasa a ser el fino de las hojas (con las hojas activadas, además van
---     abajo: sección 21 y ventanas con teclado).
+-- 19) THIN BORDER ON FLOATING WINDOWS
+--     Informational (QR, progress) and input/search (InputDialog,
+--     MultiInputDialog, dictionary): their thick border (Size.border.window)
+--     becomes the thin sheet border (with sheets enabled, they also go
+--     at the bottom: section 21 and keyboard windows).
 --===========================================================================
 do
     local function thinBorders(w, depth)
@@ -89,20 +89,20 @@ do
 end
 
 --===========================================================================
--- 20) VENTANAS FLOTANTES TAN ANCHAS COMO EL DOCK
---     Mensajes, escribir / buscar y diccionario: mismo ancho que el dock de
---     la Pantalla de inicio (antes 2/3 o 0,8 de la pantalla). No se tocan las
---     de pantalla completa ni la ventana grande del diccionario.
+-- 20) FLOATING WINDOWS AS WIDE AS THE DOCK
+--     Messages, input / search, and dictionary: same width as the Home
+--     screen dock (previously 2/3 or 0.8 of screen). Full-screen windows
+--     and the large dictionary window are untouched.
 --===========================================================================
 do
-    -- InfoMessage: fuente cfont 15 y ancho ajustado al contenido (hasta dockWidth)
+    -- InfoMessage: cfont 15 font and width fitted to content (up to dockWidth)
     safeWrap(InfoMessage, "init", function(orig_im_init, self, ...)
         if not self.face then
             self.face = Font:getFace(self.monospace_font and "infont" or "cfont", 15)
         end
         if B.uiOpt("sheets") and rawget(self, "width") == nil and not self.image then
-            -- Como hoja inferior (sección 21): texto a todo el ancho de la hoja,
-            -- a la izquierda
+            -- As bottom sheet (section 21): text full width of the sheet,
+            -- left-aligned
             self.width = package.loaded.aire_screen.sheetInnerWidth()
             if rawget(self, "alignment") == nil then self.alignment = "left" end
         elseif rawget(self, "width") == nil and not self.image and type(self.text) == "string" then
@@ -119,9 +119,9 @@ do
         return orig_im_init(self, ...)
     end, TAG)
 
-    local INPUT_FACE = Font:getFace("cfont", package.loaded.aire_screen.SHEET.BODY_FONT) -- texto dentro de las cajas
-    local FIELD_LABEL_FACE = Font:getFace("cfont", package.loaded.aire_screen.SHEET.ROW_FONT) -- títulos de los campos (MultiInputDialog)
-    local NOTE_BOX_HEIGHT = 150                        -- caja de notas: ~6 líneas (antes, todo el alto)
+    local INPUT_FACE = Font:getFace("cfont", package.loaded.aire_screen.SHEET.BODY_FONT) -- text inside boxes
+    local FIELD_LABEL_FACE = Font:getFace("cfont", package.loaded.aire_screen.SHEET.ROW_FONT) -- field titles (MultiInputDialog)
+    local NOTE_BOX_HEIGHT = 150                        -- note box: ~6 lines (previously full height)
 
     local function patchInputDialog(mod_path, flag, is_multi)
         local ok_id, Cls = pcall(require, mod_path)
@@ -129,7 +129,7 @@ do
             Cls[flag] = true
             safeWrap(Cls, "init", function(orig_init, self, ...)
                 local pad = S_(SHEET_PAD)
-                -- Como hoja (encima del teclado): ancho de hoja; si no, el del dock
+                -- As sheet (above keyboard): sheet width; otherwise dock width
                 local as_sheet = B.uiOpt("sheets") and not self.fullscreen
                 local w = as_sheet and package.loaded.aire_screen.sheetWidth() or dockWidth()
                 if not self.fullscreen then
@@ -142,7 +142,7 @@ do
                     if rawget(self, "text_face") == nil then
                         self.text_face = Font:getFace("cfont", 15)
                     end
-                    -- "   2026-11-17 10:00:00 • Página 1" (con marcas de dirección) -> "17 nov 2026 · Página 1"
+                    -- "   2026-11-17 10:00:00 • Page 1" (with direction marks) -> "17 Nov 2026 · Page 1"
                     if type(self.description) == "string" then
                         local y, mo, d, rest = self.description:match("(%d%d%d%d)%-(%d%d)%-(%d%d) %d%d:%d%d:%d%d[^ ]*(.*)$")
                         if y then
@@ -153,18 +153,18 @@ do
                     if rawget(self, "description_face") == nil then
                         self.description_face = Font:getFace("cfont", 13)
                     end
-                    -- Texto de la caja: la x_smallinfofont de KOReader es muy grande
+                    -- Box text: KOReader's x_smallinfofont is very large
                     if rawget(self, "input_face") == nil then
                         self.input_face = INPUT_FACE
                     end
-                    -- Sin los espacios fijos encima y debajo de la caja
+                    -- Without fixed spaces above and below the box
                     if not is_multi and rawget(self, "condensed") == nil then
                         self.condensed = true
                     end
-                    -- "Usar todo el alto" (nota de un marcador, editar el texto
-                    -- subrayado…): la caja ocupaba todo el sitio sobre el teclado y
-                    -- la ventana quedaba pegada arriba. Caja de unas 6 líneas (con
-                    -- desplazamiento si hay más texto) y la ventana entera a la vista.
+                    -- "Use full height" (bookmark note, editing highlighted
+                    -- text…): box took all space above the keyboard and the
+                    -- window stuck to the top. Box of ~6 lines (scrolling
+                    -- if more text) and the whole window stays in view.
                     if not is_multi and rawget(self, "use_available_height") then
                         self.use_available_height = false
                         if rawget(self, "text_height") == nil then
@@ -173,26 +173,26 @@ do
                     end
                 end
                 if self.fullscreen and not is_multi and B.withSheetButtons then
-                    -- Editor de texto a pantalla completa: caja y botones con el
-                    -- margen de las pantallas y el estilo de los demás botones
+                    -- Full-screen text editor: box and buttons with screen
+                    -- margin and same style as other buttons
                     local side = S_(package.loaded.aire_screen.METRICS.SIDE)
                     self.button_padding, self.input_margin = side, side
                     self.text_width = Screen:getWidth() - 2 * (side + Size.padding.default + Size.border.inputtext)
                     return B.withSheetButtons(orig_init, self, ...)
                 end
                 local res
-                -- (los argumentos se capturan aquí: nunca usar ... dentro de una closure)
+                -- (arguments are captured here: never use ... inside a closure)
                 local args, nargs = { ... }, select("#", ...)
                 local multi_layout = is_multi and not self.fullscreen
                 local orig_getFace
                 if multi_layout then
-                    -- MultiInputDialog hace los campos al 90 % del ancho y centrados
-                    -- (más sangría que el título y los botones). Su init llama antes
-                    -- a InputDialog.init: ese init (el de abajo, is_multi = false)
-                    -- deja un ancho con el que el 90 % es justo el de los campos
-                    -- alineados con el título. Aquí se restaura al terminar.
+                    -- MultiInputDialog makes fields 90 % wide and centered
+                    -- (more indent than title and buttons). Its init first calls
+                    -- InputDialog.init: that init (below, is_multi = false)
+                    -- leaves a width whose 90 % matches fields
+                    -- aligned with the title. Restored here when done.
                     self._aire_multi_dock_w = w
-                    -- Títulos de los campos: KOReader usa una fuente fija (x_smallinfofont)
+                    -- Field titles: KOReader uses a fixed font (x_smallinfofont)
                     orig_getFace = Font.getFace
                     Font.getFace = function(font, name, ...)
                         if name == "x_smallinfofont" then return FIELD_LABEL_FACE end
@@ -212,8 +212,8 @@ do
                     self._aire_multi_dock_w = nil
                 end
                 if not ok_init then error(err, 0) end
-                -- Nombre de cada campo: alineado con su caja y más cerca de ella que
-                -- de la anterior
+                -- Each field label: aligned with its box and closer to it than
+                -- to the previous one
                 if multi_layout and self.dialog_frame and self.input_fields then
                     local ok_l, err_l = pcall(function()
                         local field_w = w - 2 * pad - 2 * Size.border.thin
@@ -235,33 +235,33 @@ do
                     self.dialog_frame.padding_bottom = math.max(0, pad - Size.span.vertical_default)
                     if self.dialog_frame.resetLayout then self.dialog_frame:resetLayout() end
                 end
-                -- InputDialog.init dentro de MultiInputDialog: el ancho con el que su
-                -- 90 % deja la caja (ancho + 2·(relleno + borde)) entre los rellenos
-                -- de la hoja, alineada con el título y los botones
+                -- InputDialog.init inside MultiInputDialog: the width whose
+                -- 90 % places the box (width + 2·(padding + border)) between the sheet's
+                -- paddings, aligned with title and buttons
                 if not is_multi and self._aire_multi_dock_w then
                     local field_w = self._aire_multi_dock_w - 2 * pad
                         - 2 * (Size.padding.default + Size.border.inputtext)
                     self.width = math.ceil((field_w + 0.5) / 0.9)
                 end
-                -- Hoja pegada encima del teclado (o abajo si no está), con el
-                -- margen y las esquinas de las hojas. Si no cabe, centrada como
-                -- en KOReader (BottomContainer cortaría la parte de arriba).
+                -- Sheet docked above the keyboard (or at bottom if absent), with sheet
+                -- margin and corners. If it does not fit, centered as in
+                -- KOReader (BottomContainer would clip the top).
                 if as_sheet then
                     local ok_p, err_p = pcall(function()
                         local SH = package.loaded.aire_screen.SHEET
                         if self.dialog_frame then self.dialog_frame.radius = S_(SH.RADIUS) end
-                        -- (la de varios campos monta su propio marco; self.movable es
-                        -- el que InputDialog hizo antes, con una sola caja vacía)
+                        -- (multi-field dialog builds its own frame; self.movable is
+                        -- the one InputDialog built earlier, with a single empty box)
                         local frame = is_multi and self.dialog_frame or self.movable or self.dialog_frame
                         local root = self[1]
                         if not (frame and root and root.dimen) then return end
-                        -- (con el teclado, encima; sin él, sin tapar la barra del lector)
+                        -- (with keyboard, above it; without, not covering reader bar)
                         local avail = root.dimen.h
                             - (self.keyboard_visible and S_(SH.MARGIN) or package.loaded.aire_screen.sheetBottom())
                         local frame_h = frame:getSize().h
-                        -- Medir deja guardada la disposición: quien abre la ventana
-                        -- puede añadir filas después (addWidget) y quedarían sin
-                        -- posición (VerticalGroup:paintTo, _offsets nil)
+                        -- Measuring caches layout: the window's caller
+                        -- may add rows afterward (addWidget) and they would lack
+                        -- positions (VerticalGroup:paintTo, _offsets nil)
                         local rows = is_multi and self.dialog_frame[1] or self.vgroup
                         if rows and rows.resetLayout then rows:resetLayout() end
                         if frame_h > avail then return end
@@ -270,14 +270,14 @@ do
                             dimen = Geom:new{ x = 0, y = 0, w = root.dimen.w, h = avail },
                             frame,
                         }
-                        -- El hueco hasta el teclado, en blanco (asomaba lo de detrás)
+                        -- Gap down to the keyboard, in white (background showed through)
                         if self.keyboard_visible then
                             local r = S_(SH.RADIUS)
                             local strip = Geom:new{ x = 0, y = avail - r, w = root.dimen.w, h = r + S_(SH.MARGIN) }
                             safeWrap(self[1], "paintTo", function(orig_paint, box, bb, ...)
                                 bb:paintRect(strip.x, strip.y, strip.w, strip.h, package.loaded.aire_ui.WHITE)
                                 if not box._aire_strip then
-                                    box._aire_strip = strip -- (al cerrar se repinta: sheet_widgets.lua)
+                                    box._aire_strip = strip -- (on close it repaints: sheet_widgets.lua)
                                     require("ui/uimanager"):setDirty(nil, "ui", strip)
                                 end
                                 return orig_paint(box, bb, ...)
@@ -295,8 +295,8 @@ do
 
     local DICT_BOTTOM_GAP = 10
 
-    -- Ejecuta fn con Size.padding.large cambiado (márgenes internos de algunas
-    -- ventanas de KOReader, que lo toman de ahí al montarse)
+    -- Runs fn with Size.padding.large changed (inner margins of some
+    -- KOReader windows, which read it when built)
     local function withLargePadding(v, fn, ...)
         local old = Size.padding.large
         Size.padding.large = v
@@ -313,42 +313,42 @@ do
         safeWrap(DictQuickLookup, "init", function(orig_dq_init, self, ...)
             local large = self.is_wiki_fullpage or G_reader_settings:isTrue("dict_largewindow") or self.temp_large_window
             if large then return orig_dq_init(self, ...) end
-            -- Como hoja inferior (elegido: siempre abajo): ancho de hoja y la
-            -- cabecera común (ui/sheet.lua); si no, flotante del ancho del dock
+            -- As bottom sheet (chosen: always at bottom): sheet width and
+            -- shared header (ui/sheet.lua); otherwise floating at dock width
             local as_sheet = B.uiOpt("sheets")
             if rawget(self, "width") == nil then
                 self.width = as_sheet and package.loaded.aire_screen.sheetWidth() or dockWidth()
             end
             local init = orig_dq_init
             local pad = S_(package.loaded.aire_screen.SHEET.PAD)
-            -- Letra de la definición: la del contenido de las hojas (BODY_FONT) si
-            -- el usuario no ha elegido otra en KOReader (Diccionario → Tamaño de
-            -- letra); se pone solo mientras se monta, sin guardarla
+            -- Definition font: sheet body font (BODY_FONT) if
+            -- the user has not chosen another in KOReader (Dictionary → Font
+            -- size); set only while building, without saving it
             local body_tmp = as_sheet and G_reader_settings:hasNot("dict_font_size")
             if body_tmp then
                 G_reader_settings:saveSetting("dict_font_size", package.loaded.aire_screen.SHEET.BODY_FONT)
             end
             if as_sheet then
-                -- Márgenes de hoja dentro: el título, la palabra, la definición y
-                -- los botones a SHEET.PAD del borde (y ese mismo hueco entre bloques)
+                -- Sheet margins inside: title, word, definition, and
+                -- buttons at SHEET.PAD from edge (and same gap between blocks)
                 init = function(d, ...)
                     return withLargePadding(pad, package.loaded.aire_sheet.withSheetTitleBarAt, pad, orig_dq_init, d, ...)
                 end
             end
-            -- Hueco bajo los botones (y, como hoja, el margen de los lados)
+            -- Gap below buttons (and, as sheet, side margin)
             local gap_b = as_sheet and math.max(0, pad - Size.span.vertical_default) or S_(DICT_BOTTOM_GAP)
-            -- Ventana flotante del diccionario (mantener pulsada una palabra):
-            -- botones redondeados y esquinas como las hojas de Aire
+            -- Floating dictionary window (holding a word):
+            -- rounded buttons and corners like Aire sheets
             local res
             if B.withSheetButtons then
-                -- (sin ensanchar los botones: la ventana es más estrecha que una
-                -- hoja y se salían por la derecha). Margen lateral = el de abajo
-                -- (VerticalSpan final de la tabla + DICT_BOTTOM_GAP): la tabla se
-                -- estrecha lo que falta respecto a Size.padding.default
+                -- (without widening buttons: window is narrower than a
+                -- sheet and they overflowed right). Side margin = bottom one
+                -- (final VerticalSpan of table + DICT_BOTTOM_GAP): table
+                -- narrows by the difference from Size.padding.default
                 local ButtonTable = require("ui/widget/buttontable")
                 local side = Size.span.vertical_default + gap_b
                 rawset(ButtonTable, "_aire_shrink", 2 * math.max(0, side - Size.padding.default))
-                -- Como hoja, sin "Cerrar" (se cierra tocando fuera o con Atrás)
+                -- As sheet, no "Close" (closed by tapping outside or Back)
                 if as_sheet then rawset(ButtonTable, "_aire_drop_close", true) end
                 local ok_i, r = pcall(function(...) return { B.withSheetButtons(init, self, ...) } end, ...)
                 rawset(ButtonTable, "_aire_shrink", nil)
@@ -363,8 +363,8 @@ do
                 res = r
             end
             if as_sheet and self[1] and self.region then
-                -- Abajo, con el margen de las hojas (pisando la barra de estado
-                -- del lector, como las demás hojas)
+                -- At bottom, with sheet margin (overlapping the reader
+                -- status bar, like other sheets)
                 local bottom = package.loaded.aire_screen.sheetBottom()
                 self.align = "bottom"
                 self.region = Geom:new{ x = 0, y = 0, w = Screen:getWidth(), h = Screen:getHeight() - bottom }
@@ -377,8 +377,8 @@ do
             end
             if self.dict_frame then
                 self.dict_frame.radius = S_(B.SHEET_RADIUS or 14)
-                -- (El icono "edit" se resuelve a aire.edit en core/icons.lua)
-                -- Hueco bajo los botones (quedaban pegados al borde de la ventana)
+                -- (The "edit" icon resolves to aire.edit in core/icons.lua)
+                -- Gap below buttons (they sat flush against the window border)
                 local vg = self.dict_frame[1]
                 if type(vg) == "table" and vg.resetLayout and not vg._aire_bottom_gap then
                     vg._aire_bottom_gap = true
@@ -392,10 +392,10 @@ do
 end
 
 --===========================================================================
--- 21) AVISOS COMO HOJA INFERIOR
---     Mensajes (InfoMessage), código QR y barra de progreso: abajo, con el
---     ancho, el borde, las esquinas y el relleno de las hojas (ui/screen.lua,
---     SHEET). Se cierran como siempre (tocar o esperar).
+-- 21) NOTICES AS BOTTOM SHEET
+--     Messages (InfoMessage), QR code, and progress bar: at bottom, with
+--     sheet width, border, corners, and padding (ui/screen.lua,
+--     SHEET). Closed as usual (tap or wait).
 --===========================================================================
 if B.uiOpt("sheets") then
     local AireScreen = package.loaded.aire_screen
@@ -420,8 +420,8 @@ if B.uiOpt("sheets") then
         }
     end
 
-    -- Título común de los avisos: "Aviso", o el que pase quien lo muestra
-    -- (aire_title; false = sin título)
+    -- Default notice title: "Notice", or whatever the caller passes
+    -- (aire_title; false = no title)
     local _ = require("gettext")
     local VerticalGroup = require("ui/widget/verticalgroup")
 
@@ -450,7 +450,7 @@ if B.uiOpt("sheets") then
             local ok, err = pcall(function()
                 local frame = self[1] and self[1][1]
                 if not (frame and frame[1]) then return end
-                -- El código, centrado en la hoja
+                -- Code centered in the sheet
                 local inner = AireScreen.sheetInnerWidth()
                 frame[1] = VerticalGroup:new{ align = "left",
                     package.loaded.aire_sheet.title(require("gettext")("QR code"), inner),
@@ -465,10 +465,10 @@ if B.uiOpt("sheets") then
         end, TAG)
     end
 
-    -- Notas a pie de página (al tocar una nota en el libro): KOReader las pone a
-    -- todo el ancho, con una línea arriba y los márgenes del libro. Como hoja:
-    -- se montan creyendo que la pantalla mide lo que una hoja, con el relleno de
-    -- las hojas a los lados, y luego van abajo con su marco
+    -- Footnotes (tapping a note in the book): KOReader places them
+    -- full width, with a top line and book margins. As sheet:
+    -- built thinking screen width is sheet width, with sheet padding
+    -- on the sides, then placed at bottom with its frame
     local ok_fw, FootnoteWidget = pcall(require, "ui/widget/footnotewidget")
     if ok_fw and type(FootnoteWidget) == "table" then
         local LineWidget = require("ui/widget/linewidget")
@@ -483,20 +483,20 @@ if B.uiOpt("sheets") then
             end
             local had = rawget(Screen, "getWidth")
             Screen.getWidth = function() return inner_w end
-            -- (arriba y abajo del texto, el relleno de las hojas)
+            -- (above and below text, sheet padding)
             local res = { pcall(B.withLargePadding, S_(SH.PAD), orig_init, self, ...) }
             Screen.getWidth = had
             if not res[1] then error(res[2], 0) end
             table.remove(res, 1)
             local ok, err = pcall(function()
-                -- Toques en toda la pantalla (se montó con el ancho de la hoja)
+                -- Taps across the full screen (built with sheet width)
                 for _k, ev in pairs(self.ges_events or {}) do
                     local r = ev[1] and ev[1].range
                     if type(r) == "table" and r.w then r.w = sw end
                 end
                 local c = self.container
                 if not c then return end
-                -- Sin la línea gruesa de arriba: la hoja ya tiene su borde
+                -- Without thick top line: sheet already has its border
                 local vg = c[1]
                 if vg and not isA(vg[1], LineWidget) then vg = vg[1] end
                 if vg and isA(vg[1], LineWidget) then vg[1].background = Blitbuffer.COLOR_WHITE end
@@ -513,7 +513,7 @@ if B.uiOpt("sheets") then
     local ok_pb, ProgressbarDialog = pcall(require, "ui/widget/progressbardialog")
     if ok_pb and type(ProgressbarDialog) == "table" then
         safeWrap(ProgressbarDialog, "init", function(orig_init, self, ...)
-            -- Letras de hoja: título (TITLE_FONT, negrita) y subtítulo (SUB_FONT)
+            -- Sheet fonts: title (TITLE_FONT, bold) and subtitle (SUB_FONT)
             local SH = AireScreen.SHEET
             local orig_getFace = Font.getFace
             Font.getFace = function(font, name, ...)
@@ -529,7 +529,7 @@ if B.uiOpt("sheets") then
                 local frame = self[1]
                 local vg = frame and frame[1]
                 if not vg then return end
-                -- Título y subtítulo a la izquierda; la barra, al ancho de la hoja
+                -- Title and subtitle left-aligned; bar at sheet width
                 local LeftContainer = require("ui/widget/container/leftcontainer")
                 local inner = AireScreen.sheetInnerWidth()
                 vg.align = "left"

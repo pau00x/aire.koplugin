@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/styles/ui/base.lua
-    Funciones compartidas por las piezas de styles/ui/. Se carga la primera:
-    TouchMenuItem se captura aquí ANTES de que nadie envuelva TouchMenu.
+    Functions shared by pieces of styles/ui/. Loaded first:
+    TouchMenuItem is captured here BEFORE anyone wraps TouchMenu.
 --]]
 
 local Device = require("device")
@@ -10,19 +10,19 @@ local TouchMenu = require("ui/widget/touchmenu")
 local logger = require("logger")
 local userpatch = require("userpatch")
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 
--- (Las opciones de Interfaz del menú se quitaron: todo activado siempre)
+-- (Interface menu options were removed: everything always enabled)
 local function uiOpt(_key) return true end
 
 local function isA(w, class) return type(w) == "table" and getmetatable(w) == class end
 
--- getUpValue seguro: userpatch.getUpValue revienta (y KOReader no arranca) si la
--- función no existe, p. ej. cuando cambia el nombre de un método en una versión.
--- Recuadro real de un widget ya pintado. FrameContainer y MovableContainer
--- solo guardan ancho y alto la PRIMERA vez que se pintan (después solo
--- actualizan x/y), así que si el contenido cambia de tamaño su dimen se queda
--- con el tamaño viejo y "tocar fuera para cerrar" falla en la zona sobrante.
+-- Safe getUpValue: userpatch.getUpValue crashes (and KOReader fails to start) if the
+-- function does not exist, e.g. when a method name changes in a release.
+-- Actual bounding box of a painted widget. FrameContainer and MovableContainer
+-- only save width and height the FIRST time they paint (afterward they only
+-- update x/y), so if content changes size their dimen keeps
+-- the old size and "tap outside to close" fails in the leftover area.
 local function liveRect(w)
     local d = w and w.dimen
     if not (d and d.x and d.y) then return d end
@@ -31,25 +31,25 @@ local function liveRect(w)
     return Geom:new{ x = d.x, y = d.y, w = size.w, h = size.h }
 end
 
--- Tamaños de archivo ("33,3 kB"): los decimales, como en el idioma elegido
+-- File sizes ("33.3 kB"): decimals formatted for the chosen locale
 package.loaded.aire_ui.safeWrap(require("util"), "getFriendlySize", function(orig, ...)
     return package.loaded.aire_ui.decimal(orig(...))
 end, "Aire/UI")
 
--- Ancho del dock de la Pantalla de inicio (pantalla - 2 × SIDE): el máximo de
--- las ventanas que siguen flotando
+-- Home screen dock width (screen - 2 × SIDE): maximum width for
+-- windows that still float
 local function dockWidth()
     return Screen:getWidth() - 2 * Screen:scaleBySize(SIDE)
 end
 
 local getUpValue = package.loaded.aire_ui.getUpValue
 
--- Capturar los upvalues ANTES de envolver ninguna función: una vez envuelta,
--- la función nueva ya no contiene los locales del módulo original.
+-- Capture upvalues BEFORE wrapping any function: once wrapped,
+-- the new function no longer holds the original module's locals.
 local TouchMenuItem = getUpValue(TouchMenu.updateItems, "TouchMenuItem")
 
--- Los parches de plugins se ejecutan dentro de FileManager:init; si fallan sin
--- protección, KOReader no llega a arrancar. Aquí solo dejan un aviso en el log.
+-- Plugin patches run inside FileManager:init; if they fail
+-- unprotected, KOReader cannot start. Here they only log a warning.
 local function safePluginPatch(plugin_name, fn)
     userpatch.registerPatchPluginFunc(plugin_name, function(plugin)
         local ok, err = pcall(fn, plugin)
@@ -57,13 +57,13 @@ local function safePluginPatch(plugin_name, fn)
     end)
 end
 
--- Medidas compartidas por varias piezas (hojas inferiores y menú superior)
+-- Metrics shared by several pieces (bottom sheets and top menu)
 -- stylua: ignore start
-local SHEET = package.loaded.aire_screen.SHEET -- medidas de las hojas (ui/screen.lua)
+local SHEET = package.loaded.aire_screen.SHEET -- sheet metrics (ui/screen.lua)
 local SHEET_MARGIN              = SHEET.MARGIN
 local SHEET_RADIUS              = SHEET.RADIUS
 local MENU_SIDE_INSET           = SHEET.MENU_SIDE_INSET
-local CONFIRM_BOX_AS_SHEET      = uiOpt("confirm_sheet")   -- confirmaciones (tienen opciones) como hoja inferior, texto a la izquierda
+local CONFIRM_BOX_AS_SHEET      = uiOpt("confirm_sheet")   -- confirmations (have options) as bottom sheet, left-aligned text
 -- stylua: ignore end
 
 return {

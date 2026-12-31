@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/styles/ui/touchmenu.lua
-    Menú superior (TouchMenu): submenús con chevron y valor en gris, pestañas, pie con hora y batería, separadores suaves.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    Top menu (TouchMenu): submenus with chevron and gray value, tabs, footer with time and battery, soft separators.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -28,12 +28,12 @@ local _ = require("gettext")
 local Screen = Device.screen
 
 -- stylua: ignore start
-local SUBMENU_CHEVRON           = true   -- activar "Nombre        valor ›" en TouchMenu
-local SHOW_VALUE_ON_RIGHT       = true   -- false: solo mover el chevron, sin separar el valor
-local MAX_VALUE_CHARS           = 24     -- valores más largos no se separan
-local CHEVRON_SCALE             = 0.55   -- tamaño del chevron respecto al alto del texto
+local SUBMENU_CHEVRON           = true   -- enable "Name        value ›" in TouchMenu
+local SHOW_VALUE_ON_RIGHT       = true   -- false: only move chevron, without splitting value
+local MAX_VALUE_CHARS           = 24     -- longer values are not split
+local CHEVRON_SCALE             = 0.55   -- chevron size relative to text height
 local MENU_SIDE_INSET = B.MENU_SIDE_INSET
-local CLEAN_TOUCH_MENU          = true   -- pie "14:32 · 85%" en gris y separadores suaves
+local CLEAN_TOUCH_MENU          = true   -- footer "14:32 · 85%" in gray and soft separators
 local SHEET_MARGIN = B.SHEET_MARGIN
 local SHEET_RADIUS = B.SHEET_RADIUS
 local safeWrap = package.loaded.aire_ui.safeWrap
@@ -41,7 +41,7 @@ local TAG = "Aire/UI"
 -- stylua: ignore end
 
 --===========================================================================
--- 3) SUBMENÚS CON CHEVRON FINO Y VALOR EN GRIS A LA DERECHA
+-- 3) SUBMENUS WITH THIN CHEVRON AND GRAY VALUE ON THE RIGHT
 --===========================================================================
 if SUBMENU_CHEVRON then
     if not TouchMenuItem then logger.warn("Aire/UI: no se encontró TouchMenuItem (chevron desactivado)") end
@@ -56,10 +56,10 @@ if SUBMENU_CHEVRON then
                 return item.sub_item_table ~= nil or item.sub_item_table_func ~= nil
             end
 
-            -- Submenús con más cosas que la lista de opciones, pero cuyo texto de
-            -- KOReader ya es "Nombre: valor" (Letra, Reglas de tipografía)
+            -- Submenus with more than an option list, whose KOReader text
+            -- is already "Name: value" (Font, Style tweaks)
             local VALUE_IN_TEXT = { change_font = true, typography = true }
-            local STAR = "\226\152\133" -- ★: opción por defecto (solo dentro del submenú)
+            local STAR = "\226\152\133" -- ★: default option (only inside the submenu)
 
             local function getMenuTextNoArrow(item)
                 if not hasSubmenu(item) then
@@ -70,9 +70,9 @@ if SUBMENU_CHEVRON then
                     return text
                 end
                 split_values[item] = nil
-                -- Texto junto a la flecha SOLO si el submenú es un selector (opciones
-                -- de radio) y hay una elegida: entonces se ve cuál. En el resto,
-                -- todo el texto a la izquierda.
+                -- Text next to arrow ONLY if the submenu is a selector (radio
+                -- options) and one is selected: then show which. Otherwise,
+                -- all text stays on the left.
                 local selected
                 if type(item.sub_item_table) == "table" then
                     for _i, sub in ipairs(item.sub_item_table) do
@@ -80,7 +80,7 @@ if SUBMENU_CHEVRON then
                             local ok_c, on = true, sub.checked
                             if sub.checked_func then ok_c, on = pcall(sub.checked_func) end
                             if ok_c and on then
-                                -- (con la opción desactivada no se enseña: parecería activa)
+                                -- (not shown when option is disabled: would look active)
                                 local ok_e, enabled = true, sub.enabled
                                 if sub.enabled_func then ok_e, enabled = pcall(sub.enabled_func) end
                                 if ok_e and enabled ~= false and (enabled or not sub.enabled_func) then
@@ -98,8 +98,8 @@ if SUBMENU_CHEVRON then
                     if name and name ~= "" and value then
                         local chars = util.splitToChars(value)
                         if chars and #chars <= MAX_VALUE_CHARS then
-                            -- Con mayúscula, como las opciones de los paneles
-                            -- (las unidades cortas, "mm", se quedan igual)
+                            -- Capitalized, like panel options
+                            -- (short units like "mm" stay unchanged)
                             split_values[item] = #chars > 3 and package.loaded.aire_ui.capitalize(value) or value
                             return name
                         end
@@ -161,8 +161,8 @@ if SUBMENU_CHEVRON then
                 local reserved = chevron_size + gap + edge
                     + (self._value_widget and (self._value_widget:getSize().w + gap) or 0)
                 if text_widget then
-                    -- margen izquierdo + ancho de la casilla (checkmark_tap_width
-                    -- = casilla + 2 × padding.default)
+                    -- left margin + checkbox width (checkmark_tap_width
+                    -- = checkbox + 2 × padding.default)
                     local left_used = edge + math.max(0, (self.checkmark_tap_width or 0) - 2 * Size.padding.default)
                     local available = self.dimen.w - left_used - reserved
                     if text_widget:getSize().w > available and available > 0 then
@@ -203,21 +203,21 @@ if SUBMENU_CHEVRON then
 end
 
 --===========================================================================
--- 7) MENÚ DESPLEGABLE SUPERIOR (TOUCHMENU) MÁS LIMPIO
+-- 7) CLEANER TOP DROPDOWN MENU (TOUCHMENU)
 --===========================================================================
 if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
     TouchMenu._clean_style_patched = true
 
-    -- Texto de los menús como el resto del plugin (filas de las hojas: cfont 15,
-    -- alto 44; textos secundarios: 13). Se usa el TouchMenuItem capturado al
-    -- principio del archivo: volver a buscarlo aquí en TouchMenu.updateItems
-    -- daba nil (la sección 2.3 ya la ha envuelto) y el menú se quedaba con la
-    -- letra de KOReader (smallinfofont 22), mucho más grande que lo demás.
+    -- Menu text like the rest of the plugin (sheet rows: cfont 15,
+    -- height 44; secondary text: 13). Uses TouchMenuItem captured at the
+    -- top of the file: looking it up again in TouchMenu.updateItems
+    -- returned nil (section 2.3 already wrapped it) and the menu kept
+    -- KOReader's font (smallinfofont 22), much larger than everything else.
     if TouchMenuItem then
         TouchMenuItem.face = Font:getFace("cfont", 15)
-        -- Margen lateral de cada fila: la casilla (o el texto) empieza a
-        -- MENU_SIDE_INSET del borde, igual que los separadores, la flecha del
-        -- pie y el botón de encendido. KOReader usaba padding.default (5).
+        -- Side margin of each row: checkbox (or text) starts at
+        -- MENU_SIDE_INSET from the edge, matching separators, footer arrow,
+        -- and power button. KOReader used padding.default (5).
         if not TouchMenuItem._aire_side_inset then
             TouchMenuItem._aire_side_inset = true
             safeWrap(TouchMenuItem, "init", function(orig_tmi_init_inset, self)
@@ -227,10 +227,10 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                 local edge = Screen:scaleBySize(MENU_SIDE_INSET)
                 f.padding_left = edge
                 f.padding_right = edge
-                -- Sangría solo en las filas con casilla: KOReader reserva el hueco
-                -- de la casilla en TODAS las filas, así que los textos sin casilla
-                -- quedaban metidos hacia dentro. Sin casilla (no hay checked_func)
-                -- se quita el hueco y el texto empieza en el margen.
+                -- Indent only on rows with checkbox: KOReader reserves checkbox
+                -- space on ALL rows, so checkboxless labels were indented
+                -- inward. Without a checkbox (no checked_func)
+                -- the gap is removed and text starts at the margin.
                 local hg = f[1]
                 local mark_w = 0
                 if hg and hg[1] then
@@ -241,8 +241,8 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                         hg:resetLayout()
                     end
                 end
-                -- Ancho del texto: hasta el margen derecho, o hasta el valor gris
-                -- y la flecha › si los hay (los pinta la sección 3)
+                -- Text width: up to right margin, or up to the gray value
+                -- and › arrow if present (painted by section 3)
                 local right = edge
                 if self._chevron then
                     right = right + self._chevron:getSize().w + Size.padding.default
@@ -274,8 +274,8 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
         self.width = Screen:getWidth() - 2 * m - 2 * bw
         self.split_color = Blitbuffer.COLOR_LIGHT_GRAY
         self.split_height = Size.line.thin
-        self.item_height = Screen:scaleBySize(44) -- igual que las filas de las hojas
-        self.fface = Font:getFace("cfont", 13)    -- pie (hora · batería), como los textos grises
+        self.item_height = Screen:scaleBySize(44) -- same as sheet rows
+        self.fface = Font:getFace("cfont", 13)    -- footer (time · battery), like gray text
         orig_TouchMenu_init(self)
         if self.bar then
             if self.bar[1] then
@@ -293,11 +293,11 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                 end
             end
             if self.bar.icon_widgets and self.bar.bar_icon_group then
-                -- Pestañas: KOReader reparte los iconos con separadores y un hueco
-                -- elástico antes del último, calculados para su tamaño de botón.
-                -- Aquí se rehace la fila entera: N casillas iguales, cada una con
-                -- su píldora centrada, y se ajustan la zona táctil (dimen) y el
-                -- destello de IconButton (padding_left / padding_top) a la casilla.
+                -- Tabs: KOReader distributes icons with separators and a stretch
+                -- gap before the last one, sized for its button size.
+                -- Here the whole row is rebuilt: N equal cells, each with
+                -- its centered pill, fitting touch zone (dimen) and
+                -- IconButton flash (padding_left / padding_top) to the cell.
                 local Widget = require("ui/widget/widget")
                 local bar_ref = self.bar
                 local tabs = self.tab_item_table or {}
@@ -312,11 +312,11 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                 local pill_r = Screen:scaleBySize(10)
                 local vpad = Screen:scaleBySize(6)
                 local slot_h = pill_h + 2 * vpad
-                -- Los reemplazos generales de appbar.* viven en core/icons.lua.
-                -- Aquí solo queda la excepción contextual del menú superior:
-                --   appbar.filebrowser con remember == false (volver a la biblioteca):
-                --   icono de Librería si el libro se abrió desde la Pantalla de inicio
-                --   (modo Librería) y de carpeta si se abrió desde el explorador.
+                -- General appbar.* replacements live in core/icons.lua.
+                -- Only the top-menu contextual exception stays here:
+                --   appbar.filebrowser with remember == false (return to library):
+                --   Library icon if the book was opened from the Home screen
+                --   (Library mode) and folder icon if opened from the file browser.
                 local back_icon = "aire.folder"
                 local aire_cfg = G_reader_settings:readSetting("aire")
                 if type(aire_cfg) == "table" and aire_cfg.enabled ~= false
@@ -325,7 +325,7 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                 end
 
                 local group = bar_ref.bar_icon_group
-                for i = #group, 1, -1 do group[i] = nil end -- sin free: los IconButton se reutilizan
+                for i = #group, 1, -1 do group[i] = nil end -- no free: IconButton instances are reused
                 table.insert(group, HorizontalSpan:new{ width = side + math.floor(extra / 2) })
                 for idx, ib in ipairs(bar_ref.icon_widgets) do
                     local tab = tabs[idx]
@@ -367,14 +367,14 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                         dimen = Geom:new{ w = slot_w, h = slot_h },
                         pill_box,
                     }
-                    -- Destello al tocar: IconButton invierte self.image en
+                    -- Tap flash: IconButton inverts self.image at
                     -- (dimen.x + padding_left, dimen.y + padding_top)
                     ib.padding_left = math.floor((slot_w - pill_w) / 2) + math.floor((pill_w - icon_sz) / 2)
                     ib.padding_right = slot_w - icon_sz - ib.padding_left
                     ib.padding_top = math.floor((slot_h - pill_h) / 2) + math.floor((pill_h - icon_sz) / 2)
                     ib.padding_bottom = slot_h - icon_sz - ib.padding_top
-                    -- Zona táctil = casilla entera. Es la MISMA tabla que el rango
-                    -- de sus gestos, así que se cambia en el sitio (no se sustituye).
+                    -- Touch zone = entire cell. Same table as its gesture
+                    -- range, so it is mutated in place (not replaced).
                     if ib.dimen then
                         ib.dimen.w, ib.dimen.h = slot_w, slot_h
                     else
@@ -383,8 +383,8 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                     table.insert(group, ib)
                 end
                 group:resetLayout()
-                -- Línea bajo las pestañas: con el mismo margen lateral que los
-                -- separadores de las filas (KOReader la dibuja de borde a borde)
+                -- Line under tabs: same side margin as row
+                -- separators (KOReader draws it edge to edge)
                 local vg_bar = bar_ref[1] and bar_ref[1][1]
                 local sep = bar_ref.bar_sep
                 if vg_bar and sep and sep.dimen and vg_bar[2] == sep then
@@ -418,8 +418,8 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                     local tab = tabs[idx]
                     ib.callback = function()
                         if orig_cb then orig_cb() end
-                        -- Las pestañas que solo hacen algo (volver a la biblioteca)
-                        -- no se marcan: KOReader tampoco las recuerda
+                        -- Action-only tabs (return to library)
+                        -- are not highlighted: KOReader does not remember them either
                         if not (tab and tab.remember == false) then styleTabs(idx) end
                     end
                 end
@@ -467,9 +467,9 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                 self:closeMenu()
                 local UIManager = require("ui/uimanager")
                 UIManager:nextTick(function()
-                    -- La hoja de encendido la exporta main.lua en el módulo
-                    -- FileManager, así funciona también dentro del lector (antes se
-                    -- mandaba un evento "ShowPowerDialog" que KOReader no tiene)
+                    -- Power sheet is exported by main.lua on the FileManager
+                    -- module, so it also works inside the reader (previously it
+                    -- sent a "ShowPowerDialog" event that KOReader does not have)
                     local FM = require("apps/filemanager/filemanager")
                     if FM.aire_showPowerSheet then
                         local ok, err = pcall(FM.aire_showPowerSheet)
@@ -481,15 +481,15 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
                 return true
             end
             table.insert(self.device_info, pwr_ic)
-            table.insert(self.device_info, HorizontalSpan:new{ width = Screen:scaleBySize(MENU_SIDE_INSET) }) -- margen derecho, igual que las filas
+            table.insert(self.device_info, HorizontalSpan:new{ width = Screen:scaleBySize(MENU_SIDE_INSET) }) -- right margin, same as rows
             if self.device_info.resetLayout then self.device_info:resetLayout() end
         end
         if self.footer and self.footer[1] and self.footer[1][1] and self.footer[1][1].setIcon then
-            -- Flecha ↑ del pie al mismo margen que las filas (KOReader la separaba
-            -- un 3,3 % del ancho). setIcon vuelve a montar el botón con este padding.
-            -- Tamaño 24 como los iconos de las pestañas (KOReader la pinta a 40 y
-            -- con el trazo del SVG quedaba mucho más gruesa); el relleno vertical
-            -- mantiene el alto y la zona táctil del botón original.
+            -- Footer ↑ arrow at the same margin as rows (KOReader inset it
+            -- 3.3 % of width). setIcon rebuilds the button with this padding.
+            -- Size 24 like tab icons (KOReader draws it at 40 and
+            -- with the SVG stroke it looked much thicker); vertical padding
+            -- preserves the original button's height and touch zone.
             local up = self.footer[1][1]
             local up_sz = Screen:scaleBySize(24)
             local up_vpad = math.max(0, math.floor(((up.height or up_sz) - up_sz) / 2))
@@ -497,10 +497,10 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
             up.padding_left = Screen:scaleBySize(MENU_SIDE_INSET)
             up.padding_right = Screen:scaleBySize(MENU_SIDE_INSET)
             up.padding_top, up.padding_bottom = up_vpad, up_vpad
-            up.icon = nil -- para que setIcon vuelva a montar el botón con el tamaño nuevo
+            up.icon = nil -- so setIcon rebuilds the button at the new size
             up:setIcon("aire.chevron.up")
         end
-        -- Separadores entre filas: mismo margen lateral que el contenido
+        -- Row separators: same side margin as content
         local sl = self.split_line
         if sl and sl[1] and sl[2] and sl[3] and sl[2].dimen and self.item_width then
             local edge = Screen:scaleBySize(MENU_SIDE_INSET)
@@ -536,7 +536,7 @@ if CLEAN_TOUCH_MENU and not TouchMenu._clean_style_patched then
         end
         local ti = self.time_info
         if ti and ti.text then
-            -- Rehacer el texto "14:32 · 85%" (sin "⌁" ni icono de batería) en gris y más pequeño
+            -- Rebuild "14:32 · 85%" text (without "⌁" or battery icon) in gray and smaller
             local face_changed = ti.text_font_size ~= 13 or ti.text_font_face ~= "cfont"
             ti.text_font_face = "cfont"
             ti.text_font_size = 13

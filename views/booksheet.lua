@@ -1,38 +1,38 @@
 --[[
     aire.koplugin/views/booksheet.lua
-    Se carga una vez desde main.lua.
+    Loaded once from main.lua.
 
-    Sustituye el menú técnico de pulsación larga sobre un libro por una ficha
-    limpia y directa, y añade también una ficha de acciones al mantener pulsada
-    una serie (grupos de la Librería de Aire, colecciones, y las carpetas de
-    serie del parche de la comunidad "Automatic Book Series" si está instalado).
+    Replaces the technical long-press menu on a book with a clean,
+    direct book sheet, and also adds an action sheet when holding
+    a series (Aire Library groups, collections, and series folders from
+    the "Automatic Book Series" community patch if installed).
 
-    1) Al mantener pulsado un LIBRO:
+    1) Holding a BOOK:
        ╭──────────────────────────────────────────╮
-       │  Título del libro                        │
-       │  Autor                                   │
-       │  Serie #1 · 42% · 215 / 512 págs.        │
+       │  Book title                              │
+       │  Author                                  │
+       │  Series #1 · 42% · 215 / 512 pp.         │
        ├──────────────────────────────────────────┤
-       │   Leyendo ✓   │   En pausa   │ Terminado │
+       │   Reading ✓   │   On hold    │ Finished  │
        ├──────────────────────────────────────────┤
-       │       Sinopsis       │  Info del libro   │
-       │            Añadir a colección            │
+       │       Synopsis       │    Book info      │
+       │            Add to collection             │
        ├──────────────────────────────────────────┤
-       │       Eliminar       │   Más opciones…   │
+       │        Delete        │   More options…   │
        ╰──────────────────────────────────────────╯
-       ("Más opciones…" abre el diálogo completo original de KOReader).
+       ("More options…" opens KOReader's original full dialog).
 
-    2) Al mantener pulsada una SERIE:
+    2) Holding a SERIES:
        ╭──────────────────────────────────────────╮
-       │  Nombre de la serie                      │
-       │  Autor                                   │
-       │  4 libros · 2 terminados · #3 al 42%     │
+       │  Series name                             │
+       │  Author                                  │
+       │  4 books · 2 finished · #3 at 42%        │
        ├──────────────────────────────────────────┤
-       │      Continuar: «Juramentada» (#3)       │
-       │        Abrir carpeta de la serie         │
+       │      Continue: "Oathbringer" (#3)        │
+       │          Open series folder              │
        ├──────────────────────────────────────────┤
-       │     Marcar toda la serie terminada       │
-       │      Reiniciar estado de la serie        │
+       │       Mark whole series finished         │
+       │          Reset series status             │
        ╰──────────────────────────────────────────╯
 --]]
 
@@ -59,7 +59,7 @@ FileManager._book_hold_sheet_patched = true
 local SEPARATOR = " · "
 
 ---------------------------------------------------------------------------
--- Utilidades de metadatos y cabecera
+-- Metadata and header utilities
 ---------------------------------------------------------------------------
 local function cleanText(s)
     if type(s) ~= "string" or s == "" or s == "\u{FFFF}" then return nil end
@@ -100,13 +100,13 @@ local function getBookProps(file_manager, file)
     return props
 end
 
--- Ancho útil de la hoja (ui/screen.lua)
+-- Usable sheet width (ui/screen.lua)
 local function getHeaderWidth()
     return package.loaded.aire_screen.sheetInnerWidth()
 end
 
--- Subtítulo de la ficha (autor, datos): el común de las hojas (ui/sheet.lua,
--- 13 en gris), debajo del título del menú
+-- Book sheet subtitle (author, info): shared sheet style (ui/sheet.lua,
+-- 13 in gray), below the menu title
 local function makeHeaderSubwidget(lines)
     if not lines or #lines == 0 then return nil end
     local texts = {}
@@ -117,16 +117,16 @@ local function makeHeaderSubwidget(lines)
 end
 
 ---------------------------------------------------------------------------
--- 1) Ficha de LIBRO al mantener pulsado
+-- 1) BOOK sheet on hold
 ---------------------------------------------------------------------------
 -- opts:
---   owner        objeto donde se guarda .file_dialog (FileChooser o BookList)
+--   owner        object storing .file_dialog (FileChooser or BookList)
 --   ui           FileManager / ReaderUI (coverbrowser, collections)
 --   file, item
---   on_status    tras cambiar el estado (Leyendo / En pausa / Terminado)
---   on_refresh   tras añadir a colección o borrar
---   remove_btn   botón extra junto a "Añadir a colección" (p. ej. Quitar del historial)
---   more         abre el diálogo completo original de KOReader
+--   on_status    after changing status (Reading / On hold / Finished)
+--   on_refresh   after adding to collection or deleting
+--   remove_btn   extra button next to "Add to collection" (e.g. Remove from history)
+--   more         opens KOReader's original full dialog
 local function showBookSheetFor(opts)
     local owner, file = opts.owner, opts.file
     local props = getBookProps(opts.ui, file) or {}
@@ -144,7 +144,7 @@ local function showBookSheetFor(opts)
     local series_idx = tonumber(props.series_index)
     local series_str = series and (series_idx and (BD.auto(series) .. " #" .. series_idx) or BD.auto(series)) or nil
 
-    -- Línea de estado / progreso / páginas
+    -- Status / progress / pages line
     local meta_parts = {}
     if series_str then
         table.insert(meta_parts, series_str)
@@ -268,10 +268,10 @@ local function showBookSheet(file_chooser, file_manager, item, orig_showFileDial
 end
 
 ---------------------------------------------------------------------------
--- 2) Ficha de SERIE AUTOMÁTICA al mantener pulsado
+-- 2) AUTOMATIC SERIES sheet on hold
 ---------------------------------------------------------------------------
--- opts (opcional, para las vistas del plugin): owner, open(), refresh() y
--- textos open_text / all_done_text / all_reading_text / confirm_text
+-- opts (optional, for plugin views): owner, open(), refresh(), and
+-- open_text / all_done_text / all_reading_text / confirm_text strings
 local function showSeriesSheet(file_chooser, file_manager, group_item, opts)
     opts = opts or {}
     local function refresh()
@@ -284,7 +284,7 @@ local function showSeriesSheet(file_chooser, file_manager, group_item, opts)
             table.insert(books, it)
         end
     end
-    -- Sin libros solo tiene sentido si hay filas extra (p. ej. una colección vacía)
+    -- Without books it only makes sense if there are extra rows (e.g. an empty collection)
     if #books == 0 and not opts.extra_rows then return true end
 
     local series_name = group_item.text or _("Series")
@@ -380,7 +380,7 @@ local function showSeriesSheet(file_chooser, file_manager, group_item, opts)
             callback = function()
                 closeDialog()
                 for _, b in ipairs(books) do
-                    -- Solo libros reales (los de prueba "demo://" crearían carpetas .sdr basura)
+                    -- Real books only ("demo://" test ones would create junk .sdr folders)
                     if not b.fake and b.path and not b.path:find("^%a+://") then
                         local ds = BookList.getDocSettings(b.path)
                         local summary = ds:readSetting("summary") or {}
@@ -405,7 +405,7 @@ local function showSeriesSheet(file_chooser, file_manager, group_item, opts)
                     ok_text = _("Mark"),
                     ok_callback = function()
                         for _, b in ipairs(books) do
-                            -- Solo libros reales (los de prueba "demo://" crearían carpetas .sdr basura)
+                            -- Real books only ("demo://" test ones would create junk .sdr folders)
                             if not b.fake and b.path and not b.path:find("^%a+://") then
                                 local ds = BookList.getDocSettings(b.path)
                                 local summary = ds:readSetting("summary") or {}
@@ -422,8 +422,8 @@ local function showSeriesSheet(file_chooser, file_manager, group_item, opts)
     })
     end -- #books > 0
 
-    -- Filas extra del que la abre (gestión de la colección, etc.): se cierra
-    -- la ficha antes de su acción
+    -- Extra rows from the caller (collection management, etc.): close
+    -- the sheet before running its action
     if opts.extra_rows and #opts.extra_rows > 0 then
         table.insert(buttons, {})
         for _i, row in ipairs(opts.extra_rows) do
@@ -455,7 +455,7 @@ local function showSeriesSheet(file_chooser, file_manager, group_item, opts)
 end
 
 ---------------------------------------------------------------------------
--- Enganche en FileManager:setupLayout
+-- Hook in FileManager:setupLayout
 ---------------------------------------------------------------------------
 local function patchFileChooserDialogs(file_manager)
     local fc = file_manager.file_chooser
@@ -463,7 +463,7 @@ local function patchFileChooserDialogs(file_manager)
     fc._book_hold_sheet_patched = true
 
     local orig_showFileDialog = fc.showFileDialog
-    fc._aire_orig_showFileDialog = orig_showFileDialog -- para "Más opciones…" desde la Librería
+    fc._aire_orig_showFileDialog = orig_showFileDialog -- for "More options…" from Library
     function fc:showFileDialog(item)
         if item and item.is_file and not file_manager.selected_files then
             local ok, res = pcall(showBookSheet, self, file_manager, item, orig_showFileDialog)
@@ -473,8 +473,8 @@ local function patchFileChooserDialogs(file_manager)
         return orig_showFileDialog(self, item)
     end
 
-    -- Lo llama el parche de la comunidad "Automatic Book Series" (si está
-    -- instalado) al mantener pulsada una de sus carpetas de serie
+    -- Called by the "Automatic Book Series" community patch (if
+    -- installed) when holding one of its series folders
     function fc:onSeriesHold(item)
         if file_manager.selected_files then return true end
         local ok, res = pcall(showSeriesSheet, self, file_manager, item)
@@ -492,19 +492,19 @@ safeWrap(FileManager, "setupLayout", function(orig_setupLayout, self, ...)
 end, TAG)
 
 ---------------------------------------------------------------------------
--- Misma ficha en Historial y en Favoritos / colecciones
+-- Same book sheet in History and Favorites / collections
 ---------------------------------------------------------------------------
 local FileManagerCollection = require("apps/filemanager/filemanagercollection")
 local FileManagerHistory = require("apps/filemanager/filemanagerhistory")
 local ReadCollection = require("readcollection")
 
--- El libro abierto en el lector (Historial desde el lector) usa otra fuente de
--- datos (ui.doc_settings): para ese caso se deja el diálogo original.
+-- The book open in the reader (History from reader) uses another data
+-- source (ui.doc_settings): keep the original dialog for that case.
 local function isCurrentlyOpened(ui, file)
     return ui and ui.document and ui.document.file == file
 end
 
--- En estos onMenuHold, self es el BookList y self._manager el módulo.
+-- In these onMenuHold, self is the BookList and self._manager the module.
 safeWrap(FileManagerHistory, "onMenuHold", function(orig_History_onMenuHold, self, item)
     local menu, manager = self, self._manager
     if not (manager and manager.ui and item and item.file) or item.dim
@@ -530,7 +530,7 @@ safeWrap(FileManagerHistory, "onMenuHold", function(orig_History_onMenuHold, sel
         remove_btn = {
             text = _("Remove from history"),
             callback = function()
-                -- idx solo es válido si la vista no está filtrada (igual que KOReader)
+                -- idx is only valid if the view is unfiltered (same as KOReader)
                 local index = item.idx
                 if manager.search_string or manager.selected_collections or manager.filter ~= "all" then
                     index = nil
@@ -578,7 +578,7 @@ safeWrap(FileManagerCollection, "onMenuHold", function(orig_Collection_onMenuHol
     return orig_Collection_onMenuHold(self, item)
 end, TAG)
 
--- Para la vista Librería del plugin
+-- For the plugin's Library view
 FileManager.aire_showBookSheetFor = showBookSheetFor
 FileManager.aire_showSeriesSheet = function(file_manager, group_item, opts)
     return showSeriesSheet(file_manager.file_chooser, file_manager, group_item, opts)

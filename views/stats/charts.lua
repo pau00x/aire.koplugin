@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/views/stats/charts.lua
-    Gráficos de la pestaña Estadísticas (views/stats/init.lua): barras de la semana,
-    barras horizontales (géneros), barras por día de la semana, barras de la
-    recapitulación y la cuadrícula del calendario del mes.
-    Uso: dofile(".../charts.lua")(Data)  (Data = views/stats/data.lua ya cargado)
+    Charts for Stats tab (views/stats/init.lua): week bars,
+    horizontal bars (genres), weekday bars, recap
+    bars, and monthly calendar grid.
+    Usage: dofile(".../charts.lua")(Data)  (Data = loaded views/stats/data.lua)
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -20,7 +20,7 @@ local BLACK = Blitbuffer.COLOR_BLACK
 local WHITE = Blitbuffer.COLOR_WHITE
 local GRAY_TEXT = Blitbuffer.COLOR_DARK_GRAY
 
--- Pinta una barra vertical con esquinas superiores redondeadas y base recta
+-- Paints a vertical bar with rounded top corners and flat base
 local function paintTopRoundedBar(bb, x, y, w, h, color, r)
     if h <= 0 or w <= 0 then return end
     r = math.min(r or 0, math.floor(w / 2), math.floor(h / 2))
@@ -36,7 +36,7 @@ return function(Data)
 local monthRange = Data.monthRange
 
 ---------------------------------------------------------------------------
--- Barras de la semana (con línea de media diaria opcional)
+-- Week bars (with optional daily average line)
 ---------------------------------------------------------------------------
 local WeekBars = Widget:extend{
     width = nil, height = nil, days = nil,
@@ -69,7 +69,7 @@ function WeekBars:paintTo(bb, x, y)
     local bar_r = Screen:scaleBySize(3)
     local stub_h = Screen:scaleBySize(2)
 
-    -- Línea discontinua de referencia (media diaria o meta diaria) detrás de las barras
+    -- Dashed reference line (daily average or daily goal) behind bars
     if self.avg_secs and self.avg_secs > 0 and max > 0 then
         local avg_h = math.floor(chart_h * self.avg_secs / max)
         local ay = base_y - avg_h
@@ -96,7 +96,7 @@ function WeekBars:paintTo(bb, x, y)
         self.labels[i]:paintTo(bb, bx + math.floor((bw - ls.w) / 2), base_y + label_gap)
     end
 
-    -- Línea base
+    -- Baseline
     bb:paintRect(x, base_y, self.width, Size.border.thin, BLACK)
 end
 
@@ -106,7 +106,7 @@ function WeekBars:free()
 end
 
 ---------------------------------------------------------------------------
--- Barras horizontales (géneros más leídos, reutilizable en Hábitos y Recaps)
+-- Horizontal bars (top genres, reusable in Habits and Recaps)
 ---------------------------------------------------------------------------
 local HorizontalBars = Widget:extend{
     width = nil, items = nil, compact = false,
@@ -172,7 +172,7 @@ function HorizontalBars:free()
 end
 
 ---------------------------------------------------------------------------
--- Barras por día de la semana (L-D, destacando el día favorito)
+-- Bars by weekday (M-S, highlighting favorite day)
 ---------------------------------------------------------------------------
 local WeekdayBars = Widget:extend{
     width = nil, height = nil, days = nil, fav = nil,
@@ -226,7 +226,7 @@ function WeekdayBars:free()
 end
 
 ---------------------------------------------------------------------------
--- Barras de ritmo del recap (mensual: días del mes; anual: 12 meses)
+-- Recap rhythm bars (monthly: days of month; annual: 12 months)
 ---------------------------------------------------------------------------
 local RecapBars = Widget:extend{ width = nil, height = nil, bars = nil }
 
@@ -282,8 +282,8 @@ function RecapBars:free()
     for _i, l in pairs(self.labels or {}) do l:free() end
 end
 
--- Cuadrícula del mes: días más o menos oscuros según el tiempo leído.
--- Tocar un día lo selecciona; deslizar cambia de mes.
+-- Month grid: days shaded darker by reading time.
+-- Tapping a day selects it; swiping changes month.
 local LEVEL_COLORS = { Blitbuffer.COLOR_GRAY_D, Blitbuffer.COLOR_GRAY, Blitbuffer.COLOR_DARK_GRAY, BLACK }
 
 local CalendarGrid = InputContainer:extend{
@@ -294,16 +294,16 @@ local CalendarGrid = InputContainer:extend{
 function CalendarGrid:init()
     local t0, _t1, ndays = monthRange(self.year, self.month)
     self.ndays = ndays
-    -- first_wday: día de la primera columna (1 = domingo, 2 = lunes)
+    -- first_wday: day of first column (1 = Sunday, 2 = Monday)
     self.first_col = (tonumber(os.date("%w", t0)) + 1 - (self.first_wday or 2)) % 7
     self.rows = math.ceil((self.first_col + ndays) / 7)
-    -- Medidas comunes con la vista Libros (ui/screen.lua)
+    -- Shared metrics with Books view (ui/screen.lua)
     self.gap, self.cell, self.cell_h = package.loaded.aire_screen.calendarCells(self.width, self.rows, self.max_height)
     self.height = self.rows * self.cell_h + (self.rows - 1) * self.gap
     self.dimen = Geom:new{ x = 0, y = 0, w = self.width, h = self.height }
     local now = os.date("*t")
     self.today = (now.year == self.year and now.month == self.month) and now.day or nil
-    -- Días que aún no han llegado (solo en el mes actual)
+    -- Days not yet reached (current month only)
     self.first_future = self.today and (self.today + 1) or nil
     self.nums = {}
     for d = 1, ndays do
@@ -349,10 +349,10 @@ function CalendarGrid:paintTo(bb, x, y)
             bb:paintRoundedRect(cx, cy, self.cell, self.cell_h, LEVEL_COLORS[n.lvl], r)
         end
         local future = self.first_future and d >= self.first_future
-        -- Futuros: borde gris claro; el resto: borde fino negro
+        -- Future: light gray border; rest: thin black border
         bb:paintBorder(cx, cy, self.cell, self.cell_h, Size.border.thin,
             future and Blitbuffer.COLOR_LIGHT_GRAY or BLACK, r)
-        -- Seleccionado: anillo por fuera de la casilla (se ve también en las negras)
+        -- Selected: outer ring around cell (visible even on black cells)
         if d == self.selected then
             local o = math.max(Screen:scaleBySize(2), math.floor(self.gap / 2))
             bb:paintBorder(cx - o, cy - o, self.cell + 2 * o, self.cell_h + 2 * o,
@@ -369,7 +369,7 @@ function CalendarGrid:onAireTap(_args, ges)
     local col = math.floor(px / (self.cell + self.gap))
     local row = math.floor(py / (self.cell_h + self.gap))
     local d = row * 7 + col - self.first_col + 1
-    if self.first_future and d >= self.first_future then return true end -- futuros: nada que ver
+    if self.first_future and d >= self.first_future then return true end -- future: nothing to show
     if col >= 0 and col < 7 and d >= 1 and d <= self.ndays and self.on_select then
         self.on_select(d)
     end

@@ -1,12 +1,12 @@
 --[[
     aire.koplugin/styles/filemanager/covers.lua
-    Portadas del explorador (plugin CoverBrowser), se carga una vez desde main.lua:
-      - Sin los indicadores de CoverBrowser (su barra de progreso,
-        la marca de descripción y su esquina de estado) ni el subrayado del
-        último visitado. La marca de colección sigue la opción de KOReader
-        ("Mostrar marca de colección").
-      - Mosaico con las mismas columnas y márgenes que la Librería de Aire.
-      - Vistas de lista en tarjetas, con la información del archivo legible.
+    File browser covers (CoverBrowser plugin), loaded once from main.lua:
+      - Without CoverBrowser's indicators (its progress bar,
+        description mark, and status corner) or the underline on the
+        last visited item. Collection mark follows KOReader's setting
+        ("Show collection mark").
+      - Mosaic with the same columns and margins as Aire's Library.
+      - List views in cards, with readable file information.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -18,17 +18,17 @@ local logger = require("logger")
 local C_ = require("gettext").pgettext
 local userpatch = require("userpatch")
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/Covers"
 
 ---------------------------------------------------------------------------
 local function patchCoverBrowser(plugin)
     local MosaicMenu = require("mosaicmenu")
-    -- CoverBrowser se crea de nuevo al abrir cada libro y al volver al
-    -- explorador. Los cambios son de clase y ya están puestos desde la primera
-    -- vez; además, este archivo envuelve _updateItemsBuildUI más abajo, así que
-    -- en las siguientes llamadas ya no se encontraría MosaicMenuItem en ella.
+    -- CoverBrowser is recreated when opening each book and returning to the
+    -- file browser. Changes are class-level and already set from the first
+    -- run; also, this file wraps _updateItemsBuildUI below, so
+    -- subsequent calls would no longer find MosaicMenuItem in it.
     if MosaicMenu._aire_covers_patched then return end
     local MosaicMenuItem = package.loaded.aire_ui.getUpValue(MosaicMenu._updateItemsBuildUI, "MosaicMenuItem")
     if not MosaicMenuItem then
@@ -42,7 +42,7 @@ local function patchCoverBrowser(plugin)
     local BookInfoManager = package.loaded.aire_ui.getUpValue(MosaicMenuItem.update, "BookInfoManager")
         or require("bookinfomanager")
 
-    -- Funciones vacías para desactivar lo original solo durante su dibujo
+    -- No-op functions to disable original drawing only while painting
     local noop = function() end
     local orig_getSetting = BookInfoManager.getSetting
     local getSettingNoHint = function(bim, name, ...)
@@ -50,7 +50,7 @@ local function patchCoverBrowser(plugin)
         return orig_getSetting(bim, name, ...)
     end
 
-    -- 0) Carpetas del mosaico: mismo tamaño que libros/colecciones (100% celda), centradas, fondo gris muy claro
+    -- 0) Mosaic folders: same size as books/collections (100% cell), centered, very light gray background
     local FileManager = require("apps/filemanager/filemanager")
     local FrameContainer = require("ui/widget/container/framecontainer")
     local HorizontalGroup = require("ui/widget/horizontalgroup")
@@ -183,7 +183,7 @@ local function patchCoverBrowser(plugin)
                     fk._size = nil
                     fk.dimen = nil
                     if fk.init then fk:init() end
-                    -- Sin autores: centrar el título a la misma altura que las carpetas
+                    -- No authors: center title at the same height as folders
                     local fk_cc = fk[1]
                     local vg = not fk.authors and fk_cc and fk_cc[1]
                     if vg and vg[2] and fk_cc.dimen then
@@ -219,9 +219,9 @@ local function patchCoverBrowser(plugin)
     end
 
     safeWrap(MosaicMenuItem, "paintTo", function(orig_paintTo, self, bb, x, y)
-        -- 1) Dibujo original sin barra / marca de descripción / esquina de CoverBrowser.
-        --    La marca de colección se deja: KOReader la pinta solo si está activada
-        --    "Mostrar marca de colección" (Aire → Explorador → Configuración).
+        -- 1) Original drawing without CoverBrowser's bar / description mark / corner.
+        --    Collection mark is kept: KOReader paints it only if
+        --    "Show collection mark" is enabled (Aire → Explorer → Settings).
         local saved_progress = ProgressWidget.paintTo
         local saved_getSetting = BookInfoManager.getSetting
         local saved_been_opened = self.been_opened
@@ -233,7 +233,7 @@ local function patchCoverBrowser(plugin)
         ProgressWidget.paintTo = saved_progress
         BookInfoManager.getSetting = saved_getSetting
         if not ok then error(err) end
-        -- Esquinas redondeadas en portadas del explorador cuando la opción está activa
+        -- Rounded corners on file browser covers when the setting is enabled
         if FileManager._aire_rounded_covers and not self.is_directory and not self.file_deleted and self._underline_container then
             local cc = self._underline_container[1]
             local frame = cc and cc[1]
@@ -254,7 +254,7 @@ local function patchCoverBrowser(plugin)
         end
     end, TAG)
 
-    -- 2) Subrayado del último visitado: siempre oculto, en todas partes
+    -- 2) Last-visited underline: always hidden, everywhere
     safeWrap(MosaicMenuItem, "onFocus", function(_orig, self)
         if self._underline_container then
             self._underline_container.color = Blitbuffer.COLOR_WHITE
@@ -262,7 +262,7 @@ local function patchCoverBrowser(plugin)
         return true
     end, TAG)
 
-    -- 3) Mosaico del explorador: mismas columnas, márgenes (16) y alto de filas que grid.lua
+    -- 3) File browser mosaic: same columns, margins (16), and row height as grid.lua
     local orig_recalc = MosaicMenu._recalculateDimen
     if orig_recalc and not MosaicMenu._aire_grid_dims then
         MosaicMenu._aire_grid_dims = true
@@ -271,9 +271,9 @@ local function patchCoverBrowser(plugin)
             local side = Screen:scaleBySize(SIDE)
             local gap = Screen:scaleBySize(10)
             local oh = 0
-            -- 3 columnas solo si se eligió en el menú (Explorador > Cuadrícula),
-            -- que lo guarda en CoverBrowser; si no, 4 como la Librería (en
-            -- horizontal, 5 o 6)
+            -- 3 columns only if chosen in the menu (Explorer > Grid),
+            -- which saves it in CoverBrowser; otherwise 4 like Library (in
+            -- landscape, 5 or 6)
             local ok_b, BIM = pcall(require, "bookinfomanager")
             local option = ok_b and type(BIM) == "table" and BIM.getSetting and BIM:getSetting("nb_cols_portrait")
             local cols = package.loaded.aire_screen.gridColumns(option)
@@ -313,11 +313,11 @@ local function patchCoverBrowser(plugin)
             local function patched_build(self, ...)
                 local res = orig_build(self, ...)
                 if self.item_group then
-                    -- Quitar el margen superior antes de la fila 1 (igual que grid.lua)
+                    -- Remove top margin before row 1 (same as grid.lua)
                     if #self.item_group > 0 and self.item_group[1].width and not self.item_group[1][1] then
                         table.remove(self.item_group, 1)
                     end
-                    -- Margen izquierdo S(SIDE) en cada fila (en vez de S(10))
+                    -- Left margin S(SIDE) on each row (instead of S(10))
                     local side = Screen:scaleBySize(SIDE)
                     for _i, child in ipairs(self.item_group) do
                         local hg = child[1]
@@ -337,7 +337,7 @@ local function patchCoverBrowser(plugin)
         end
     end
 
-    -- 4) Vistas de lista de CoverBrowser (Lista con/sin portadas, nombre de archivo)
+    -- 4) CoverBrowser list views (List with/without covers, filename)
     local ok_lm, ListMenu = pcall(require, "listmenu")
     if ok_lm and type(ListMenu) == "table" and not ListMenu._aire_list_modernized then
         ListMenu._aire_list_modernized = true
@@ -346,8 +346,8 @@ local function patchCoverBrowser(plugin)
 
         if ListMenuItem then
             local FILE_INFO_FACE = Font:getFace("cfont", 13)
-            -- "epub  ☆ 33 kB" y "Acabadas – 175 páginas": sin la estrella y con
-            -- los nombres de estado de Aire
+            -- "epub  ☆ 33 kB" and "Complete – 175 pages": without the star and with
+            -- Aire's status names
             local K = require("gettext")
             local KT = require("ffi/util").template
             local AIRE_STATUS = {
@@ -364,12 +364,12 @@ local function patchCoverBrowser(plugin)
                 end
                 return (text:gsub("%s*\u{2606}%s*", " · "):gsub("^ · ", ""):gsub("(%S)  (%S)", "%1 · %2"))
             end
-            local FAKE_COVER_GLYPH = "\u{26F6}" -- "⛶" de la portada vacía (no se toca)
+            local FAKE_COVER_GLYPH = "\u{26F6}" -- "⛶" from empty cover (untouched)
             safeWrap(ListMenuItem, "update", function(orig_lm_update, self, ...)
                 local orig_w = self.width
                 local orig_h = self.height
                 local pad_h = Screen:scaleBySize(SIDE)
-                local gap_b = Screen:scaleBySize(package.loaded.aire_screen.LIST.CARD_GAP) -- (hueco común de las listas)
+                local gap_b = Screen:scaleBySize(package.loaded.aire_screen.LIST.CARD_GAP) -- (shared list gap)
                 local pad_in = Screen:scaleBySize(4)
                 local border = Size.border.thin
                 local card_w = math.max(Screen:scaleBySize(120), orig_w - 2 * pad_h)
@@ -380,7 +380,7 @@ local function patchCoverBrowser(plugin)
                 self.height = math.max(Screen:scaleBySize(32), inner_h - 2 * pad_in)
 
                 local is_dir = not (self.entry and (self.entry.is_file or self.entry.file))
-                -- Lista con portadas: icono de carpeta en el sitio de la portada
+                -- List with covers: folder icon in place of cover
                 local icon_w = is_dir and self.do_cover_image and self.height or 0
                 self.width = self.width - icon_w
                 local orig_mand = self.mandatory
@@ -388,12 +388,12 @@ local function patchCoverBrowser(plugin)
                 if is_dir and type(orig_text) == "string" then
                     self.text = orig_text:gsub("(.)/$", "%1") -- ("Carpeta/")
                 end
-                -- Las listas de KOReader marcan los favoritos con una estrella
-                -- delante del tamaño, repetida en todas las filas
+                -- KOReader lists mark favorites with a star
+                -- before the size, repeated on every row
                 local plain_mand = type(orig_mand) == "string"
                     and orig_mand:gsub("\u{2606}%s*", "") or orig_mand
                 if is_dir and type(plain_mand) == "string" then
-                    -- "1 carpeta 0 archivos": sin los ceros y con aire entre las dos cuentas
+                    -- "1 folder 0 files": without zeros and with space between the two counts
                     plain_mand = plain_mand:gsub("(\u{F114})%s*0 \u{F016}$", "%1"):gsub("(\u{F114})%s*(%d)", "%1   %2")
                 end
 
@@ -404,10 +404,10 @@ local function patchCoverBrowser(plugin)
                         if type(o) == "table" and o.bold then o.bold = false end
                         return orig_tbw_new(cls, o)
                     end
-                    -- Columna derecha (tipo y tamaño, páginas: "Información del
-                    -- archivo" en el menú de CoverBrowser). KOReader escala su letra
-                    -- con el alto de la fila y dentro de la tarjeta quedaba diminuta.
-                    -- (Antes Aire añadía además el tipo en mayúsculas: salía repetido.)
+                    -- Right column (type and size, pages: "File info"
+                    -- in CoverBrowser's menu). KOReader scales its font
+                    -- with row height and inside the card it became tiny.
+                    -- (Previously Aire also added the uppercase type: it appeared twice.)
                     TextWidget.new = function(cls, o)
                         if type(o) == "table" and type(o.text) == "string" and o.text ~= FAKE_COVER_GLYPH then
                             o.text = infoText(o.text)
@@ -420,7 +420,7 @@ local function patchCoverBrowser(plugin)
                     TextWidget.new = function(cls, o)
                         if type(o) == "table" and o.text == orig_mand then
                             o.text = plain_mand
-                            -- (como los valores de las listas: ui/screen.lua, LIST)
+                            -- (like list values: ui/screen.lua, LIST)
                             o.face = Font:getFace("cfont", package.loaded.aire_screen.LIST.VALUE)
                             o.fgcolor = Blitbuffer.COLOR_DARK_GRAY
                         end
@@ -436,8 +436,8 @@ local function patchCoverBrowser(plugin)
                 if not ok_u then error(res, 0) end
                 if self._underline_container and self._underline_container[1] then
                     local content = self._underline_container[1]
-                    -- ListMenuItem envuelve `widget` en VerticalGroup{ VerticalSpan(underline_h), widget }:
-                    -- quitamos el span superior para centrar de verdad dentro de la tarjeta.
+                    -- ListMenuItem wraps `widget` in VerticalGroup{ VerticalSpan(underline_h), widget }:
+                    -- remove the top span to truly center inside the card.
                     if type(content) == "table" and content[2] and not content[3] then
                         content = content[2]
                     end
@@ -458,7 +458,7 @@ local function patchCoverBrowser(plugin)
                         bordersize = border,
                         color = Blitbuffer.COLOR_GRAY_D,
                         background = Blitbuffer.COLOR_WHITE,
-                        radius = Screen:scaleBySize(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (tarjeta de lista)
+                        radius = Screen:scaleBySize(package.loaded.aire_screen.LIST.CARD_RADIUS), -- (list card)
                         padding = 0,
                         CenterContainer:new{
                             dimen = Geom:new{ w = inner_w, h = inner_h },
@@ -537,8 +537,8 @@ local function patchCoverBrowser(plugin)
     logger.dbg("Aire/Covers: aplicado desde el plugin")
 end
 
--- Protegido: los parches de plugins se ejecutan dentro de FileManager:init y
--- un error sin pcall impediría arrancar KOReader
+-- Protected: plugin patches run inside FileManager:init and
+-- an uncaught error without pcall would prevent KOReader from starting
 userpatch.registerPatchPluginFunc("coverbrowser", function(plugin)
     local ok, err = pcall(patchCoverBrowser, plugin)
     if not ok then logger.warn("Aire/Covers: no se pudo aplicar:", err) end

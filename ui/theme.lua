@@ -71,7 +71,7 @@ function M.tappable(widget, on_tap, on_hold, expand)
     return ic
 end
 
---- Texto en varias líneas: como mucho opts.lines, con … si no cabe.
+--- Multi-line text: at most opts.lines, with … if it does not fit.
 -- opts: face, color, bgcolor, bold, lines
 function M.textBox(text, w, opts)
     local TextBoxWidget = require("ui/widget/textboxwidget")
@@ -89,8 +89,8 @@ function M.textBox(text, w, opts)
     return tb
 end
 
---- Sinopsis con HTML -> texto sin etiquetas, entidades ni espacios raros.
--- paragraphs: conserva los párrafos; sin él, todo seguido en una línea.
+--- HTML synopsis -> plain text without tags, entities, or odd spaces.
+-- paragraphs: keeps paragraphs; otherwise all on one line.
 function M.plainHtml(text, paragraphs)
     text = tostring(text or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
         :gsub("<[Bb][Rr]%s*/?>", paragraphs and "\n" or " ")
@@ -107,8 +107,8 @@ function M.plainHtml(text, paragraphs)
     return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
---- "Título · autor" del libro abierto (subtítulo de Índice, Marcadores,
--- Resultados de búsqueda…); "" si no hay datos.
+--- "Title · author" of the open book (subtitle of TOC, Bookmarks,
+-- Search results…); "" if no data.
 function M.bookSubtitle(ui)
     local props = ui and ui.doc_props
     local t = props and (props.display_title or props.title) or ""
@@ -117,11 +117,11 @@ function M.bookSubtitle(ui)
     return t ~= "" and t or a
 end
 
---- Inicial del día de la semana (wday de os.date: 1 = domingo) en el idioma
--- de KOReader. En español, la costumbre: L M X J V S D (miércoles = X).
+--- Weekday initial (os.date wday: 1 = Sunday) in KOReader's
+-- language. In Spanish, by convention: L M X J V S D ("miércoles" = X).
 local DAY_ES = { "D", "L", "M", "X", "J", "V", "S" }
 local DT, U8
---- Fila de ancho w y alto h con un widget a cada lado, centrados en vertical.
+--- Row of width w and height h with one widget on each side, vertically centered.
 function M.sides(w, h, left, right)
     local LeftContainer = require("ui/widget/container/leftcontainer")
     local OverlapGroup = require("ui/widget/overlapgroup")
@@ -133,8 +133,8 @@ function M.sides(w, h, left, right)
     }
 end
 
---- Tiempo como se escribe en todo Aire: "1 h 06 min", "46 min"; con
--- precise = true, también los segundos si no llega a una hora ("1 min 05 s").
+--- Time formatted across Aire: "1 h 06 min", "46 min"; with
+-- precise = true, also seconds under one hour ("1 min 05 s").
 function M.duration(secs, precise)
     secs = math.floor(tonumber(secs) or 0)
     local h, m, s = math.floor(secs / 3600), math.floor((secs % 3600) / 60), secs % 60
@@ -143,20 +143,20 @@ function M.duration(secs, precise)
     elseif precise and m > 0 and s > 0 then text = ("%d min %02d s"):format(m, s)
     elseif precise and m == 0 then text = ("%d s"):format(s)
     else text = ("%d min"):format(m) end
-    -- (en árabe, hebreo o persa, sin marcarlo saldría "h 06 min 1")
+    -- (in Arabic, Hebrew, or Persian, unmarked it would read "h 06 min 1")
     local BD = require("ui/bidi")
     return BD.rtlUIText() and BD.ltr(text) or text
 end
 
---- Texto propio de Aire solo en los idiomas que lo traducen; en los demás, el de KOReader.
--- (con la interfaz de derecha a izquierda, lo no traducido llega con marcas de dirección)
+--- Aire custom text only in languages that translate it; in others, KOReader's.
+-- (in right-to-left UI, untranslated strings arrive with direction marks)
 function M.orKOReader(own, english)
     local _ = require("gettext")
     if own == english or own == _.wrapUntranslated(english) then return _(english) end
     return own
 end
 
---- Primera letra en mayúscula ("inactivo" -> "Inactivo"), también con acentos.
+--- First letter capitalized ("idle" -> "Idle"), including accented letters.
 function M.capitalize(text)
     if type(text) ~= "string" then return text end
     local first, rest = text:match("^([%z\1-\127\194-\244][\128-\191]*)(.*)$")
@@ -169,21 +169,21 @@ function M.capitalize(text)
     return first:upper() .. rest
 end
 
---- Cambia los tiempos "01:06:26" de un texto de KOReader por los de Aire.
+--- Replaces "01:06:26" times in a KOReader string with Aire's format.
 function M.prettyDurations(text)
     return (tostring(text or ""):gsub("(%d+):(%d%d):(%d%d)", function(h, m, s)
         return M.duration(tonumber(h) * 3600 + tonumber(m) * 60 + tonumber(s), true)
     end))
 end
 
--- Idiomas que escriben los decimales con coma
+-- Languages that use a comma for decimals
 local COMMA = {}
 for lang in ("be bg ca cs da de el eo es et eu fi fr gl hr hu id it lt lv nb nl pl pt ro ru sk sl sr sv tr uk vi"):gmatch("%a+") do
     COMMA[lang] = true
 end
 
---- Número con decimales como se escribe en el idioma: "33.3 kB" -> "33,3 kB".
--- Solo si el texto es un número (con su unidad detrás): ni fechas ni versiones.
+--- Decimal number formatted for the locale: "33.3 kB" -> "33,3 kB".
+-- Only if text is a number (with its unit after): not dates or versions.
 function M.decimal(text)
     if type(text) ~= "string" then return text end
     local lang = tostring(require("gettext").current_lang or ""):match("^%a+")
@@ -196,11 +196,11 @@ function M.prettyPercent(text)
     return (tostring(text or ""):gsub("(%d)%%", "%1 %%"))
 end
 
--- Filas de Estadísticas de batería: sus tiempos son "horas:minutos"
+-- Battery stats rows: their times are "hours:minutes"
 local HOUR_ROWS
 
---- Fila clave / valor de KOReader como la escribe Aire: la clave sin sangría ni
--- dos puntos, y el valor con los tiempos, fechas, decimales y "%" de Aire.
+--- KOReader key / value row in Aire's format: key without indent or
+-- colon, and value with Aire's times, dates, decimals, and "%".
 function M.prettyPair(key, value)
     local _ = require("gettext")
     local function clean(k) return (k:gsub("^%s+", ""):gsub("%s*:%s*$", "")) end
@@ -212,7 +212,7 @@ function M.prettyPair(key, value)
     end
     if type(key) == "string" then key = clean(key) end
     if type(value) ~= "string" then return key, value end
-    -- Con días ("1d06:12"): todo en horas, como los demás tiempos de Aire
+    -- With days ("1d06:12"): all in hours, like other Aire times
     local day = _.pgettext("Time", "d"):gsub("%p", "%%%0")
     value = value:gsub("^(%d+)" .. day .. "(%d%d):(%d%d)", function(d, h, m)
         return ("%d:%s"):format(d * 24 + h, m)
@@ -228,8 +228,8 @@ function M.prettyPair(key, value)
     return key, M.prettyPercent(M.decimal(value))
 end
 
---- Fecha corta de todo Aire: "4 dic 2026" (los meses de KOReader, en minúscula
--- en los idiomas que los escriben así).
+--- Short date across Aire: "4 Dec 2026" (KOReader's months, lowercase
+-- in languages that write them that way).
 local LOWER_MONTHS = { es = true, ca = true, gl = true, eu = true, fr = true, it = true, pt = true }
 local SHORT_MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
 function M.shortDate(ts, no_year)
@@ -242,19 +242,19 @@ function M.shortDate(ts, no_year)
     return ("%d %s %d"):format(d.day, month, d.year)
 end
 
---- "Ju. 31 Dic 2026 5:46" de KOReader (secondsToDate) -> "31 dic 2026 · 5:46";
--- "(hace 9 días) Lu. 21 Dic 2026" -> "21 dic 2026 (hace 9 días)"
+--- KOReader's "Thu. 31 Dec 2026 5:46" (secondsToDate) -> "31 Dec 2026 · 5:46";
+-- "(9 days ago) Mon. 21 Dec 2026" -> "21 Dec 2026 (9 days ago)"
 function M.prettyDate(text)
     if type(text) ~= "string" then return text end
     local y = tonumber(text:match("%d%d%d%d"))
     if not y then return text end
     local datetime = require("datetime")
-    -- (solo fechas de KOReader, que llevan el día de la semana: un título como
-    -- "Diario 3 Mar 2026" se queda como está)
-    -- (en árabe, los nombres llevan marcas de dirección)
+    -- (only KOReader dates, which include the weekday: a title like
+    -- "Journal 3 Mar 2026" stays as is)
+    -- (in Arabic, names carry direction marks)
     local function bare(s) return (s:gsub("\226\129[\166-\169]", "")) end
     local plain = bare(text)
-    -- El primer día de la semana que aparezca, y se quita: en gallego, "Mar" es martes y marzo
+    -- First matching weekday, then strip it: in Galician, "Mar" is both Tuesday and March
     local wd_s, wd_e
     for _en, name in pairs(datetime.shortDayOfWeekTranslation) do
         local from, to = (" " .. plain .. " "):find("[%s\194\171(]" .. bare(name):gsub("%p", "%%%0") .. "[%s%p]")
@@ -262,14 +262,14 @@ function M.prettyDate(text)
     end
     if not wd_s then return text end
     plain = plain:sub(1, wd_s - 1) .. " " .. plain:sub(wd_e)
-    -- El mes de nombre más largo que aparezca: en chino, 十一月 contiene 一月
+    -- Longest matching month name: in Chinese, 十一月 contains 一月
     local month, s, e
     for i, en in ipairs(SHORT_MONTHS) do
         local from, to = plain:find(bare(datetime.shortMonthTranslation[en] or en), 1, true)
         if from and (not s or to - from > e - s) then month, s, e = i, from, to end
     end
     if not month then return text end
-    -- El día es el número que queda al quitar notas, mes, año y hora (cada idioma los ordena a su manera)
+    -- Day is the number left after removing notes, month, year, and time (each language orders them differently)
     local rest = (plain:sub(1, s - 1) .. " " .. plain:sub(e + 1)):gsub("%b()", " "):gsub("%d%d%d%d", " ", 1):gsub("%d%d?:%d%d.*$", "")
     local day = tonumber(rest:match("%f[%w](%d%d?)%f[%D]"))
     if not day then return text end
@@ -278,7 +278,7 @@ function M.prettyDate(text)
     return out .. (hour and " · " .. hour or "") .. (note and " (" .. note .. ")" or "")
 end
 
--- Primera letra en mayúscula, también fuera del ASCII (ruso, griego…)
+-- First letter capitalized, including non-ASCII (Russian, Greek…)
 local function firstLetter(text)
     local first = tostring(text):match("^[%z\1-\127\194-\244][\128-\191]*") or "?"
     if U8 == nil then
@@ -296,51 +296,51 @@ local function uiLanguage()
     return G_reader_settings and G_reader_settings:readSetting("language") or ""
 end
 
---- Letra de un día de la semana (1 = domingo) para gráficos y calendarios
+--- Single letter for a weekday (1 = Sunday) for charts and calendars
 function M.dayLetter(wday)
     local lang = uiLanguage()
     if lang:match("^es") then return DAY_ES[wday] or "?" end
     if not DT then DT = require("datetime") end
     local short = DT.weekDays and DT.weekDays[wday]
     local tr = tostring(short and DT.shortDayOfWeekTranslation and DT.shortDayOfWeekTranslation[short] or short or "?")
-    -- Donde todos los días empiezan igual, la parte que los distingue
+    -- Where all days start the same, use the distinguishing part
     if lang:match("^zh") then return tr:match("[\194-\244][\128-\191]*$") or tr end -- 周一 -> 一
     if lang:match("^vi") then return tr end                                          -- T2
     if lang:match("^ca") then return M.capitalize((tr:gsub("%p", ""))) end           -- dl. -> Dl
-    if lang:match("^he") then tr = tr:match("%s(.+)$") or tr end                     -- "día b" -> b
+    if lang:match("^he") then tr = tr:match("%s(.+)$") or tr end                     -- "day b" -> b
     return firstLetter(tr)
 end
 
---- Letra de un mes (1-12, con su nombre) para gráficos; el número donde los meses van numerados
+--- Single letter for a month (1-12, with its name) for charts; number where months are numbered
 function M.monthLetter(month, name)
     if not name or name == "" or name:find("%d") or uiLanguage():match("^zh") then return tostring(month) end
     return firstLetter(name)
 end
 
 --===========================================================================
--- Robustez: piezas comunes para tocar KOReader sin poder romperlo
+-- Robustness: shared pieces to hook KOReader without breaking it
 --===========================================================================
 local logger = require("logger")
 
---- getUpValue seguro: userpatch.getUpValue revienta si no recibe una función
--- (pasó con el vocabulario el 17 nov 2026: KOReader no arrancaba).
--- Devuelve lo mismo que userpatch.getUpValue: el valor Y su posición (la
--- posición hace falta para setUpValue; perderla dejó sin menú superior).
+--- Safe getUpValue: userpatch.getUpValue crashes if not given a function
+-- (happened with vocabulary on 17 Nov 2026: KOReader failed to start).
+-- Returns the same as userpatch.getUpValue: value AND index (the
+-- index is needed for setUpValue; losing it broke the top menu).
 function M.getUpValue(fn, name)
     if type(fn) ~= "function" then return nil end
     local ok, v, idx = pcall(require("userpatch").getUpValue, fn, name)
     if ok then return v, idx end
 end
 
--- (pack/unpack con el número exacto de valores: un nil en medio no corta)
+-- (pack/unpack with exact count of values: a nil in the middle does not truncate)
 local function pack(...) return { n = select("#", ...), ... } end
 
---- Envuelve cls[method] con fn(orig, self, ...). Si la parte de Aire falla:
---   · antes de llamar a orig -> se ejecuta el original (como si Aire no estuviera)
---   · después -> se devuelve lo que devolvió el original
--- y queda un WARN con el nombre. Nunca se ejecuta el original dos veces, y si
--- el que falla es el original de KOReader, su error sigue su curso.
--- Devuelve el original (o nil si no había nada que envolver).
+--- Wraps cls[method] with fn(orig, self, ...). If Aire's part fails:
+--   · before calling orig -> run original (as if Aire were not there)
+--   · after -> return what original returned
+-- and log a WARN with the name. Original is never run twice, and if
+-- KOReader's original fails, its error propagates normally.
+-- Returns original (or nil if nothing to wrap).
 local function callable(f)
     if type(f) == "function" then return true end
     local mt = type(f) == "table" and getmetatable(f)
@@ -349,7 +349,7 @@ end
 
 function M.safeWrap(cls, method, fn, tag)
     local orig = type(cls) == "table" and cls[method]
-    -- (función o tabla llamable: onShowVocabBuilder llega a ser una tabla)
+    -- (function or callable table: onShowVocabBuilder can be a table)
     if not callable(orig) then return nil end
     local label = (tag or "Aire") .. ": " .. tostring(method)
     cls[method] = function(self, ...)
@@ -366,7 +366,7 @@ function M.safeWrap(cls, method, fn, tag)
         end
         local out = pack(pcall(fn, guarded, self, ...))
         if out[1] then return unpack(out, 2, out.n) end
-        -- El fallo es de KOReader (no de Aire): que siga como sin Aire
+        -- Error is KOReader's (not Aire's): let it proceed as without Aire
         if orig_err ~= nil then error(orig_err, 0) end
         logger.warn(label, out[2])
         if called then return unpack(res, 2, res.n) end
@@ -375,10 +375,10 @@ function M.safeWrap(cls, method, fn, tag)
     return orig
 end
 
---- Ejecuta fn(...) con cls.new cambiado por hook(base_new, cls, o) y lo deja
--- como estaba pase lo que pase (rawget/rawset: no deja un campo propio en la
--- clase si "new" era heredado). Devuelve lo que devuelva fn; los errores de fn
--- se propagan después de restaurar.
+--- Runs fn(...) with cls.new replaced by hook(base_new, cls, o) and restores
+-- it no matter what (rawget/rawset: does not leave an own field on the
+-- class if "new" was inherited). Returns what fn returns; errors from fn
+-- propagate after restoring.
 function M.withTemporaryNew(cls, hook, fn, ...)
     local own = rawget(cls, "new")
     local base = cls.new

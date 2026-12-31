@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/styles/ui/readermenu.lua
-    Menú inferior del lector (ConfigDialog) como hoja inferior, con controles y pestañas con el estilo de Aire.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua
-    y lo que exportan las sheet_*.lua).
+    Reader bottom menu (ConfigDialog) as bottom sheet, with Aire-styled controls and tabs.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua
+    and what sheet_*.lua export).
 --]]
 
 local B = ...
@@ -35,12 +35,12 @@ local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 
 --===========================================================================
--- 17) MENÚ INFERIOR DEL LECTOR (ConfigDialog) COMO HOJA INFERIOR
---     Diseño A elegido: tarjeta separada SHEET_MARGIN de los bordes, borde
---     fino y esquinas SHEET_RADIUS, nombre de la pestaña arriba a la
---     izquierda, opciones en medio y las pestañas abajo (como el dock), con
---     la activa en píldora negra. Parte 1: hoja y pestañas; los controles
---     (interruptores, barras) siguen siendo los de KOReader.
+-- 17) READER BOTTOM MENU (ConfigDialog) AS BOTTOM SHEET
+--     Chosen design A: card inset SHEET_MARGIN from edges, thin
+--     border and SHEET_RADIUS corners, tab name at top
+--     left, options in the middle, and tabs at the bottom (like the dock), with
+--     the active one in a black pill. Part 1: sheet and tabs; controls
+--     (switches, bars) remain KOReader's.
 --===========================================================================
 do
     local ok_cd, ConfigDialog = pcall(require, "ui/widget/configdialog")
@@ -48,8 +48,8 @@ do
         ConfigDialog._aire_sheet_style = true
         local BottomContainer = require("ui/widget/container/bottomcontainer")
 
-        -- Nombre de cada pestaña (KOReader no lo tiene: solo icono)
-        -- Los iconos de pestaña (appbar.*) se resuelven en core/icons.lua.
+        -- Name of each tab (KOReader has none: icon only)
+        -- Tab icons (appbar.*) are resolved in core/icons.lua.
         local TAB_TITLES = {
             ["appbar.rotation"] = _("Orientation"),
             ["appbar.crop"]     = _("Margins"),
@@ -60,8 +60,8 @@ do
             ["appbar.settings"] = _("More settings"),
         }
 
-        -- Ejecutar fn creyendo que la pantalla mide w de ancho: ConfigOption
-        -- reparte nombres y controles como fracción de Screen:getWidth()
+        -- Run fn pretending the screen is w wide: ConfigOption
+        -- sizes labels and controls as a fraction of Screen:getWidth()
         local function withWidth(w, fn, ...)
             local had = rawget(Screen, "getWidth")
             Screen.getWidth = function() return w end
@@ -80,7 +80,7 @@ do
             local options = self.config_options or {}
             local cur = options[self.panel_index] or {}
 
-            -- Título: nombre de la pestaña activa
+            -- Title: active tab name
             local title = TextWidget:new{
                 text = TAB_TITLES[cur.icon] or "",
                 face = Font:getFace("tfont", 15),
@@ -89,7 +89,7 @@ do
                 padding = 0,
             }
 
-            -- Pestañas: casillas iguales con la píldora centrada (como el menú superior)
+            -- Tabs: equal cells with centered pill (like top menu)
             local items = self.config_menubar and self.config_menubar.menu_items or {}
             local n = #items
             local tabs = HorizontalGroup:new{ align = "center" }
@@ -132,7 +132,7 @@ do
                             CenterContainer:new{ dimen = Geom:new{ w = pill_w, h = pill_h }, holder },
                         },
                     }
-                    -- Destello y zona táctil de IconButton ajustados a la casilla
+                    -- IconButton flash and touch zone fitted to the cell
                     ib.padding_left = math.floor((slot_w - icon_sz) / 2)
                     ib.padding_right = slot_w - icon_sz - ib.padding_left
                     ib.padding_top = math.floor((slot_h - icon_sz) / 2)
@@ -152,12 +152,12 @@ do
             end
             local content = VerticalGroup:new{
                 align = "left",
-                HorizontalSpan:new{ width = inner_w }, -- ancho fijo: la hoja siempre mide card_w
+                HorizontalSpan:new{ width = inner_w }, -- fixed width: sheet is always card_w wide
                 VerticalSpan:new{ width = Screen:scaleBySize(SHEET_PAD) },
                 HorizontalGroup:new{ HorizontalSpan:new{ width = edge }, title },
-                -- Panel de opciones al ancho exacto de la hoja: ConfigPanel trae su
-                -- propio relleno (padding.default a cada lado) y hacía la hoja 10 px
-                -- más ancha, así que BottomContainer la dejaba desplazada a la izquierda
+                -- Options panel at exact sheet width: ConfigPanel brings its
+                -- own padding (padding.default on each side) and made the sheet 10 px
+                -- wider, so BottomContainer shifted it to the left
                 CenterContainer:new{
                     dimen = Geom:new{ w = inner_w, h = self.config_panel:getSize().h },
                     self.config_panel,
@@ -189,14 +189,14 @@ do
         end
 
         -----------------------------------------------------------------
-        -- Parte 2: controles. Solo los que se crean mientras se monta este
-        -- menú (building_sheet); en otros diálogos siguen como en KOReader.
+        -- Part 2: controls. Only those created while building this
+        -- menu (building_sheet); in other dialogs they stay KOReader's.
         -----------------------------------------------------------------
         local building_sheet = false
         local BLACK, WHITE = Blitbuffer.COLOR_BLACK, Blitbuffer.COLOR_WHITE
 
-        -- Interruptores: contorno negro fino y la opción elegida en negro
-        -- (KOReader: contorno y elegida en gris oscuro)
+        -- Switches: thin black outline and chosen option in black
+        -- (KOReader: outline and chosen in dark gray)
         local ok_ts, ToggleSwitch = pcall(require, "ui/widget/toggleswitch")
         if ok_ts and type(ToggleSwitch) == "table" and not ToggleSwitch._aire_sheet_style then
             ToggleSwitch._aire_sheet_style = true
@@ -205,11 +205,11 @@ do
                 if styled then
                     self.fgcolor = BLACK
                     self.bgcolor = WHITE
-                    -- Opciones con mayúscula, como los demás botones de Aire, y
-                    -- con la misma letra en todas: la que deja caber la más larga
+                    -- Options capitalized, like other Aire buttons, and
+                    -- using the same font across all: the size that fits the longest one
                     local texts = {}
                     self.font_size = self.font_size or 16
-                    -- (Dirección del texto en los PDF: los nombres de KOReader no caben)
+                    -- (Text direction in PDFs: KOReader's names do not fit)
                     local short = {
                         [_("LTR")] = C_("aire", "Left → right"),
                         [_("RTL")] = C_("aire", "Right → left"),
@@ -245,10 +245,10 @@ do
             end, TAG)
         end
 
-        -- Barras de valores: píldoras redondeadas con borde negro fino; las
-        -- marcadas en gris oscuro (como las barras de progreso del plugin), el
-        -- valor por defecto con borde grueso. Sin "invert": en un botón
-        -- redondeado pintaría de negro las esquinas.
+        -- Value bars: rounded pills with thin black border; selected
+        -- ones in dark gray (like plugin progress bars), default
+        -- value with thick border. No "invert": on a rounded
+        -- button it would paint the corners black.
         local ok_bp, ButtonProgressWidget = pcall(require, "ui/widget/buttonprogresswidget")
         if ok_bp and type(ButtonProgressWidget) == "table" and not ButtonProgressWidget._aire_sheet_style then
             ButtonProgressWidget._aire_sheet_style = true
@@ -263,7 +263,7 @@ do
                 local vi = 0
                 for _, w in ipairs(self.buttonprogress_content) do
                     local b = w
-                    -- Estilo gris fino: el botón marcado va dentro de otro marco
+                    -- Thin gray style: selected button goes inside another frame
                     if type(b) == "table" and not b.frame and type(b[1]) == "table" and b[1].frame then b = b[1] end
                     if type(b) == "table" and b.frame then
                         local f = b.frame
@@ -284,11 +284,11 @@ do
         end
 
         -----------------------------------------------------------------
-        -- Parte 3: contenido de las pestañas (filas de opciones)
-        --   · nombres a la izquierda, cfont 15 (KOReader: 20, a la derecha)
-        --   · letras / iconos: la opción elegida en píldora (no subrayado)
-        --   · separadores grises finos entre filas, margen MENU_SIDE_INSET
-        --   · alto de las filas: el de KOReader (con 44 quedaba amontonado)
+        -- Part 3: tab contents (option rows)
+        --   · labels on the left, cfont 15 (KOReader: 20, on the right)
+        --   · letters / icons: chosen option in a pill (not underlined)
+        --   · thin gray separators between rows, MENU_SIDE_INSET margin
+        --   · row height: KOReader's (44 felt cramped)
         -----------------------------------------------------------------
         local ConfigPanel = getUpValue(ConfigDialog.update, "ConfigPanel")
         local ConfigOption = ConfigPanel and ConfigPanel.init and getUpValue(ConfigPanel.init, "ConfigOption")
@@ -297,8 +297,8 @@ do
         local LeftContainer_ = require("ui/widget/container/leftcontainer")
         local RightContainer_ = require("ui/widget/container/rightcontainer")
 
-        -- Píldora en lugar de subrayado: se pinta el contenido sobre blanco y
-        -- se invierte solo su recuadro, con la píldora redondeada alrededor
+        -- Pill instead of underline: paint content on white and
+        -- invert only its box, with the rounded pill around it
         local function pillPaint(uc, bb, x, y)
             local size = uc:getSize()
             if not uc.dimen then
@@ -314,8 +314,8 @@ do
                 local ph, pv = Screen:scaleBySize(4), Screen:scaleBySize(3)
                 bb:paintRoundedRect(x - ph, cy - pv, cs.w + 2 * ph, cs.h + 2 * pv, BLACK, Screen:scaleBySize(8))
                 bb:paintRect(x, cy, cs.w, cs.h, WHITE)
-                -- (en negro para que al invertir quede blanco, también si está
-                -- desactivada: KOReader la pinta en gris y no se leía)
+                -- (in black so inverting makes it white, even when
+                -- disabled: KOReader paints it gray and it was unreadable)
                 local fg, dim = content.fgcolor, content.dim
                 if not rawequal(fg, nil) then content.fgcolor = BLACK end
                 content.dim = false
@@ -323,7 +323,7 @@ do
                 if not rawequal(fg, nil) then content.fgcolor = fg end
                 content.dim = dim
                 bb:invertRect(x, cy, cs.w, cs.h)
-                -- Desactivada: toda la píldora en gris
+                -- Disabled: entire pill in gray
                 if uc.color ~= BLACK then
                     bb:lightenRect(x - ph, cy - pv, cs.w + 2 * ph, cs.h + 2 * pv, 0.5)
                 end
@@ -348,8 +348,8 @@ do
             ConfigOption._aire_sheet_style = true
             safeWrap(ConfigOption, "init", function(orig_co_init, self, ...)
                 if not building_sheet then return orig_co_init(self, ...) end
-                -- Valores por defecto de esta hoja, solo durante el montaje (las
-                -- tablas de opciones son de KOReader: se dejan como estaban)
+                -- Defaults for this sheet, only while building (option
+                -- tables belong to KOReader: leave them as they were)
                 local touched = {}
                 for _, opt in ipairs(self.options or {}) do
                     local t = {}
@@ -364,7 +364,7 @@ do
 
                 local vg = self[1]
                 if type(vg) ~= "table" then return end
-                local total_w = Screen:getWidth() -- (el ancho de la hoja: ConfigDialog lo cambia)
+                local total_w = Screen:getWidth() -- (sheet width: ConfigDialog changes it)
                 local edge = Screen:scaleBySize(MENU_SIDE_INSET)
                 local new_vg = VerticalGroup:new{ align = "left" }
                 local rows = 0
@@ -372,7 +372,7 @@ do
                 local first_is_font_size = first_opt and first_opt.name == "font_size"
                 for _, child in ipairs(vg) do
                     if type(child) == "table" and child[1] and getmetatable(child[1]) == RightContainer_ then
-                        -- Nombre a la izquierda, con el margen lateral de la hoja
+                        -- Label on the left, with the sheet's side margin
                         local rc = child[1]
                         local btn = rc[1]
                         if btn then
@@ -392,7 +392,7 @@ do
                         rows = rows + 1
                         if rows > 1 then
                             if rows == 2 and first_is_font_size then
-                                -- Pestaña Texto: la fila de tamaños quedaba pegada a la línea
+                                -- Text tab: sizes row sat flush against the line
                                 table.insert(new_vg, VerticalSpan:new{ width = Screen:scaleBySize(8) })
                             end
                             table.insert(new_vg, HorizontalGroup:new{
@@ -412,20 +412,20 @@ do
         end
 
         safeWrap(ConfigDialog, "update", function(orig_cd_update, self)
-            -- Alto anterior: KOReader solo repinta lo de detrás si cambia el nº de
-            -- filas (en su diseño todas miden igual). Aquí no, así que si la hoja
-            -- queda más baja se repinta la zona antigua (si no, su parte de
-            -- arriba se quedaba en pantalla, también al cerrar)
+            -- Previous height: KOReader only repaints behind if row count
+            -- changes (in its layout all rows have equal height). Not here, so if the sheet
+            -- gets shorter repaint the old region (otherwise its top
+            -- stayed on screen, including on close)
             local old_dimen = self.dialog_frame and self.dialog_frame.dimen
                 and self.dialog_frame.dimen.h and self.dialog_frame.dimen:copy()
             local sw = Screen:getWidth()
             local inner_w = sw - 2 * Screen:scaleBySize(SHEET_MARGIN) - 2 * Size.border.thin
-            -- Las opciones se calculan para el ancho de dentro de la hoja
+            -- Options are calculated for the inner width of the sheet
             building_sheet = true
             local ok = pcall(withWidth, inner_w, orig_cd_update, self)
             building_sheet = false
             if not ok then
-                -- Si algo falla con el ancho cambiado, el menú de serie
+                -- If anything fails with the changed width, fall back to default menu
                 logger.warn("Aire/UI: menú inferior sin estilo de hoja (error al calcular)")
                 return orig_cd_update(self)
             end

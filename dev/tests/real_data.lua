@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/dev/tests/real_data.lua
-    Recorre las pantallas con los datos que haya de verdad (sin datos falsos):
-    los del dispositivo, o los de una biblioteca de prueba en el PC.
+    Walks through screens with whatever real data exists (no fake data):
+    the device's data, or a test library on PC.
 --]]
 
--- view: la pantalla de Aire en la que se debe acabar
+-- view: the Aire screen to end up on
 local function step(T, name, view, fn)
     return {
         name = name,

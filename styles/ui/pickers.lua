@@ -1,8 +1,8 @@
 --[[
     aire.koplugin/styles/ui/pickers.lua
-    Controles dentro de las hojas: números (− valor + y barra), fecha y hora, listas de opciones y títulos sin línea.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua
-    y lo que exportan las sheet_*.lua).
+    Controls inside sheets: numbers (− value + and bar), date and time, option lists, and lineless titles.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua
+    and what sheet_*.lua export).
 --]]
 
 local B = ...
@@ -31,18 +31,18 @@ local WHITE = Blitbuffer.COLOR_WHITE
 if not uiOpt("sheets") then return end
 
 --===========================================================================
--- 13) CONTROLES DE LAS HOJAS: NÚMEROS, FECHA, LISTAS Y LUZ
--- - Números (tamaño de letra, márgenes…): valor grande entre dos botones
---   redondos − y +; si es un solo número, además una barra que se toca para
---   ir directo a un valor.
--- - Fecha y hora: columnas con flechas finas arriba y abajo.
--- - Listas de opciones (orientación…): sin líneas, letra más pequeña.
--- - Títulos de las hojas sin línea debajo.
--- - Iluminación: hoja propia con escalones tocables (diseño 1B).
+-- 13) SHEET CONTROLS: NUMBERS, DATE, LISTS, AND FRONTLIGHT
+-- - Numbers (font size, margins…): large value between two round
+--   − and + buttons; if single number, also a bar to tap
+--   directly to a value.
+-- - Date and time: columns with thin arrows above and below.
+-- - Option lists (orientation…): no lines, smaller font.
+-- - Sheet titles with no underline.
+-- - Frontlight: custom sheet with tappable steps (design 1B).
 --===========================================================================
 
 -------------------------------------------------------------------------
--- Números (NumberPickerWidget): según quién lo cree
+-- Numbers (NumberPickerWidget): depending on who creates it
 -------------------------------------------------------------------------
 local picker_mode = nil -- "spin" | "double" | "date"
 local function withPickerMode(mode, fn)
@@ -120,7 +120,7 @@ if not NumberPickerWidget._aire_sheet_patched then
                 minus, HorizontalSpan:new{ width = gap }, self.text_value, HorizontalSpan:new{ width = gap }, plus }
             self.layout = { { minus, self.text_value, plus } }
             group = VerticalGroup:new{ align = "center", row }
-            -- Un solo número: barra para ir directo a un valor
+            -- Single number: bar to jump directly to a value
             local range = (self.value_max or 0) - (self.value_min or 0)
             if mode == "spin" and not self.value_table and range > 0 and range / (self.value_step or 1) <= 2000 then
                 local bw = sheetInnerWidth() - 2 * S_(24)
@@ -161,7 +161,7 @@ if not NumberPickerWidget._aire_sheet_patched then
         end
         if not self._aire_value_w then return orig_np_update(self, ...) end
         local w = self.width
-        self.width = self._aire_value_w -- el texto se reescribe con este ancho
+        self.width = self._aire_value_w -- text is rewritten with this width
         local ok, err = pcall(orig_np_update, self, ...)
         self.width = w
         if not ok then error(err, 0) end
@@ -169,7 +169,7 @@ if not NumberPickerWidget._aire_sheet_patched then
 end
 
 -------------------------------------------------------------------------
--- Listas de opciones (RadioButtonTable) y títulos (TitleBar) en hojas
+-- Option lists (RadioButtonTable) and titles (TitleBar) in sheets
 -------------------------------------------------------------------------
 local ok_rbt, RadioButtonTable = pcall(require, "ui/widget/radiobuttontable")
 if ok_rbt and not RadioButtonTable._aire_sheet_patched then
@@ -203,10 +203,10 @@ if not TitleBar._aire_sheet_line_patched then
                 self.title_top_padding = 0
             end
             if rawget(self, "bottom_v_padding") == nil then self.bottom_v_padding = S_(8) end
-            -- título alineado con los botones (que van a Size.padding.default)
+            -- title aligned with buttons (which sit at Size.padding.default)
             if rawget(self, "title_h_padding") == nil then self.title_h_padding = Size.padding.default end
-            -- Mismas letras que el resto de hojas: título en negrita 15,
-            -- texto de debajo normal 15
+            -- Same fonts as other sheets: bold 15 title,
+            -- regular 15 text below
             if rawget(self, "title_face") == nil then self.title_face = Font:getFace("tfont", 15) end
             if rawget(self, "info_text_face") == nil then self.info_text_face = Font:getFace("cfont", package.loaded.aire_screen.SHEET.SUB_FONT) end
             if rawget(self, "subtitle_face") == nil then self.subtitle_face = Font:getFace("cfont", 13) end

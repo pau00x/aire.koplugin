@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/views/widgets/picker.lua
-    Presets de widgets, galería de pruebas, selector de widgets, diálogo de
-    opciones y modo edición.
+    Widget presets, test gallery, widget picker, options
+    dialog, and edit mode.
 
-    Lo carga views/widgets/init.lua pasando las dependencias compartidas.
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Loaded by views/widgets/init.lua passing shared dependencies.
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -34,10 +34,10 @@ return function(deps)
     local placed = deps.placed
     local available = deps.available
 
-    -- Presets: combinaciones listas para Inicio (Aire → Inicio y widgets →
-    -- Presets de widgets). "reader" se pone solo en la primera instalación.
-    -- Claves "fila:columna" (4 columnas, hasta 3 filas: las que no quepan no se
-    -- ven); los widgets que el dispositivo no tiene (luz, wifi…) se saltan solos.
+    -- Presets: ready-made combinations for Home (Aire → Home and widgets →
+    -- Widget presets). "reader" is applied only on first install.
+    -- Keys "row:col" (4 columns, up to 3 rows: those that do not fit are
+    -- hidden); widgets the device lacks (frontlight, wifi…) are skipped automatically.
     local L2 = function(id, extra)
         local t = { id = id, span = 2 }
         for k, v in pairs(extra or {}) do t[k] = v end
@@ -74,7 +74,7 @@ return function(deps)
     }
     local DEFAULT_PRESET = "reader"
 
-    -- Grupos del selector
+    -- Picker groups
     local GROUPS = {
         { name = C_("aire", "My reading"),
           "today", "goal", "time_left", "calendar", "quote", "word", "readtimer" },
@@ -106,7 +106,7 @@ return function(deps)
         UIManager:setDirty(self.ui, "ui")
     end
 
-    -- ¿Está libre la celda de la derecha de key?
+    -- Is the cell to the right of key free?
     local function rightFree(key)
         local r, c = key:match("^(%d+):(%d+)$")
         r, c = tonumber(r), tonumber(c)
@@ -121,14 +121,14 @@ return function(deps)
     }
 
     function M.install(Aire)
-        -- Para el menú (menu.lua): { id, name } de cada preset, en orden
+        -- For menu (menu.lua): { id, name } of each preset, in order
         function Aire:getWidgetPresets()
             local list = {}
             for _i, p in ipairs(PRESETS) do table.insert(list, { id = p.id, name = p.name }) end
             return list
         end
 
-        -- Sustituye los widgets de Inicio por los del preset
+        -- Replaces Home widgets with the preset's
         function Aire:applyWidgetPreset(id)
             local w = presetWidgets(id)
             if not w then return false end
@@ -145,10 +145,10 @@ return function(deps)
         end
 
         ---------------------------------------------------------------------
-        -- Pruebas (galería de widgets, devtools.lua): cada widget en grande, en
-        -- pequeño y en pequeño invertido, con datos inventados. Los toques no
-        -- hacen nada (la galería no debe encender la wifi, la luz…).
-        -- Devuelve las páginas como funciones que montan cada una.
+        -- Tests (widget gallery, devtools.lua): each widget large,
+        -- small, and small inverted, with fake data. Taps do
+        -- nothing (gallery must not toggle wifi, frontlight…).
+        -- Returns pages as functions that build each one.
         ---------------------------------------------------------------------
         function Aire:widgetGalleryPages()
             local ids = {}
@@ -178,7 +178,7 @@ return function(deps)
                         for _i, b in ipairs(self.getLibraryBooks and self:getLibraryBooks() or {}) do
                             if not b.fake and #books < 6 then table.insert(books, b.path) end
                         end
-                        -- Portadas de esta página: propias (no las libera Inicio al redibujarse)
+                        -- Covers for this page: own (not freed by Home on redraw)
                         local saved_covers = self._widget_covers
                         self._widget_covers = {}
                         self._demo_widget_data = (TEST and TEST.fakeWidgetData)
@@ -227,9 +227,9 @@ return function(deps)
             return pages
         end
 
-        -- Elegir widget: un grupo cada vez (botones de arriba), en dos columnas con
-        -- icono; al tocar uno se coloca directamente (sus opciones, tocándolo en
-        -- edición). Se abre por el grupo del widget que ya hay.
+        -- Pick widget: one group at a time (top buttons), in two columns with
+        -- icon; tapping one places it directly (its options via tap in
+        -- edit mode). Opens to the group of the current widget.
         function Aire:showWidgetPicker(key)
             local Sh = package.loaded.aire_sheet
             local can_large = rightFree(key)
@@ -285,7 +285,7 @@ return function(deps)
                         end
                         table.insert(content, row)
                     end
-                    -- La hoja mide siempre lo mismo: al cambiar de grupo no salta
+                    -- Sheet always has the same height: switching groups does not jump
                     local missing = most - math.ceil(#list / 2)
                     if missing > 0 then table.insert(content, VerticalSpan:new{ width = missing * row_h }) end
                     return content
@@ -325,7 +325,7 @@ return function(deps)
                     table.insert(rows, {
                         text = _("Hold does the same as tap"), checked = opts.hold_tap and true or false,
                         callback = function(sheet)
-                            opts.swap = nil -- no se puede con "Intercambiar"
+                            opts.swap = nil -- cannot be used with "Swap"
                             set("hold_tap", (not opts.hold_tap) or nil, sheet)
                         end,
                     })
@@ -352,7 +352,7 @@ return function(deps)
             })
         end
 
-        -- Entrar / salir del modo edición (se abre en Inicio)
+        -- Enter / exit edit mode (opens on Home)
         function Aire:setWidgetsEdit(on)
             self._widgets_edit = on and true or nil
             if self:isHomeVisible() then

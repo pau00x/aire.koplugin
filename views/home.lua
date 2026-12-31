@@ -1,14 +1,14 @@
 --[[
     aire.koplugin/views/home.lua
-    Pantalla de Inicio: libro en curso, portada, tarjeta "Leyendo ahora"
-    y montaje de la pantalla (los widgets están en views/widgets/init.lua).
-    Se carga desde main.lua como "mixin" (añade métodos a Aire).
-    OJO: no usar "_" como variable de bucle (tapa a gettext).
+    Home screen: current book, cover, "Currently reading" card,
+    and screen assembly (widgets are in views/widgets/init.lua).
+    Loaded from main.lua as a mixin (adds methods to Aire).
+    NOTE: do not use "_" as a loop variable (shadows gettext).
 --]]
 
 return function(Aire, ctx)
-    -- Módulos y valores compartidos declarados aquí dentro: así no cuentan
-    -- como upvalues de esta función (LuaJIT admite 60).
+    -- Shared modules and values declared inside here: so they do not count
+    -- as upvalues of this function (LuaJIT allows 60).
     local Blitbuffer = require("ffi/blitbuffer")
     local BookList = require("ui/widget/booklist")
     local CenterContainer = require("ui/widget/container/centercontainer")
@@ -51,7 +51,7 @@ return function(Aire, ctx)
     local WIDGET_GAP = ctx.WIDGET_GAP
 
     ---------------------------------------------------------------------------
-    -- Libro en curso
+    -- Current book
     ---------------------------------------------------------------------------
     local function formatSeriesIndex(idx)
         local n = tonumber(idx)
@@ -71,9 +71,9 @@ return function(Aire, ctx)
         end
         props = props or {}
 
-        -- Releer el sidecar una vez por libro y FileManager (al volver del lector
-        -- el FileManager es nuevo). Después KOReader mantiene la caché al día
-        -- (estado, progreso del pie) y no hace falta leer el .sdr en cada redibujo.
+        -- Re-read sidecar once per book and FileManager (returning from reader
+        -- creates a new FileManager). Afterward KOReader keeps cache up to date
+        -- (status, footer progress) so no need to read .sdr on every redraw.
         if fm._aire_card_fresh ~= file then
             BookList.resetBookInfoCache(file)
             fm._aire_card_fresh = file
@@ -113,8 +113,8 @@ return function(Aire, ctx)
         }
     end
 
-    -- La portada se lee de la caché de CoverBrowser y se guarda mientras sea el
-    -- mismo libro (no se libera en cada redibujado).
+    -- Cover is read from CoverBrowser cache and kept while it is the
+    -- same book (not freed on every redraw).
     local cover_cache = { file = nil, bb = nil }
 
     local function getCoverBB(file)
@@ -128,7 +128,7 @@ return function(Aire, ctx)
         if not ok or type(BookInfoManager) ~= "table" then return nil end
         local ok2, bi = pcall(BookInfoManager.getBookInfo, BookInfoManager, file, true)
         if ok2 and bi then
-            -- (sin analizar todavía: se vuelve a mirar la próxima vez)
+            -- (not scanned yet: check again next time)
             if bi.cover_fetched or bi.has_cover then cover_cache.file = file end
             if bi.has_cover and bi.cover_bb then
                 cover_cache.bb = bi.cover_bb
@@ -137,8 +137,8 @@ return function(Aire, ctx)
         return cover_cache.bb
     end
 
-    -- Portada o datos cambiados: la imagen se vuelve a leer en el próximo
-    -- dibujado (no se libera aquí: puede estar en pantalla)
+    -- Cover or metadata changed: image is re-read on next
+    -- draw (not freed here: may still be on screen)
     function Aire:forgetHomeCover() cover_cache.file = nil end
 
     function Aire:buildCover(book, max_w, max_h, theme)
@@ -146,7 +146,7 @@ return function(Aire, ctx)
         local border = Size.border.thin
         if bb then
             local scale = math.min((max_w - 2 * border) / bb:getWidth(), (max_h - 2 * border) / bb:getHeight())
-            -- Marco muy fino y claro alrededor de la portada
+            -- Very thin, light frame around cover
             return FrameContainer:new{
                 bordersize = border,
                 color = Blitbuffer.COLOR_LIGHT_GRAY,
@@ -162,7 +162,7 @@ return function(Aire, ctx)
                 },
             }
         end
-        -- Sin portada: recuadro con el título (colores contrarios a la tarjeta)
+        -- No cover: box with title (opposite colors to card)
         local cw = math.floor(max_h * 2 / 3)
         local box_bg = theme.dark and WHITE or BLACK
         local box_fg = theme.dark and BLACK or WHITE
@@ -191,7 +191,7 @@ return function(Aire, ctx)
         }
     end
 
-    -- Sinopsis sin HTML ni espacios raros (saltos, tabuladores, espacios dobles)
+    -- Synopsis without HTML or odd spaces (newlines, tabs, double spaces)
     local function cleanSynopsis(text)
         if type(text) ~= "string" or text == "" then return nil end
         local ok, plain = pcall(util.htmlToPlainTextIfHtml, text)
@@ -201,7 +201,7 @@ return function(Aire, ctx)
         return text
     end
 
-    -- Opciones de la tarjeta en el modo edición
+    -- Card options in edit mode
     function Aire:showCardOptions()
         if not self.showOptionSheet then return end
         local function set(field, value, sheet)
@@ -213,7 +213,7 @@ return function(Aire, ctx)
         end
         self:showOptionSheet(_("Currently reading"), function()
             return {
-                -- Igual que en los widgets: "Colores invertidos" (por defecto activado)
+                -- Same as widgets: "Inverted colors" (enabled by default)
                 { text = _("Inverted colors"), checked = not config.card_white,
                   callback = function(sheet) set("card_white", not config.card_white, sheet) end },
                 { text = _("Show synopsis"), checked = config.card_synopsis and true or false,
@@ -222,11 +222,11 @@ return function(Aire, ctx)
         end, { { text = _("Done"), primary = true, callback = function(sheet) sheet:close() end } })
     end
 
-    -- h: alto fijo (Inicio en horizontal, junto a los widgets); si no, el de la portada
+    -- h: fixed height (landscape Home, next to widgets); otherwise cover height
     function Aire:buildCard(w, h)
         local fm = self.ui
         local pad = S(14)
-        -- Colores: por defecto invertida (fondo negro); se cambia con "Colores invertidos" en edición
+        -- Colors: inverted by default (black background); toggled with "Inverted colors" in edit mode
         local dark = not config.card_white
         local border = dark and 0 or Size.border.thin
         local inner_w = w - 2 * (pad + border)
@@ -266,13 +266,13 @@ return function(Aire, ctx)
         end
 
         local gap = S(16)
-        -- Tarjeta alta (horizontal sin el reloj grande): portada arriba y texto debajo
+        -- Tall card (landscape without large clock): cover on top and text below
         local stacked = inner_h and inner_h > S(330)
         local cover = self:buildCover(book, math.floor(inner_w * (stacked and 0.6 or 0.38)),
             stacked and math.floor(inner_h * 0.52) or inner_h or S(170), theme)
         local col_w = stacked and inner_w or inner_w - cover:getSize().w - gap
 
-        -- Arriba: título, autor y serie
+        -- Top: title, author, and series
         local top = VerticalGroup:new{ align = "left" }
         table.insert(top, TextBoxWidget:new{
             text = book.title,
@@ -280,7 +280,7 @@ return function(Aire, ctx)
             fgcolor = theme.fg,
             bgcolor = theme.bg,
             width = col_w,
-            height = face(true, 18).size * 3, -- como mucho ~2 líneas
+            height = face(true, 18).size * 3, -- at most ~2 lines
             height_adjust = true,
             height_overflow_show_ellipsis = true,
         })
@@ -293,7 +293,7 @@ return function(Aire, ctx)
             table.insert(top, TextWidget:new{ text = book.series, face = face(false, 13), fgcolor = theme.fg2, max_width = col_w, padding = 0 })
         end
 
-        -- Abajo: barra sin borde (grises) y "54% leído · Pág. x / y"
+        -- Bottom: borderless bar (grays) and "54% read · P. x / y"
         local bar_h = S(8)
         local progress = ProgressWidget:new{
             width = col_w,
@@ -323,7 +323,7 @@ return function(Aire, ctx)
         end
         local bottom = VerticalGroup:new{ align = "left", progress, VerticalSpan:new{ width = S(6) }, info_row }
 
-        -- En medio: la sinopsis que quepa encima de la barra
+        -- Middle: as much synopsis as fits above the bar
         local top_h, bottom_h = top:getSize().h, bottom:getSize().h
         local col_h = math.max(stacked and inner_h - cover:getSize().h - gap or inner_h or cover:getSize().h,
             top_h + bottom_h + S(8))
@@ -364,7 +364,7 @@ return function(Aire, ctx)
         }
 
         local file = book.file
-        -- Tocar: seguir leyendo. Mantener: menú del libro. En edición: opciones.
+        -- Tap: continue reading. Hold: book menu. In edit mode: options.
         return tappable(frame(row), function()
             if self._widgets_edit then return self:showCardOptions() end
             filemanagerutil.openFile(fm, file)
@@ -393,7 +393,7 @@ return function(Aire, ctx)
         end
         self._header_h = content:getSize().h + S(4)
 
-        -- Horizontal: la tarjeta a la izquierda y los widgets a la derecha
+        -- Landscape: card on the left and widgets on the right
         if land and self.buildWidgetArea then
             local dock = self:buildNavBar(w)
             content:resetLayout()
@@ -428,13 +428,13 @@ return function(Aire, ctx)
         else
             logger.warn("Aire: error construyendo la tarjeta del libro:", card)
         end
-        -- getSize() de arriba dejó cacheada la disposición sin los últimos hijos
+        -- getSize() above cached layout without the last children
         content:resetLayout()
 
-        -- Zona de widgets (widgets.lua): lo que quede entre la tarjeta y el dock
+        -- Widgets area (widgets.lua): whatever remains between card and dock
         local dock = self:buildNavBar(w)
         if self.buildWidgetArea then
-            -- Mismo aire arriba (tarjeta -> widgets), entre filas y abajo (widgets -> dock)
+            -- Same spacing above (card -> widgets), between rows, and below (widgets -> dock)
             local gap_above = S(WIDGET_GAP)
             local dock_block = dock:getSize().h + S(DOCK_MARGIN_BOTTOM)
             local avail = sh - content:getSize().h - gap_above - dock_block - S(WIDGET_GAP)

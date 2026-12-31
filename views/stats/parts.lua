@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/views/stats/parts.lua
-    Piezas comunes de las pantallas de Estadísticas: tarjeta, rótulos y comparaciones.
-    Lo carga views/stats/init.lua.
+    Shared pieces for Stats screens: card, labels, and comparisons.
+    Loaded by views/stats/init.lua.
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -16,7 +16,7 @@ return function(ctx, Data)
     local face = ctx.face
     local fmtDelta = Data.fmtDelta
 
-    -- Tarjeta de Estadísticas: la común (ui/pages.lua) con el borde negro
+    -- Stats card: shared one (ui/pages.lua) with black border
     local function card(content, w, opts)
         opts.color = BLACK
         return package.loaded.aire_pages.card(content, w, opts)
@@ -33,7 +33,7 @@ return function(ctx, Data)
         return package.loaded.aire_ui.sides(w, h, lw, right_w)
     end
 
-    -- "+39 % que el mes anterior"; nil si no hay con qué comparar
+    -- "+39 % vs. the previous month"; nil if nothing to compare against
     local function deltaText(pct, period)
         if not pct then return nil end
         if pct == 0 then
@@ -47,7 +47,7 @@ return function(ctx, Data)
         return T(_("%1 vs. the previous year"), d)
     end
 
-    -- Subtítulo con la comparación detrás o, si no cabe, en una segunda línea
+    -- Subtitle with comparison after it or, if it does not fit, on a second line
     local function subtitleWithDelta(w, text, delta)
         local subtitle = package.loaded.aire_screen.subtitle
         if not delta then return (subtitle(w, text)) end

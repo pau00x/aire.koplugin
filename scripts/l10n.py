@@ -34,19 +34,19 @@ from pathlib import Path
 PLUGIN_DIR = Path(__file__).resolve().parent.parent
 L10N_DIR = PLUGIN_DIR / "l10n"
 POT_PATH = L10N_DIR / "aire.pot"
-# Catálogo de KOReader: dentro de KOReader (<koreader>/plugins/aire.koplugin) o,
-# con el repositorio aparte, en la copia de referencia de al lado (../koreader)
+# KOReader catalog: inside KOReader (<koreader>/plugins/aire.koplugin) or,
+# with a separate repo, in the sibling reference copy (../koreader)
 KOREADER_L10N = next((p for p in (PLUGIN_DIR.parent.parent / "l10n", PLUGIN_DIR.parent / "koreader" / "l10n")
                       if p.is_dir()), PLUGIN_DIR.parent.parent / "l10n")
 CONTEXT = "aire"
-# Herramienta de pruebas (galerías con datos inventados): traducirla es opcional
-# (todo lo de dev/: devtools, test_runner y tests; no se publica)
+# Test tool (galleries with fake data): translating it is optional
+# (everything in dev/: devtools, test_runner, and tests; not published)
 TEST_ONLY_FILES = {"dev/devtools.lua"}
 TEST_ONLY_PREFIX = "dev/"
-# Frases que el código COMPARA con el texto que muestra KOReader (claves de la
-# ficha de libro, títulos de diálogo, entradas de menú que se ocultan). Tienen
-# que valer exactamente lo mismo que en KOReader, así que el plugin no las
-# traduce nunca, en ningún idioma (si KOReader no las traduce, quedan en inglés).
+# Strings that the code COMPARES against the text KOReader shows (book
+# sheet keys, dialog titles, hidden menu entries). They must
+# match KOReader's text exactly, so the plugin never
+# translates them, in any language (if KOReader does not translate them, they stay in English).
 KOREADER_ONLY = {
     (None, m) for m in (
         "Filename:", "Format:", "Size:", "File date:", "Folder:", "Metadata:", "Current page:",
@@ -54,15 +54,15 @@ KOREADER_ONLY = {
         "Show progress in mosaic mode", "Show parent folder",
         "Show all files from subfolders", "Show filename in Open last/previous menu items",
         "Show collection mark",
-        # Estadísticas (styles/plugins/statspages.lua): se usan para reconocer las filas de
-        # KOReader, tienen que ser exactamente su texto
+        # Stats (styles/plugins/statspages.lua): used to recognize KOReader's
+        # rows, must match its text exactly
         "Current statistics", "Time spent reading this session", "Pages read this session",
         "Time spent reading today", "Pages read today", "Total time spent on this book",
         "Time spent reading", "Estimated reading time left", "Days reading this book",
         "Average time per day", "Book start date", "Estimated finish date", "Book marked as finished",
         "Current page/Total pages", "Pages read", "Average time per page",
-        # Textos de KOReader que Aire muestra igual que KOReader (si no los
-        # traduce, en inglés como en el resto de KOReader)
+        # KOReader strings that Aire displays the same as KOReader (if not
+        # translated, in English like the rest of KOReader)
         "Time range statistics", "All books", "Books by week", "Books by month", "Today's timeline",
         "Add note", "Edit note", "Edit text", "Go to bookmark", "Remove bookmark", "Remove this bookmark?",
         "Previous chapter", "Next chapter", "Delete highlight",
@@ -115,8 +115,8 @@ PLURAL_FORMS = {
 }
 
 
-# Textos propios que solo hacen falta donde KOReader no los traduce o lo hace mal
-# (es y ca): si no están traducidos, el código usa el de KOReader
+# Custom strings needed only where KOReader does not translate or does it poorly
+# (es and ca): if untranslated, code uses KOReader's
 KOREADER_FALLBACK = {(CONTEXT, m) for m in ("Forgot", "Got it", "Time spent awake", "Home")}
 
 
@@ -124,7 +124,7 @@ def koreader_covers(lang, key):
     if key not in KOREADER_FALLBACK:
         return False
     cat = koreader_catalog(lang)
-    # Sin KOReader al lado (CI, un clon) no se puede mirar: no se da por falta
+    # Without KOReader nearby (CI, a clone) cannot check: do not flag as missing
     return not cat or bool(cat.get((None, key[1])))
 
 
@@ -392,7 +392,7 @@ def koreader_keys_for(lang, refs, flags):
     cat = koreader_catalog(lang)
     fixed = {k for k in refs if k in KOREADER_ONLY}
     if cat is None:
-        # Sin catálogo de KOReader a mano: conservar las marcas guardadas
+        # Without KOReader catalog at hand: keep saved markers
         return {k for k in refs if "koreader" in flags.get(k, set())} | fixed, False
     return {k for k in refs if k[0] is None and cat.get(k)} | fixed, True
 
@@ -412,7 +412,7 @@ def cmd_extract():
 
 
 def cmd_compile():
-    extract_strings()  # rellena PLURALS una sola vez
+    extract_strings()  # fills PLURALS once
     count = 0
     for po_path in sorted(L10N_DIR.glob("*/aire.po")):
         lang = po_path.parent.name
@@ -423,7 +423,7 @@ def cmd_compile():
             if "koreader" in flags.get(k, set()) or k in KOREADER_ONLY:
                 continue
             if cat is not None and k[0] is None and cat.get(k):
-                continue  # ya lo traduce KOReader: no pisarlo
+                continue  # already translated by KOReader: do not overwrite
             keep[k] = v
         plural = plural_forms(lang)
         if not header:
@@ -441,14 +441,14 @@ def show(key):
     return (f"[{key[0]}] " if key[0] else "") + repr(key[1])
 
 
-# Locales cuyo msgid ya está en inglés: las entradas sin traducir caen al msgid
+# Locales whose msgid is already in English: untranslated entries fall back to msgid
 ENGLISH_FALLBACK = {"en_GB"}
 
 
 def cmd_check(strict_langs=None):
     refs = extract_strings()
     status = 0
-    # Las frases que solo usa la herramienta de pruebas son opcionales
+    # Strings used only by the test tool are optional
     optional = {k for k, locs in refs.items()
                 if all(loc.split(":")[0] in TEST_ONLY_FILES or loc.startswith(TEST_ONLY_PREFIX) for loc in locs)}
     for po_path in sorted(L10N_DIR.glob("*/aire.po")):
@@ -493,8 +493,8 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "compile"
     if cmd == "extract":
-        # Sin el catálogo de KOReader no se sabe qué textos traduce él ni cuántas formas de
-        # plural usa cada idioma: extraer así borraría traducciones
+        # Without KOReader's catalog we do not know which strings it translates or how many
+        # plural forms each language uses: extracting like this would wipe translations
         if not KOREADER_L10N.is_dir():
             sys.exit(f"KOReader translations not found ({KOREADER_L10N}): extract would lose plural forms")
         cmd_extract()

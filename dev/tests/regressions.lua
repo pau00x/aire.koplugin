@@ -1,6 +1,6 @@
 --[[
     aire.koplugin/dev/tests/regressions.lua
-    Tests de estados vacíos, regresiones de lógica, l10n, iconos y paginación.
+    Tests for empty states, logic regressions, l10n, icons, and pagination.
 --]]
 
 local lfs = require("libs/libkoreader-lfs")
@@ -54,7 +54,7 @@ return {
                 RenderImage = RenderImage,
             })
             local cache = Covers.new(4)
-            -- Página 1 fijada (2 portadas)
+            -- Page 1 pinned (2 covers)
             cache:clearPins()
             local p1 = cache:get("book1", 40, 60, false, true)
             local p2 = cache:get("book2", 40, 60, false, true)
@@ -65,7 +65,7 @@ return {
             T.eq(cache:count(), 4, "La caché mantiene el límite max=4")
             T.ok(not p1.freed and not p2.freed, "Las portadas fijadas de la página visible no se desalojan")
             T.ok(freed["book3"] == 1 and freed["book4"] == 1, "Las no fijadas más antiguas se liberan exactamente una vez")
-            -- Al cambiar de página, se sueltan los pins y se desalojan las más viejas (book1, book2)
+            -- When changing pages, pins are released and the oldest are evicted (book1, book2)
             cache:clearPins()
             cache:get("book9", 40, 60, false, true)
             T.ok(p1.freed, "Sin pin, la entrada más antigua se desaloja")
@@ -96,19 +96,19 @@ return {
             local _f2, _m2, hit2 = Library.get("/books", nil)
             T.eq(scans, 1, "Segunda carga reutiliza caché")
             T.ok(hit2, "Segunda carga viene de caché")
-            -- Cambio de mtime en la raíz
+            -- mtime change on root
             cur_mtime = 20
             local _f3, _m3, hit3 = Library.get("/books", nil)
             T.eq(scans, 2, "Cambio de mtime reescanea")
             T.ok(not hit3, "No viene de caché tras cambiar mtime")
-            -- Caducidad por TTL
+            -- TTL expiration
             cur_now = cur_now + Library.TTL + 1
             Library.get("/books", nil)
             T.eq(scans, 3, "Al vencer TTL reescanea")
-            -- Cambio de carpeta raíz
+            -- Root folder change
             Library.get("/other", nil)
             T.eq(scans, 4, "Al cambiar root reescanea")
-            -- Invalidación explícita
+            -- Explicit invalidation
             Library.invalidate()
             Library.get("/other", nil)
             T.eq(scans, 5, "invalidate() fuerza reescaneo")
@@ -137,7 +137,7 @@ return {
             local aire = T.aire
             local BookList = require("ui/widget/booklist")
             T.ok(BookList._aire_status_hooked == true, "BookList envuelto (cambio de estado)")
-            -- Solo cambia la caché en memoria de un libro que no existe
+            -- Only modifies the in-memory cache of a non-existent book
             T.patch(BookList, "setBookInfoCacheProperty", T.setBookInfoCacheProperty)
             local fake = "/aire_test/no_existe.epub"
             T.cleanup(function() BookList.resetBookInfoCache(fake) end)
@@ -185,7 +185,7 @@ return {
             T.config.coll_auto_author = false
             T.config.coll_auto_genre = false
             T.config.coll_auto_lang = false
-            -- Terminados también busca fuera del historial.
+            -- Finished also searches outside history.
             T.patch(aire, "getLibraryBooks", function() return {} end)
             T.patch(aire, "_gv", {})
 

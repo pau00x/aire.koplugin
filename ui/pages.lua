@@ -1,24 +1,24 @@
 --[[
     aire.koplugin/ui/pages.lua
-    Piezas comunes para las pantallas que Aire rehace por completo (Estadísticas
-    del libro, Intervalo de tiempo, Línea de tiempo de hoy, Resumen de gestos,
-    Detalles del marcador…), para que todas se vean y se comporten igual:
+    Shared pieces for screens Aire rebuilds completely (Book
+    stats, Time range, Today's timeline, Gestures overview,
+    Bookmark details…), so they all look and behave the same:
 
-      Page      pantalla completa con la barra de título de Aire (título y
-                subtítulo), contenido paginado (deslizar a los lados, puntos
-                abajo), cerrar con la X, deslizando hacia abajo o con Atrás, y
-                el dock en el explorador (no en el lector), como KeyValuePage.
-      card      tarjeta redondeada (blanca o gris)
-      label     etiqueta pequeña en mayúsculas grises ("LECTURA")
-      bar       barra de progreso redondeada
-      dataCards tarjetas de datos (título y filas clave / valor), una o varias
-                por fila
-      row       fila clave (gris) / valor (negro), con › si abre algo
-      pill      botón redondeado (negro si es el principal)
-      tappable  envoltorio con toque / pulsación larga
-      packPages reparte widgets en páginas según el alto disponible
+      Page      full-screen with Aire title bar (title and
+                subtitle), paginated content (horizontal swipe, dots
+                below), close with X, swipe down, or Back, and
+                dock in file browser (not reader), like KeyValuePage.
+      card      rounded card (white or gray)
+      label     small uppercase gray label ("READING")
+      bar       rounded progress bar
+      dataCards data cards (title and key / value rows), one or more
+                per row
+      row       key (gray) / value (black) row, with › if it opens something
+      pill      rounded button (black if primary)
+      tappable  wrapper with tap / long press
+      packPages splits widgets into pages by available height
 
-    Uso: local P = require-like de main (ver getPages() en cada estilo).
+    Usage: local P = require-like from main (see getPages() in each style).
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -41,7 +41,7 @@ local Screen = Device.screen
 
 local P = {}
 
--- Medidas, letra y paleta: las comunes (ui/theme.lua)
+-- Metrics, font, and palette: shared (ui/theme.lua)
 local AireUI = package.loaded.aire_ui
 P.BLACK = AireUI.BLACK
 P.WHITE = AireUI.WHITE
@@ -50,8 +50,8 @@ P.GRAY_CARD = AireUI.GRAY_CARD
 P.GRAY_BORDER = AireUI.GRAY
 P.GRAY_LINE = AireUI.GRAY_LIGHT
 local METRICS = package.loaded.aire_screen.METRICS
-P.SIDE = METRICS.SIDE -- margen lateral (como el resto de Aire: ui/screen.lua)
-P.GAP = 8   -- hueco entre tarjetas
+P.SIDE = METRICS.SIDE -- side margin (like the rest of Aire: ui/screen.lua)
+P.GAP = 8   -- gap between cards
 
 P.S = AireUI.S
 local S = P.S
@@ -59,7 +59,7 @@ P.face = AireUI.face
 local face = P.face
 
 local ok_up, Utf8Proc = pcall(require, "ffi/utf8proc")
--- (en griego, las mayúsculas no llevan tilde)
+-- (in Greek, uppercase letters have no accents)
 local GREEK = { ["Ά"] = "Α", ["Έ"] = "Ε", ["Ή"] = "Η", ["Ί"] = "Ι", ["Ό"] = "Ο", ["Ύ"] = "Υ", ["Ώ"] = "Ω" }
 function P.upper(str)
     str = tostring(str or "")
@@ -70,8 +70,8 @@ function P.upper(str)
     return str:upper()
 end
 
--- Zona pulsable común; sin nada que hacer, el widget tal cual (no se come
--- los toques), y con solo mantener pulsado, los toques siguen de largo
+-- Shared touch zone; if no actions, return widget as is (does not swallow
+-- taps), and with hold only, taps pass through
 function P.tappable(widget, on_tap, on_hold)
     if not on_tap and not on_hold then return widget end
     local ic = AireUI.tappable(widget, on_tap, on_hold)
@@ -84,7 +84,7 @@ function P.label(text, max_w)
         fgcolor = P.GRAY_DARK, max_width = max_w, padding = 0 }
 end
 
--- Tarjeta: contenido dentro de un marco redondeado de ancho w (exterior)
+-- Card: content inside a rounded frame of width w (outer)
 function P.card(content, w, opts)
     opts = opts or {}
     return FrameContainer:new{
@@ -98,7 +98,7 @@ function P.card(content, w, opts)
         content,
     }
 end
--- Ancho útil dentro de una tarjeta de ancho w
+-- Usable width inside a card of width w
 function P.cardInner(w, padding) return w - 2 * ((padding or S(10)) + Size.border.thin) end
 
 local Bar = Widget:extend{ width = 0, height = 0, pct = 0, track = nil }
@@ -114,8 +114,8 @@ function Bar:paintTo(bb, x, y)
 end
 function P.bar(w, pct, h) return Bar:new{ width = w, height = h or S(5), pct = pct } end
 
--- Fila clave / valor (o › si abre algo y no tiene valor). Línea fina debajo.
--- Fila clave / valor: la común de las listas (ui/list.lua: row)
+-- Key / value row (or › if it opens something and has no value). Thin line below.
+-- Key / value row: shared list row (ui/list.lua: row)
 function P.row(key, value, w, on_tap, opts)
     opts = opts or {}
     return package.loaded.aire_list.row({
@@ -123,15 +123,15 @@ function P.row(key, value, w, on_tap, opts)
     }, w)
 end
 
--- Tarjetas de datos: título pequeño arriba (opcional) y filas clave / valor
--- con una línea entre ellas. groups = { { title, rows = { { clave, valor,
--- callback } } }, … } salen en la misma fila, per_row por fila, igual de altas
+-- Data cards: small top title (optional) and key / value rows
+-- with a line between them. groups = { { title, rows = { { key, value,
+-- callback } } }, … } go on the same row, per_row per row, equal height
 function P.dataCards(groups, w, per_row)
     per_row = per_row or #groups
     local gap = S(P.GAP)
     local cw = math.floor((w - (per_row - 1) * gap) / per_row)
     local in_w = P.cardInner(cw)
-    -- Títulos: si alguno no cabe en una línea, en dos (los demás dejan el hueco)
+    -- Titles: if any does not fit on one line, use two (others leave the space)
     local heads, head_h, max_h = {}, 0, 0
     for i, g in ipairs(groups) do
         if g.title and g.title ~= "" then
@@ -180,7 +180,7 @@ function Line:getSize() return Geom:new{ w = self.width, h = Size.line.thin } en
 function Line:paintTo(bb, x, y) bb:paintRect(x, y, self.width, Size.line.thin, P.GRAY_LINE) end
 function P.line(w) return Line:new{ width = w } end
 
--- Botón redondeado; primary = negro
+-- Rounded button; primary = black
 function P.pill(text, w, on_tap, opts)
     opts = opts or {}
     local h = opts.height or S(40)
@@ -199,35 +199,35 @@ function P.pill(text, w, on_tap, opts)
     return P.tappable(frame, on_tap, opts.on_hold)
 end
 
--- Texto en varias líneas (con … si no cabe en max_lines)
+-- Multi-line text (with … if it does not fit in max_lines)
 function P.text(str, w, opts)
     opts = opts or {}
     return AireUI.textBox(str, w, { face = opts.face or face(opts.bold, opts.size or 14),
         bold = opts.face and opts.bold, color = opts.color, bgcolor = opts.bgcolor, lines = opts.max_lines })
 end
 
--- Reparte widgets (ya construidos) en páginas de alto h con huecos gap entre ellos
+-- Splits widgets (already built) into pages of height h with gap between them
 function P.packPages(widgets, h, gap)
     gap = gap or S(P.GAP)
     local pages, cur, used = {}, nil, 0
     for i, w in ipairs(widgets) do
         local wh = w:getSize().h
-        -- _aire_keep_next: título (o su hueco) que no se queda solo al pie: pasa
-        -- a la página siguiente con lo que encabeza
+        -- _aire_keep_next: title (or its gap) that must not stay alone at bottom: moves
+        -- to next page with what it heads
         local need, j = wh, i
         while widgets[j] and widgets[j]._aire_keep_next and widgets[j + 1] do
             j = j + 1
             need = need + (widgets[j]._aire_gap or gap) + widgets[j]:getSize().h
         end
-        -- (con el hueco que lleva delante: si no, la página sale más alta que h
-        -- y baja los puntos)
+        -- (including its preceding gap: otherwise page exceeds h
+        -- and pushes dots down)
         if not cur or (#cur > 0 and used + (w._aire_gap or gap) + need > h) then
             cur = VerticalGroup:new{ align = "left" }
             table.insert(pages, cur)
             used = 0
         end
         if #cur > 0 then
-            -- _aire_gap: hueco propio (p. ej. 0 entre filas seguidas)
+            -- _aire_gap: custom gap (e.g. 0 between consecutive rows)
             local g = w._aire_gap or gap
             if g > 0 then table.insert(cur, VerticalSpan:new{ width = g }) end
             used = used + g
@@ -240,9 +240,9 @@ function P.packPages(widgets, h, gap)
 end
 
 --===========================================================================
--- Page: pantalla completa
---   title, subtitle, build = function(page, w, h) -> { widget, … } (páginas)
---   page:refresh() vuelve a llamar a build (p. ej. tras editar algo)
+-- Page: full-screen
+--   title, subtitle, build = function(page, w, h) -> { widget, … } (pages)
+--   page:refresh() calls build again (e.g. after editing something)
 --===========================================================================
 local Page = InputContainer:extend{
     title = "",
@@ -267,7 +267,7 @@ function Page:init()
     self:refresh(true)
 end
 
--- Dock (ui/screen.lua decide si sale); nunca en el lector
+-- Dock (ui/screen.lua decides if shown); never in reader
 function Page:_dock()
     if self.in_reader then return nil, 0 end
     return package.loaded.aire_screen.fullscreenDock(self)
@@ -313,7 +313,7 @@ function Page:refresh(first)
     local side = S(P.SIDE)
     local w = sw - 2 * side
     local dots_h, dots_gap = S(METRICS.DOTS_H), S(METRICS.DOTS_GAP)
-    -- Abajo, como en la Librería: hueco, puntos y el dock (o el margen inferior)
+    -- Bottom, like Library: gap, dots, and dock (or bottom margin)
     local bottom = dock and dock_h or S(METRICS.DOTS_BOTTOM)
     local content_h = sh - self.title_bar:getHeight() - dots_gap - dots_h - bottom
     self.content_w, self.content_h, self._dots_gap = w, content_h, dots_gap
@@ -330,7 +330,7 @@ function Page:refresh(first)
     if Pager and #self.pages > 1 then
         dots = Pager:new{ height = dots_h, get_state = function() return self.page_no, #self.pages end }
     end
-    -- El contenido ocupa siempre content_h (los puntos, abajo del todo)
+    -- Content always fills content_h (dots at the very bottom)
     local cur_page = self.pages[self.page_no]
     self._page_slot = FrameContainer:new{
         bordersize = 0, padding = 0, padding_left = side, padding_right = side,
@@ -348,8 +348,8 @@ function Page:refresh(first)
     if not first then UIManager:setDirty(self, "ui") end
 end
 
--- Si algo falla al pintar, se apunta en el registro (con su traza) en vez
--- de cerrar KOReader
+-- If painting fails, log it (with traceback) instead of
+-- crashing KOReader
 function Page:paintTo(bb, x, y)
     local ok, err = xpcall(InputContainer.paintTo, debug.traceback, self, bb, x, y)
     if not ok then require("logger").warn("Aire/Pages: al pintar", self.title, err) end
@@ -394,9 +394,9 @@ function Page:show()
     return self
 end
 
--- Al mostrarse (también cuando lo muestra KOReader, p. ej. las estadísticas
--- del libro): refresco de pantalla completo. Sin él la tinta no siempre se
--- actualizaba al abrir desde el menú (quedaban restos de lo anterior)
+-- On show (also when shown by KOReader, e.g. book stats):
+-- full screen refresh. Without it e-ink did not always
+-- update when opening from the menu (leftovers from previous screen)
 function Page:onShow()
     UIManager:setDirty(self, "flashui", self.dimen)
 end

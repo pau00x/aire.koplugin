@@ -1,15 +1,15 @@
 --[[
     aire.koplugin/views/grid/covers.lua
-    Caché LRU de portadas escaladas por pestaña de cuadrícula (Librería,
-    Colecciones, Historial, Terminados).
+    LRU cache of scaled covers per grid tab (Library,
+    Collections, History, Finished).
 
-    Cada entrada guarda el Blitbuffer escalado al tamaño de la celda; el
-    original de CoverBrowser se libera en cuanto se escala (salvo que
-    scaleBlitBuffer devuelva el mismo buffer). Las entradas de la página
-    visible actual pueden marcarse como fijadas (pin=true) para garantizar que
-    el desalojo nunca libere un buffer en uso en pantalla.
+    Each entry stores the Blitbuffer scaled to cell size; the
+    original from CoverBrowser is freed as soon as it is scaled (unless
+    scaleBlitBuffer returns the same buffer). Entries on the currently
+    visible page can be pinned (pin=true) to ensure
+    eviction never frees a buffer in use on screen.
 
-    Uso:
+    Usage:
       local Covers = dofile(GRID_DIR .. "/covers.lua")({
           getBIM = getBIM, Thumbs = Thumbs, RenderImage = RenderImage,
       })
@@ -25,7 +25,7 @@ return function(deps)
     local RenderImage = deps.RenderImage or require("ui/renderimage")
 
     local Covers = {}
-    Covers.DEFAULT_MAX = 48 -- por pestaña (~3 páginas de 4 columnas)
+    Covers.DEFAULT_MAX = 48 -- per tab (~3 pages of 4 columns)
 
     local Cache = {}
     Cache.__index = Cache
@@ -34,8 +34,8 @@ return function(deps)
         return setmetatable({
             max = max or Covers.DEFAULT_MAX,
             items = {},   -- key -> { bb = Blitbuffer, seq = number, pinned = bool }
-            missing = {}, -- path -> true (libros sin portada en CoverBrowser)
-            aux = {},     -- escaladas auxiliares (GridCell:coverImage en modo demo)
+            missing = {}, -- path -> true (books without cover in CoverBrowser)
+            aux = {},     -- auxiliary scaled covers (GridCell:coverImage in demo mode)
             _count = 0,
             _seq = 0,
         }, Cache)
@@ -87,10 +87,10 @@ return function(deps)
         return self._count
     end
 
-    --- Portada ya escalada a w×h.
-    -- slow=false: memoria o miniatura en disco (Thumbs).
-    -- slow=true: además CoverBrowser + escalar + guardar en Thumbs.
-    -- pin=true: protege la entrada frente a desalojo mientras sea visible.
+    --- Cover already scaled to w×h.
+    -- slow=false: memory or on-disk thumbnail (Thumbs).
+    -- slow=true: also CoverBrowser + scale + save to Thumbs.
+    -- pin=true: protects entry from eviction while visible.
     function Cache:get(path, w, h, slow, pin)
         if not path or not w or not h then return nil end
         local key = "t|" .. path .. "|" .. w .. "x" .. h

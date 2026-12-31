@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Bibliotecas de prueba para KOReader en el PC. La llama dev/pc/run.sh.
+"""Test libraries for KOReader on the PC. Called by dev/pc/run.sh.
 
-  library.py files <vacia|media|llena> <carpeta>   libros, progreso, historial, colecciones y ajustes
-  library.py stats <vacia|media|llena> <carpeta>   lecturas (cuando KOReader ya ha creado sus bases de datos)
+  library.py files <vacia|media|llena> <folder>   books, progress, history, collections and settings
+  library.py stats <vacia|media|llena> <folder>   reading data (once KOReader has created its databases)
 
-Todo es inventado (títulos, autores y textos) y sale igual cada vez; las fechas
-se calculan hacia atrás desde hoy, para que rachas y resúmenes tengan sentido.
+(vacia = empty, media = half full, llena = full.) Everything is made up (titles,
+authors and texts) and comes out the same every time; dates are counted back
+from today, so that streaks and recaps make sense.
 """
 import datetime as dt
 import hashlib
@@ -341,7 +342,7 @@ def annotations(b):
         end = text.index(".") + 1 if k % 3 else len(text)
         a = dict(datetime=when.strftime("%Y-%m-%d %H:%M:%S"), chapter=chs[c][0],
                  pageno=1 + int((c + p / len(chs[c][1])) * b["pages"] / len(chs)), page=where + ".0")
-        if k % 5 == 4:      # marcador de página
+        if k % 5 == 4:      # bookmark
             a["text"] = "en " + chs[c][0]
         else:
             a.update(text=text[:end], pos0=where + ".0", pos1=f"{where}.{end}", drawer="lighten", color="gray")
@@ -393,7 +394,7 @@ def files(name, root):
     if reading:
         settings["lastfile"] = str(base / reading[0]["path"])
         history = [dict(time=int(last_read(b).timestamp()), file=str(base / b["path"])) for b in used]
-        if name == "llena":     # libro del historial que ya no existe
+        if name == "llena":     # history book that no longer exists
             history.insert(3, dict(time=history[2]["time"] - 60, file=str(base / "Libro borrado - Nadie.epub")))
         write_lua(data / "history.lua", history)
 

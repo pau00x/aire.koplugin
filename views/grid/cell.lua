@@ -1,10 +1,10 @@
 --[[
     aire.koplugin/views/grid/cell.lua
-    Widgets de las vistas de cuadrícula (views/grid/init.lua): la celda de una
-    portada o de un grupo (GridCell). Los puntos de página son los comunes
+    Widgets for grid views (views/grid/init.lua): cell for a
+    cover or group (GridCell). Page dots are shared
     (ui/screen.lua).
-    GridCell.state = { TEST, CONFIG }: lo rellena el mixin de grid.lua
-    (herramientas de prueba de devtools.lua, opcionales).
+    GridCell.state = { TEST, CONFIG }: filled by grid.lua mixin
+    (devtools.lua test tools, optional).
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -24,12 +24,12 @@ local BLACK = Blitbuffer.COLOR_BLACK
 local WHITE = Blitbuffer.COLOR_WHITE
 local GRAY_TEXT = Blitbuffer.COLOR_DARK_GRAY
 
--- Herramientas de prueba (devtools.lua, opcional): datos falsos y medidas.
--- Las fija el mixin si el archivo existe.
+-- Test tools (devtools.lua, optional): fake data and metrics.
+-- Set by the mixin if the file exists.
 local state = { TEST = nil, CONFIG = nil }
 
--- Parte un texto en como mucho 2 líneas de TextWidget (letras sin fondo, para
--- poder pintarlas encima de una zona oscurecida). La 2ª acaba en "…" si no cabe.
+-- Splits text into at most 2 TextWidget lines (backgroundless text, so it
+-- can be painted over a darkened area). 2nd line ends with "…" if it does not fit.
 local function twoLineText(text, face, max_w, fgcolor)
     local function width(str)
         local t = TextWidget:new{ text = str, face = face, padding = 0 }
@@ -44,7 +44,7 @@ local function twoLineText(text, face, max_w, fgcolor)
         local cand = cur == "" and words[i] or (cur .. " " .. words[i])
         if cur ~= "" and width(cand) > max_w then
             table.insert(lines, cur)
-            cur = table.concat(words, " ", i) -- el resto va a la 2ª línea
+            cur = table.concat(words, " ", i) -- remainder goes to 2nd line
             break
         end
         cur = cand
@@ -61,7 +61,7 @@ local function twoLineText(text, face, max_w, fgcolor)
 end
 
 ---------------------------------------------------------------------------
--- Celda de la cuadrícula (libro o pila de grupo)
+-- Grid cell (book or group stack)
 ---------------------------------------------------------------------------
 local function maskRoundedCorners(bb, x, y, w, h, r, skip_br)
     if r <= 0 then return end
@@ -83,20 +83,20 @@ local GridCell = InputContainer:extend{
     width = nil,
     height = nil,
     cover_bb = nil,
-    mosaic_bbs = nil,     -- grupos en mosaico 2×2: portadas de los 4 primeros (false = sin portada)
-    -- Portadas por ruta (Librería, Colecciones, Historial): cover_fast(ruta, w, h)
-    -- devuelve la miniatura ya escalada si está en memoria o en disco; si no,
-    -- la portada queda en self.pending y grid.lua llama a loadPending antes de
-    -- enseñar la página (o, para la página siguiente, en reposo).
+    mosaic_bbs = nil,     -- 2×2 mosaic groups: covers of the first 4 (false = no cover)
+    -- Covers by path (Library, Collections, History): cover_fast(path, w, h)
+    -- returns the scaled thumbnail if in memory or on disk; otherwise
+    -- the cover stays in self.pending and grid.lua calls loadPending before
+    -- showing the page (or, for the next page, while idle).
     cover_path = nil,
-    mosaic_paths = nil,   -- como mosaic_bbs, con rutas (false = sin libro / falso)
+    mosaic_paths = nil,   -- like mosaic_bbs, with paths (false = no book / fake)
     cover_fast = nil,
-    series_badge = false, -- nº de serie en la esquina (solo Librería)
-    in_collection = false, -- marca de colección arriba a la izquierda (opción de KOReader)
-    show_mark = true,     -- esquina doblada en los empezados / en pausa (opción del menú)
-    show_finished = true, -- terminados en gris (opción del menú)
-    rounded = false,      -- esquinas redondeadas (opción del menú)
-    tap_expand = 0,       -- px extra alrededor que responden al toque
+    series_badge = false, -- series # in the corner (Library only)
+    in_collection = false, -- collection mark at top left (KOReader setting)
+    show_mark = true,     -- folded corner on started / on hold (menu setting)
+    show_finished = true, -- finished in gray (menu setting)
+    rounded = false,      -- rounded corners (menu setting)
+    tap_expand = 0,       -- extra px around that respond to tap
     on_tap = nil,
     on_hold = nil,
 }
@@ -105,7 +105,7 @@ function GridCell:init()
     self.dimen = Geom:new{ x = 0, y = 0, w = self.width, h = self.height }
     local e = self.entry
     if e.is_action then
-        -- Celda de acción (p. ej. "Nueva colección")
+        -- Action cell (e.g. "New collection")
         self.action_icon = IconWidget:new{ icon = e.icon or "aire.plus", width = Screen:scaleBySize(26),
             height = Screen:scaleBySize(26), alpha = true }
         self.action_text = TextBoxWidget:new{
@@ -119,22 +119,22 @@ function GridCell:init()
         }
         return
     end
-    -- (antes de decidir si es pila: con rutas también es mosaico)
+    -- (before deciding if it is a stack: with paths it is also a mosaic)
     self.pending = nil
     if self.mosaic_paths and not self.mosaic_bbs then self.mosaic_bbs = {} end
     self.off = (e.is_group and not self.mosaic_bbs) and Screen:scaleBySize(5) or 0
     self.box_w = self.width - 2 * self.off
     self.box_h = self.height - 2 * self.off
     if self.mosaic_bbs then
-        -- Nombre arriba, superpuesto al mosaico: letras blancas sobre una
-        -- franja oscurecida (hasta 2 líneas, centrado)
+        -- Name at top, overlaid on mosaic: white letters over a
+        -- darkened strip (up to 2 lines, centered)
         self.name_pad = Screen:scaleBySize(4)
         self.name_lines = twoLineText(e.title, Font:getFace("tfont", 11),
             self.box_w - 2 * self.name_pad, WHITE)
         local lines_h = 0
         for _i, tw in ipairs(self.name_lines) do lines_h = lines_h + tw:getSize().h end
         self.name_h = lines_h + 2 * self.name_pad
-        -- Mosaico 2×2 en toda la celda: cada miniatura cabe en su cuarto
+        -- 2×2 mosaic across the whole cell: each thumbnail fits in its quarter
         self.mos_pad = Screen:scaleBySize(4)
         self.mos_gap = Screen:scaleBySize(3)
         self.slot_w = math.floor((self.box_w - 2 * self.mos_pad - self.mos_gap) / 2)
@@ -186,10 +186,10 @@ function GridCell:init()
             padding = 0,
         }
     end
-    -- Estado: leyendo = esquina doblada blanca; en pausa = esquina doblada gris;
-    -- terminado = en gris. En grupos: empezado (algún libro leyéndose, o
-    -- terminados algunos pero no todos) = leyendo; solo en pausa = en pausa;
-    -- todos terminados = en gris.
+    -- Status: reading = white folded corner; on hold = gray folded corner;
+    -- finished = gray. In groups: started (some book reading, or
+    -- some finished but not all) = reading; on hold only = on hold;
+    -- all finished = gray.
     if e.is_group then
         self.reading = e.rank == 0
         self.paused = e.rank == 1
@@ -201,11 +201,11 @@ function GridCell:init()
     end
     if not self.show_mark then self.reading, self.paused = false, false end
     if not self.show_finished then self.finished = false end
-    -- Nº de serie (solo Librería): triángulo negro arriba a la derecha con el número en blanco
-    -- Marca de colección: estrella blanca (la misma de KOReader) en un
-    -- triángulo negro arriba a la izquierda
+    -- Series # (Library only): black triangle at top right with white number
+    -- Collection mark: white star (same as KOReader) in a
+    -- black triangle at top left
     if self.in_collection then
-        -- Mismo tamaño que el triángulo del nº de serie con un número de 1 cifra
+        -- Same size as the series # triangle with a 1-digit number
         local probe = TextWidget:new{ text = "8", face = Font:getFace("tfont", 11), padding = 0 }
         local ps = probe:getSize()
         probe:free()
@@ -225,7 +225,7 @@ function GridCell:init()
     if self.reading or self.paused then
         self.mark_size = math.floor(self.box_w / 6)
     end
-    -- La mitad del hueco entre portadas también responde
+    -- Half the gap between covers also responds
     local e2 = self.tap_expand or 0
     local range = function()
         local d = self.dimen
@@ -237,10 +237,10 @@ function GridCell:init()
     }
 end
 
--- Portada encajada en max_w × max_h. Con scaled_cache (tabla de la pestaña) la
--- versión escalada se guarda y se reutiliza: escalar ~16 portadas cada vez que
--- se construía la vista era lo que más tardaba al abrir Librería / Historial.
--- Ni la celda ni el ImageWidget son dueños de los buffers (los libera
+-- Cover fitted in max_w × max_h. With scaled_cache (tab table) the
+-- scaled version is cached and reused: scaling ~16 covers each time
+-- the view was built was the slowest part of opening Library / History.
+-- Neither the cell nor ImageWidget owns the buffers (freed by
 -- freeGridCovers).
 function GridCell:coverImage(cbb, max_w, max_h)
     local iw, ih = cbb:getWidth(), cbb:getHeight()
@@ -262,8 +262,8 @@ function GridCell:coverImage(cbb, max_w, max_h)
     return ImageWidget:new{ image = cbb, image_disposable = false, scale_factor = s }
 end
 
--- slow(ruta, w, h) hace la miniatura (leer, escalar,
--- guardar). Devuelve true si la celda ha cambiado y hay que repintarla.
+-- slow(path, w, h) builds the thumbnail (read, scale,
+-- save). Returns true if the cell changed and needs repainting.
 function GridCell:loadPending(slow)
     if not self.pending then return false end
     local changed = false
@@ -288,9 +288,9 @@ function GridCell:getSize()
     return Geom:new{ w = self.width, h = self.height }
 end
 
--- Oscurecer y aclarar leen lo ya pintado, y leer de la pantalla es muy lento en
--- el Kindle (unas 15 veces más que de la memoria): esas celdas se componen
--- aparte y se copian ya hechas.
+-- Darkening and lightening read back painted pixels, and reading from screen is very slow on
+-- Kindle (~15x slower than memory): those cells are composited
+-- off-screen and blitted already done.
 function GridCell:paintTo(bb, x, y)
     self.dimen.x, self.dimen.y = x, y
     if not (self.finished or self.mosaic) then return self:paintCell(bb, x, y) end
@@ -315,7 +315,7 @@ function GridCell:paintCell(bb, x, y)
     end
     local off = self.off
     local bw, bh = self.box_w, self.box_h
-    -- Portada pegada abajo (como en una estantería) y centrada
+    -- Cover aligned to bottom (like on a shelf) and centered
     local rw, rh = bw, bh
     if self.img then
         local s = self.img:getSize()
@@ -327,7 +327,7 @@ function GridCell:paintCell(bb, x, y)
     local r = self.rounded and Screen:scaleBySize(8) or 0
 
     if self.mosaic then
-        -- Mosaico 2×2 dentro de un marco del tamaño de la celda
+        -- 2×2 mosaic inside a cell-sized frame
         bb:paintRect(rx, ry, rw, rh, WHITE)
         for i, slot in ipairs(self.mosaic) do
             local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
@@ -340,15 +340,15 @@ function GridCell:paintCell(bb, x, y)
                 slot.img:paintTo(bb, ix, iy)
                 bb:paintBorder(ix, iy, s.w, s.h, border, BLACK, 0)
             elseif slot.has_book then
-                -- Libro sin portada: hueco gris claro
+                -- Book without cover: light gray placeholder
                 bb:paintRect(sx, sy, self.slot_w, self.slot_h, Blitbuffer.COLOR_GRAY_E)
                 bb:paintBorder(sx, sy, self.slot_w, self.slot_h, border, BLACK, 0)
             else
-                -- Hueco sin libro (grupo con menos de 4, o vacío): solo el contorno en gris
+                -- Empty slot (group with fewer than 4, or empty): gray outline only
                 bb:paintBorder(sx, sy, self.slot_w, self.slot_h, border, Blitbuffer.COLOR_LIGHT_GRAY, 0)
             end
         end
-        -- Nombre arriba: oscurecer la franja y pintar las letras en blanco encima
+        -- Name at top: darken strip and paint white text over it
         bb:darkenRect(rx, ry, rw, self.name_h, 0.7)
         local ly = ry + self.name_pad
         for _i, tw in ipairs(self.name_lines) do
@@ -360,7 +360,7 @@ function GridCell:paintCell(bb, x, y)
         bb:paintBorder(rx, ry, rw, rh, border, BLACK, r)
     end
 
-    -- Pila: dos portadas "detrás", desplazadas hacia arriba a la derecha
+    -- Stack: two covers "behind", offset up and to the right
     if off > 0 then
         for k = 2, 1, -1 do
             local lx, ly = rx + k * off, ry - k * off
@@ -396,8 +396,8 @@ function GridCell:paintCell(bb, x, y)
         self.coll_icon:paintTo(bb, rx + math.floor(side / 3 - is.w / 2) + 1, ry + math.floor(side / 3 - is.h / 2) + 1)
     end
 
-    -- Nº de serie: triángulo negro en la esquina superior derecha; el número va
-    -- centrado en el tercio del triángulo pegado a la esquina
+    -- Series #: black triangle in top-right corner; number is
+    -- centered in the third of the triangle closest to the corner
     if self.badge_w then
         local ts = self.badge_w:getSize()
         local side = math.max(Screen:scaleBySize(26), math.ceil(1.5 * (ts.w + ts.h)))
@@ -419,44 +419,44 @@ function GridCell:paintCell(bb, x, y)
         self.badge_w:paintTo(bb, cx - math.floor(ts.w / 2), cy - math.floor(ts.h / 2))
     end
 
-    -- Leyendo / en pausa: esquina doblada (cuadrada) abajo a la derecha de la
-    -- portada, con el mismo grosor de línea que el borde de la portada.
-    -- La solapa es blanca (leyendo) o gris (en pausa).
+    -- Reading / on hold: folded corner (square) at bottom right of
+    -- cover, with the same line thickness as the cover border.
+    -- Flap is white (reading) or gray (on hold).
     if self.mark_size then
         local sz, t = self.mark_size, border
         local flap = self.paused and Blitbuffer.COLOR_DARK_GRAY or WHITE
         local X, Y = rx + rw - sz, ry + rh - sz
         if r > 0 then
             local rf = math.min(r, math.floor(sz * 0.35))
-            -- Usar paintRoundedRect + paintBorder nativos para una esquina superior-izquierda suave
+            -- Use native paintRoundedRect + paintBorder for a smooth top-left corner
             bb:paintRoundedRect(X, Y, sz, sz, flap, rf)
             bb:paintBorder(X, Y, sz, sz, t, BLACK, rf, true)
-            -- Borrar las curvas sobrantes de arriba-derecha y abajo-izquierda y trazar los bordes rectos
+            -- Erase leftover top-right and bottom-left curves and draw straight edges
             bb:paintRect(X + sz - rf, Y, rf, rf, flap)
             bb:paintRect(X, Y + sz - rf, rf, rf, flap)
             bb:paintRect(X + rf, Y, sz - rf, t, BLACK)
             bb:paintRect(X, Y + rf, t, sz - rf, BLACK)
             for i = 0, sz - 1 do
-                -- triángulo de abajo a la derecha: la esquina "cortada" (fondo)
+                -- bottom-right triangle: the "cut" corner (background)
                 bb:paintRect(X + sz - 1 - i, Y + i, i + 1, 1, WHITE)
-                -- diagonal del pliegue
+                -- fold diagonal
                 bb:paintRect(math.max(X, X + sz - i - t), Y + i, t, 1, BLACK)
             end
         else
             for i = 0, sz - 1 do
-                -- triángulo de abajo a la derecha: la esquina "cortada" (fondo)
+                -- bottom-right triangle: the "cut" corner (background)
                 bb:paintRect(X + sz - 1 - i, Y + i, i + 1, 1, WHITE)
-                -- triángulo de arriba a la izquierda: la solapa doblada
+                -- top-left triangle: the folded flap
                 bb:paintRect(X, Y + i, sz - 1 - i, 1, flap)
-                -- diagonal del pliegue
+                -- fold diagonal
                 bb:paintRect(math.max(X, X + sz - i - t), Y + i, t, 1, BLACK)
             end
-            bb:paintRect(X, Y, sz, t, BLACK) -- lado de arriba de la solapa
-            bb:paintRect(X, Y, t, sz, BLACK) -- lado izquierdo de la solapa
+            bb:paintRect(X, Y, sz, t, BLACK) -- top edge of the flap
+            bb:paintRect(X, Y, t, sz, BLACK) -- left edge of the flap
         end
     end
 
-    -- Nº de libros del grupo (píldora negra abajo a la izquierda)
+    -- Book count of the group (black pill at bottom left)
     if self.count_w then
         local cs = self.count_w:getSize()
         local pad_h = Screen:scaleBySize(7)
@@ -467,7 +467,7 @@ function GridCell:paintCell(bb, x, y)
         self.count_w:paintTo(bb, px + pad_h, py + math.floor((ph - cs.h) / 2))
     end
 
-    -- Terminado: todo en gris (lo último, como en el explorador antes)
+    -- Finished: all in gray (last, like in the file browser before)
     if self.finished then
         bb:lightenRect(x, y, self.width, self.height, 0.5)
     end

@@ -1,9 +1,9 @@
 --[[
     aire.koplugin/styles/filemanager/imageviewer.lua
-    Rediseño moderno (Opción A) de ImageViewer ("Visor de imagen / portada"):
-      - Cabecera unificada de pantalla completa (barra de estado + ‹ Imagen + dimensiones)
-      - Imagen centrada con marco fino y esquinas redondeadas (si opción activa)
-      - Barra inferior estilo dock con los controles (1:1 Original, Rotar, Guardar)
+    Modern redesign (Option A) of ImageViewer ("Image / cover viewer"):
+      - Unified full-screen header (status bar + ‹ Image + dimensions)
+      - Centered image with thin frame and rounded corners (if setting enabled)
+      - Dock-style bottom bar with controls (1:1 Original, Rotate, Save)
 --]]
 
 local Blitbuffer = require("ffi/blitbuffer")
@@ -23,7 +23,7 @@ local VerticalSpan = require("ui/widget/verticalspan")
 local logger = require("logger")
 local _ = require("gettext")
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local AireUI = package.loaded.aire_ui
 local S = AireUI.S
 local safeWrap = AireUI.safeWrap
@@ -43,10 +43,10 @@ safeWrap(ImageViewer, "init", function(orig_init, self)
         self.title_text = require("gettext")("Image")
     end
 
-    -- self.image puede ser un Blitbuffer (cdata), una lista de imágenes
-    -- (tabla) o una función (SVG de crengine): indexar una función da error.
-    -- El pie de imagen va primero: con la flecha cambiada por "atrás" ya no
-    -- hay otra forma de verlo.
+    -- self.image can be a Blitbuffer (cdata), a list of images
+    -- (table), or a function (crengine SVG): indexing a function errors.
+    -- Caption comes first: with the arrow changed to "back" there is no
+    -- other way to see it.
     local sub
     local img = self.image
     if self.caption and self.caption ~= "" then
@@ -55,7 +55,7 @@ safeWrap(ImageViewer, "init", function(orig_init, self)
         sub = string.format("%d × %d px", img:getWidth(), img:getHeight())
     end
 
-    -- Cabecera de Aire (ui/screen.lua): ‹ y, de subtítulo, el pie o el tamaño
+    -- Aire header (ui/screen.lua): ‹ and caption or size as subtitle
     package.loaded.aire_screen.withTitleBar({
         fullscreen = true,
         back = function() self:onClose() end,
@@ -134,7 +134,7 @@ end, TAG)
 safeWrap(ImageViewer, "_new_image_wg", function(orig_new_image_wg, self)
     if self.buttons_visible or self.with_title_bar then
         local full_w = Screen:getWidth()
-        self.width = full_w - S(24) -- con image_padding = S(4) deja S(16) a cada lado
+        self.width = full_w - S(24) -- with image_padding = S(4) leaves S(16) on each side
         local ok, err = pcall(orig_new_image_wg, self)
         self.width = full_w
         if not ok then error(err) end

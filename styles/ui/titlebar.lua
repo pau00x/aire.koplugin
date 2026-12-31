@@ -1,7 +1,7 @@
 --[[
     aire.koplugin/styles/ui/titlebar.lua
-    Barras de título y pantallas completas: barra de estado, dock, cabecera unificada y ventanas emergentes coherentes.
-    Lo carga styles/ui/init.lua en su orden (recibe la tabla de styles/ui/base.lua).
+    Title bars and full-screen views: status bar, dock, unified header, and consistent popups.
+    Loaded by styles/ui/init.lua in order (receives the table from styles/ui/base.lua).
 --]]
 
 local B = ...
@@ -24,16 +24,16 @@ local VerticalGroup = require("ui/widget/verticalgroup")
 local VerticalSpan = require("ui/widget/verticalspan")
 local _ = require("gettext")
 local Screen = Device.screen
-local SIDE = package.loaded.aire_screen.METRICS.SIDE -- margen lateral común (ui/screen.lua)
+local SIDE = package.loaded.aire_screen.METRICS.SIDE -- shared side margin (ui/screen.lua)
 local safeWrap = package.loaded.aire_ui.safeWrap
 local TAG = "Aire/UI"
 
 -- stylua: ignore start
-local CLEAN_POPUPS_AND_TITLES   = true   -- líneas de TitleBar finas en gris y radio unificado
+local CLEAN_POPUPS_AND_TITLES   = true   -- thin gray TitleBar lines and unified radius
 -- stylua: ignore end
 
 --===========================================================================
--- 9) BARRAS DE TÍTULO Y VENTANAS FLOTANTES COHERENTES
+-- 9) CONSISTENT TITLE BARS AND FLOATING WINDOWS
 --===========================================================================
 if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
     TitleBar._clean_line_patched = true
@@ -45,8 +45,8 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
             self.bottom_v_padding = Screen:scaleBySize(3)
             self.title_h_padding = Screen:scaleBySize(SIDE)
             if rawget(self, "title_face") == nil then self.title_face = Font:getFace("tfont", 17) end
-            -- Si trae icono de menú/acción a la izquierda (p. ej. "appbar.menu") y botón de cerrar,
-            -- movemos ese icono a la derecha y dejamos volver (‹) a la izquierda.
+            -- If it has a menu/action icon on the left (e.g. "appbar.menu") and a close button,
+            -- move that icon to the right and put back (‹) on the left.
             if self.left_icon and self.left_icon ~= "chevron.left" and self.left_icon ~= "triangle" and not self.right_icon then
                 self.right_icon = self.left_icon
                 self.right_icon_tap_callback = self.left_icon_tap_callback
@@ -57,7 +57,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
                 self.left_icon_hold_callback = nil
                 self._aire_moved_left_to_right = true
             end
-            -- Vistas a pantalla completa: cerrar volviendo atrás (‹), nunca con X
+            -- Full-screen views: close by going back (‹), never with X
             if self.close_callback then
                 if not self.left_icon then
                     self.left_icon = "chevron.left"
@@ -74,8 +74,8 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
                 self.right_icon_hold_callback = nil
             end
         end
-        -- rawequal: los colores son cdata y "color == nil" llama a su __eq, que
-        -- revienta con nil (crash al abrir Información del libro).
+        -- rawequal: colors are cdata and "color == nil" calls their __eq, which
+        -- crashes on nil (crash when opening Book information).
         if self.with_bottom_line and rawequal(self.bottom_line_color, nil) then
             self.bottom_line_color = Blitbuffer.COLOR_LIGHT_GRAY
         end
@@ -97,7 +97,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
                 end
             end
         end
-        -- Barra de estado del plugin arriba en vistas a pantalla completa
+        -- Plugin status bar at top in full-screen views
         if self.fullscreen and TitleBar._aire_build_status_bar and not self._aire_no_status_bar and self.dimen and #self > 0 then
             local bar = TitleBar._aire_build_status_bar(self, self.width)
             local og
@@ -106,11 +106,11 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
             local side = Screen:scaleBySize(SIDE)
             local in_w = self.width - 2 * side
             if back_cb then
-                -- Cabecera común (ui/screen.lua): la misma que Librería, Explorador…
+                -- Shared header (ui/screen.lua): same as Library, Explorer…
                 local header, parts = AireScreen.header(in_w, {
                     title = self.title,
-                    -- Listas con niveles (catálogos, nube, Calibre…): "‹" sube
-                    -- uno; en el primero, cierra
+                    -- Nested lists (catalogs, cloud, Calibre…): "‹" goes up
+                    -- one level; at the top, closes
                     on_back = function()
                         local list = self.show_parent
                         if list and list.onReturn and list.paths and #list.paths > 0 then return list:onReturn() end
@@ -125,7 +125,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
                     on_menu_hold = self.right_icon_hold_callback and function()
                         self.right_icon_hold_callback()
                     end or nil,
-                    tap_left = side, -- el margen izquierdo también vuelve atrás
+                    tap_left = side, -- left margin also goes back
                 })
                 self._aire_title_w = parts.title
                 self._aire_right_icon_w = parts.menu_icon
@@ -143,8 +143,8 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
                 end
             end
             local gap_top = Screen:scaleBySize(AireScreen.METRICS.HEADER_GAP)
-            -- Subtítulo: el que pasa Aire (_aire_subtitle, ver withTitleBar en
-            -- ui/screen.lua), el de KOReader o, en el lector, el título del libro
+            -- Subtitle: whatever Aire passes (_aire_subtitle, see withTitleBar in
+            -- ui/screen.lua), KOReader's, or in the reader, the book title
             local doc_props = ReaderUI and ReaderUI.instance and ReaderUI.instance.doc_props
             local book_title = doc_props and (doc_props.display_title or doc_props.title)
             local sub_txt = self._aire_subtitle
@@ -168,7 +168,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
                     sub_row,
                 })
             end
-            -- El mismo hueco hasta el contenido, con subtítulo o sin él
+            -- Same gap to content, with or without subtitle
             table.insert(vg_tb, VerticalSpan:new{ width = Screen:scaleBySize(AireScreen.METRICS.CONTENT_GAP) })
             self[1] = vg_tb
             self.titlebar_height = vg_tb:getSize().h
@@ -269,7 +269,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
         end
     end, TAG)
 
-    -- De dónde viene cada ventana (menú o página con dock): ui/screen.lua
+    -- Where each window comes from (menu or page with dock): ui/screen.lua
     if not UIManager._aire_origin then
         UIManager._aire_origin = true
         safeWrap(UIManager, "show", function(orig_show, um, widget, ...)
@@ -289,7 +289,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
         end, TAG)
     end
 
-    -- Dock inferior del plugin en pantallas completas (sin pestaña seleccionada)
+    -- Plugin bottom dock in full-screen views (no selected tab)
     local function attachFullscreenDock(cls)
         local orig = cls.init
         if not orig or cls._aire_dock_patched then return end
@@ -299,8 +299,8 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
             local sw, sh = Screen:getWidth(), Screen:getHeight()
             local is_fs = self.covers_fullscreen
                 or ((self.width == nil or self.width == sw) and (self.height == nil or self.height == sh))
-            -- Cuándo hay dock lo decide ui/screen.lua (no en el lector, no
-            -- con la pantalla de inicio desactivada…); aquí, solo pantallas completas
+            -- ui/screen.lua decides when to show the dock (not in reader, not
+            -- when home screen is disabled…); here, full-screen views only
             local dock, reserve
             if is_fs and not self.is_popout and self.name ~= "filemanager" then
                 dock, reserve = AireScreen.fullscreenDock(self)
@@ -308,7 +308,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
             if dock then
                 self.covers_fullscreen = true
                 self.height = (self.height or sh) - reserve
-                self._aire_has_dock = true -- (pagination.lua: sin hueco extra bajo los puntos)
+                self._aire_has_dock = true -- (pagination.lua: no extra gap below dots)
             end
             orig(self, ...)
             if dock and self[1] then
@@ -321,7 +321,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
     attachFullscreenDock(KeyValuePage)
     attachFullscreenDock(Menu)
 
-    -- Separadores de filas en listas (Menu / FileChooser): línea fina gris claro
+    -- Row separators in lists (Menu / FileChooser): thin light gray line
     local MenuItem = getUpValue(Menu.updateItems, "MenuItem")
     if MenuItem and not MenuItem._aire_clean_line_patched then
         MenuItem._aire_clean_line_patched = true
@@ -335,10 +335,10 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
             end
             return orig_mi_init(self, ...)
         end, TAG)
-        -- Mantener pulsado (común a todas las listas): si la fila es una
-        -- tarjeta de Aire (marco redondeado), se pone negra solo la tarjeta,
-        -- respetando sus esquinas. KOReader invertía el rectángulo entero de
-        -- la fila (márgenes incluidos) con esquinas cuadradas.
+        -- Hold (shared across all lists): if the row is an
+        -- Aire card (rounded frame), only the card turns black,
+        -- respecting its corners. KOReader inverted the entire row
+        -- rectangle (margins included) with square corners.
         local function findCard(w, depth)
             if type(w) ~= "table" or depth > 3 then return end
             if isA(w, FrameContainer) and (w.radius or 0) > 0 and (w.bordersize or 0) > 0 then return w end
@@ -356,7 +356,7 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
                 if w - 2 * dx > 0 then bb:invertRect(x + dx, y + row, w - 2 * dx, 1) end
             end
         end
-        -- Destello de una tarjeta (lo usan también Marcadores y otras listas)
+        -- Card flash (also used by Bookmarks and other lists)
         local function flashCard(card)
             local d = card and card.dimen
             if not (d and d.w and d.w > 0) or not G_reader_settings:nilOrTrue("flash_ui") then return end
@@ -402,8 +402,8 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
         end, TAG)
     end
 
-    -- Popups con cuadro de texto (InputDialog / MultiInputDialog / Buscar):
-    -- borde fino y título limpio como las hojas
+    -- Popups with text input (InputDialog / MultiInputDialog / Search):
+    -- thin border and clean title like sheets
     local ok_id, InputDialog = pcall(require, "ui/widget/inputdialog")
     if ok_id and type(InputDialog) == "table" and not InputDialog._aire_popup_patched then
         InputDialog._aire_popup_patched = true
@@ -435,11 +435,11 @@ if CLEAN_POPUPS_AND_TITLES and not TitleBar._clean_line_patched then
 end
 
 --===========================================================================
--- 16) RESTO DE VISTAS A PANTALLA COMPLETA CON TÍTULO + SUBTÍTULO + STATUS BAR
+-- 16) OTHER FULL-SCREEN VIEWS WITH TITLE + SUBTITLE + STATUS BAR
 --===========================================================================
 do
-    -- Interceptor común de las barras de título (ui/screen.lua): solo la
-    -- primera que se cree, siempre a pantalla completa
+    -- Shared title bar interceptor (ui/screen.lua): only the
+    -- first created, always full-screen
     local function withFullscreenTitleBar(fn, opts)
         return package.loaded.aire_screen.withTitleBar({
             once = true,
@@ -457,8 +457,8 @@ do
             if not self.fullscreen then
                 return orig_InputDialog_init(self)
             end
-            -- "‹" cierra como su botón "Cerrar" (pregunta si hay cambios sin
-            -- guardar), también cuando la pantalla trae su propio icono de menú
+            -- "‹" closes like its "Close" button (prompts if there are unsaved
+            -- changes), also when the screen brings its own menu icon
             return package.loaded.aire_screen.withTitleBar({
                 once = true,
                 fullscreen = true,
@@ -470,8 +470,8 @@ do
         end, TAG)
     end
 
-    -- Ordenar listas (colecciones, acciones de gestos…): la única pantalla
-    -- completa de KOReader que creaba su TitleBar sin "fullscreen"
+    -- Sort lists (collections, gesture actions…): the only KOReader
+    -- full-screen view that created its TitleBar without "fullscreen"
     local ok_sw, SortWidget = pcall(require, "ui/widget/sortwidget")
     if ok_sw and type(SortWidget) == "table" and not SortWidget._aire_fs_titlebar_patched then
         SortWidget._aire_fs_titlebar_patched = true
